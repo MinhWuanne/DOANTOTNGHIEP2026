@@ -283,6 +283,10 @@ function HomePage() {
           </div>
 
           <div className="home-hero-content">
+            <div className="home-hero-edition">
+              <span className="home-hero-edition-mark">ID.</span>
+              <span>THE EVERYDAY DENIM JOURNAL</span>
+            </div>
             <p className="home-eyebrow">
               {currentSlide.eyebrow}
             </p>
@@ -354,6 +358,9 @@ function HomePage() {
           <span className="home-hero-index" aria-hidden="true">
             I / D
           </span>
+          <div className="home-hero-scroll-note" aria-hidden="true">
+            <span>SCROLL TO EXPLORE</span><i />
+          </div>
         </section>
 
         {/* Shopping Benefits */}
@@ -396,10 +403,10 @@ function HomePage() {
         <section className="home-section home-categories">
           <div className="home-section-heading">
             <div>
-              <p className="home-eyebrow">SHOP BY CATEGORY</p>
+              <p className="home-eyebrow">THE WARDROBE DIRECTORY / 01—08</p>
               <h2>KHÁM PHÁ DANH MỤC</h2>
               <p className="home-section-description">
-                Tìm lựa chọn phù hợp với phong cách hằng ngày của bạn.
+                Những món đồ nền tảng để bạn tự do định hình phong cách mỗi ngày.
               </p>
             </div>
 
@@ -524,9 +531,9 @@ function HomePage() {
             <div className="home-section-heading">
               <div>
                 <p className="home-eyebrow">THE PRODUCT EDIT</p>
-                <h2>ĐƯỢC CHỌN CHO BẠN</h2>
+                <h2>NHỮNG LỰA CHỌN NỔI BẬT</h2>
                 <p className="home-section-description">
-                  Khám phá các sản phẩm đang có trong cửa hàng.
+                  Các thiết kế đang có sẵn — được chọn lọc cho tủ đồ thường nhật.
                 </p>
               </div>
 
@@ -550,7 +557,7 @@ function HomePage() {
                   Hiện chưa có sản phẩm để hiển thị.
                 </p>
               ) : (
-                products.slice(0, 4).map((product) => {
+                products.slice(0, 4).map((product, productIndex) => {
                   const price = getProductPrice(product);
 
                   return (
@@ -564,7 +571,8 @@ function HomePage() {
                       >
                         <div className="home-product-image">
                           <ProductImage product={product} />
-
+                          <span className="home-product-index">EDIT / {String(productIndex + 1).padStart(2, "0")}</span>
+                          <span className="home-product-status">{price === null ? "CURRENTLY UNAVAILABLE" : "ICON PICK"}</span>
                           <span className="home-product-view">
                             XEM CHI TIẾT
                             <StorefrontIcon name="arrow" />
@@ -616,7 +624,7 @@ function HomePage() {
           </div>
 
           <div className="home-brand-content">
-            <p className="home-eyebrow">MORE THAN DENIM</p>
+            <p className="home-eyebrow">MORE THAN DENIM / THE ICONDENIM POINT OF VIEW</p>
 
             <h2>
               MẶC CHẤT RIÊNG.
