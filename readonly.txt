@@ -1,0 +1,6 @@
+cd "C:\DOANTOTNGHIEP2026 - Patch 1.1\DOANTOTNGHIEP2026"
+npm run dev
+
+
+cd "C:\DOANTOTNGHIEP2026 - Patch 1.1\DOANTOTNGHIEP2026"
+npm --prefix .\frontend run dev

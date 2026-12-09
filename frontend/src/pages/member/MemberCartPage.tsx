@@ -476,7 +476,7 @@ export default function MemberCartPage() {
                                                         }
                                                         disabled={isBusy || item.quantity <= 1}
                                                     >
-                                                        âˆ’
+                                                        -
                                                     </button>
 
                                                     <span aria-live="polite">
