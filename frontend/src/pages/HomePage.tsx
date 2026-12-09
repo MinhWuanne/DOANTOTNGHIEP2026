@@ -4,6 +4,7 @@ import { getProducts, type StorefrontProduct } from "../services/api/product.api
 import { getCategories, type ProductCategory } from "../services/api/category.api";
 import { API_BASE_URL } from "../services/api/api-config";
 import "./HomePage.css";
+import "./HomePageLanding.css";
 
 const categoryImageMap: Record<string, string> = {
   "ao-thun": "/images/categories/ao_thun_1.webp",
