@@ -21,11 +21,11 @@ const HERO_INTERVAL = 6000;
 
 const heroSlides = [
   {
-    eyebrow: "ICONDENIM / NEW COLLECTION",
-    title: "DENIM FOR",
-    highlight: "EVERY DAY.",
+    eyebrow: "ICONDENIM / DENIM ESSENTIALS",
+    title: "LIVE IN",
+    highlight: "YOUR DENIM.",
     description:
-      "Những thiết kế denim dễ phối đồ, đồng hành cùng phong cách riêng của bạn.",
+      "Denim linh hoạt cho nhịp sống mỗi ngày — thoải mái chuyển động, tự tin theo cách của bạn.",
     image:
       "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=2000&q=90",
     imageAlt: "Bộ sưu tập quần denim xanh",
@@ -33,11 +33,11 @@ const heroSlides = [
     cta: "KHÁM PHÁ SẢN PHẨM",
   },
   {
-    eyebrow: "FIND YOUR OWN STYLE",
-    title: "YOUR STYLE.",
-    highlight: "YOUR RULES.",
+    eyebrow: "ICONDENIM / EVERYDAY UNIFORM",
+    title: "MADE TO MOVE.",
+    highlight: "MADE FOR LIFE.",
     description:
-      "Tự tin lựa chọn. Thoải mái thể hiện. Tạo nên phong cách của riêng mình.",
+      "Từ những cuộc hẹn thường ngày đến hành trình bất chợt, hãy mặc theo cách khiến bạn thoải mái nhất.",
     image:
       "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=2000&q=90",
     imageAlt: "Chiến dịch thời trang phong cách hiện đại",
@@ -45,11 +45,11 @@ const heroSlides = [
     cta: "TÌM PHONG CÁCH CỦA BẠN",
   },
   {
-    eyebrow: "TIMELESS DENIM ESSENTIALS",
-    title: "MADE FOR",
-    highlight: "YOUR LIFE.",
+    eyebrow: "THE DENIM STANDARD",
+    title: "FIND YOUR",
+    highlight: "OWN FIT.",
     description:
-      "Từ những ngày bận rộn đến những cuộc hẹn ngẫu hứng, denim luôn là lựa chọn dễ dàng.",
+      "Khám phá những phom dáng và sắc độ denim phù hợp với phong cách của bạn.",
     image:
       "https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=2000&q=90",
     imageAlt: "Phong cách trang phục denim thường ngày",
@@ -366,8 +366,8 @@ function HomePage() {
               <StorefrontIcon name="arrow" />
             </span>
             <div>
-              <h2>DỄ DÀNG LỰA CHỌN</h2>
-              <p>Khám phá sản phẩm theo phong cách</p>
+              <h2>ĐA DẠNG PHONG CÁCH</h2>
+              <p>Từ casual đến office wear và denim wear</p>
             </div>
           </div>
 
@@ -376,8 +376,8 @@ function HomePage() {
               <StorefrontIcon name="bag" />
             </span>
             <div>
-              <h2>THÔNG TIN RÕ RÀNG</h2>
-              <p>Giá và tình trạng hàng theo dữ liệu hiện có</p>
+              <h2>CHỌN ĐÚNG PHOM DÁNG</h2>
+              <p>Thông tin sản phẩm và giá bán minh bạch</p>
             </div>
           </div>
 
@@ -386,8 +386,8 @@ function HomePage() {
               <StorefrontIcon name="arrow" />
             </span>
             <div>
-              <h2>KHÁM PHÁ NHANH</h2>
-              <p>Đi thẳng đến sản phẩm bạn quan tâm</p>
+              <h2>ĐỒNG HÀNH MỖI NGÀY</h2>
+              <p>Những lựa chọn tiện dụng cho nhịp sống năng động</p>
             </div>
           </div>
         </section>
@@ -396,10 +396,10 @@ function HomePage() {
         <section className="home-section home-categories">
           <div className="home-section-heading">
             <div>
-              <p className="home-eyebrow">SHOP BY CATEGORY</p>
-              <h2>KHÁM PHÁ DANH MỤC</h2>
+              <p className="home-eyebrow">EXPLORE THE COLLECTION</p>
+              <h2>TÌM PHONG CÁCH CỦA BẠN</h2>
               <p className="home-section-description">
-                Tìm lựa chọn phù hợp với phong cách hằng ngày của bạn.
+                Từ áo thun, polo đến denim — chọn item bắt đầu câu chuyện phong cách của bạn.
               </p>
             </div>
 
@@ -523,10 +523,10 @@ function HomePage() {
           <div className="home-section home-featured">
             <div className="home-section-heading">
               <div>
-                <p className="home-eyebrow">THE PRODUCT EDIT</p>
-                <h2>ĐƯỢC CHỌN CHO BẠN</h2>
+                <p className="home-eyebrow">SELECTED FOR EVERYDAY</p>
+                <h2>NHỮNG LỰA CHỌN NỔI BẬT</h2>
                 <p className="home-section-description">
-                  Khám phá các sản phẩm đang có trong cửa hàng.
+                  Các thiết kế đang có sẵn tại ICONDENIM.
                 </p>
               </div>
 
@@ -616,12 +616,12 @@ function HomePage() {
           </div>
 
           <div className="home-brand-content">
-            <p className="home-eyebrow">MORE THAN DENIM</p>
+            <p className="home-eyebrow">THE ICONDENIM SPIRIT</p>
 
             <h2>
-              MẶC CHẤT RIÊNG.
+              ENJOY EVERY
               <br />
-              SỐNG CHẤT MÌNH.
+              MOMENT.
             </h2>
 
             <p>
@@ -741,10 +741,10 @@ function HomePage() {
 
         {/* Final Shopping CTA */}
         <section className="home-newsletter">
-          <p className="home-eyebrow">YOUR STYLE STARTS HERE</p>
-          <h2>SẴN SÀNG KHÁM PHÁ?</h2>
+          <p className="home-eyebrow">READY WHEN YOU ARE</p>
+          <h2>BẮT ĐẦU TỪ PHONG CÁCH CỦA BẠN</h2>
           <p>
-            Tìm kiếm sản phẩm yêu thích và chọn phong cách dành cho bạn.
+            Khám phá những thiết kế dành cho nhịp sống và cá tính riêng của bạn.
           </p>
 
           <Link
