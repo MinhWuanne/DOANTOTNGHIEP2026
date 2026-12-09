@@ -314,3 +314,288 @@
 @media (prefers-reduced-motion: reduce) {
   .id-home *, .id-home *::before, .id-home *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* ---------------------------------------------------------
+   PREMIUM REFINEMENT — consistent editorial rhythm & cards
+   Content-only stylesheet. No header/footer selectors.
+--------------------------------------------------------- */
+.id-home {
+  --id-paper: #f5f4ef;
+  --id-white: #fbfaf7;
+  --id-ink: #171817;
+  --id-muted: #777a75;
+  --id-line: #deded7;
+  --id-blue: #263f52;
+  width: 100%;
+  overflow: clip;
+  background: var(--id-white);
+  color: var(--id-ink);
+}
+
+.id-home .id-hero {
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  min-height: clamp(590px, 46vw, 740px);
+}
+
+.id-home .id-hero-copy {
+  padding: clamp(46px, 6.2vw, 96px) clamp(30px, 6.5vw, 100px);
+}
+
+.id-home .id-hero h1 {
+  font-size: clamp(64px, 8.1vw, 124px);
+  letter-spacing: -.095em;
+}
+
+.id-home .id-hero-image {
+  min-height: 0;
+  height: 100%;
+}
+
+.id-home .id-hero-image img {
+  object-position: center 28%;
+  transition: transform 900ms cubic-bezier(.2,.65,.3,1);
+}
+
+.id-home .id-hero:hover .id-hero-image img {
+  transform: scale(1.018);
+}
+
+.id-home .id-intro {
+  padding-block: clamp(76px, 8.5vw, 124px);
+}
+
+.id-home .id-categories,
+.id-home .id-products {
+  padding-inline: clamp(22px, 6.4vw, 100px);
+}
+
+.id-home .id-category-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px 20px;
+}
+
+.id-home .id-category,
+.id-home .id-category:nth-child(n) {
+  grid-column: auto;
+  min-width: 0;
+}
+
+.id-home .id-category-image,
+.id-home .id-category:nth-child(n) .id-category-image {
+  aspect-ratio: 4 / 5;
+}
+
+.id-home .id-category-image img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.id-home .id-category-meta {
+  min-height: 48px;
+}
+
+.id-home .id-products {
+  padding-block: clamp(76px, 8.5vw, 120px);
+}
+
+.id-home .id-product-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  column-gap: clamp(12px, 1.6vw, 24px);
+  row-gap: 34px;
+}
+
+.id-home .id-product {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+}
+
+.id-home .id-product-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: #e9e7e1;
+}
+
+.id-home .id-product-image > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 24%;
+  transform: scale(1);
+  transition: transform 700ms cubic-bezier(.2,.65,.3,1);
+}
+
+.id-home .id-product:hover .id-product-image > img {
+  transform: scale(1.035);
+}
+
+.id-home .id-product-fallback {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+  background: linear-gradient(145deg, #eeece6, #dedbd3);
+}
+
+.id-home .id-product-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 1px 0;
+}
+
+.id-home .id-product-info > p {
+  min-height: 12px;
+  margin-bottom: 8px;
+}
+
+.id-home .id-product-info h3 {
+  display: -webkit-box;
+  min-height: 42px;
+  margin: 0 0 10px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.id-home .id-product-info strong {
+  margin-top: auto;
+  padding-top: 2px;
+  font-size: 13px;
+}
+
+.id-home .id-product-quick {
+  letter-spacing: .17em;
+}
+
+.id-home .id-story {
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+}
+
+.id-home .id-story-image img,
+.id-home .id-partner-image img {
+  object-fit: cover;
+}
+
+.id-home .id-partner {
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+}
+
+.id-home .id-last-call {
+  background: var(--id-white);
+}
+
+@media (min-width: 1440px) {
+  .id-home .id-hero,
+  .id-home .id-intro,
+  .id-home .id-categories,
+  .id-home .id-products,
+  .id-home .id-story,
+  .id-home .id-partner,
+  .id-home .id-last-call {
+    max-width: 1920px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .id-home .id-hero {
+    min-height: 570px;
+  }
+  .id-home .id-hero-copy {
+    padding-inline: 30px;
+  }
+  .id-home .id-hero h1 {
+    font-size: clamp(58px, 8.6vw, 84px);
+  }
+  .id-home .id-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 15px;
+  }
+  .id-home .id-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 32px;
+  }
+  .id-home .id-story,
+  .id-home .id-partner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .id-home .id-hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .id-home .id-hero-copy {
+    min-height: 540px;
+    padding: 58px 23px 70px;
+  }
+  .id-home .id-hero h1 {
+    font-size: clamp(66px, 17.5vw, 98px);
+  }
+  .id-home .id-hero-image {
+    min-height: 0;
+    aspect-ratio: 4 / 4.7;
+  }
+  .id-home .id-intro {
+    padding: 64px 23px;
+  }
+  .id-home .id-categories,
+  .id-home .id-products {
+    padding: 64px 18px;
+  }
+  .id-home .id-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px 11px;
+  }
+  .id-home .id-category-image,
+  .id-home .id-category:nth-child(n) .id-category-image {
+    aspect-ratio: 4 / 5;
+  }
+  .id-home .id-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 11px;
+    row-gap: 27px;
+  }
+  .id-home .id-product-image {
+    aspect-ratio: 4 / 5;
+  }
+  .id-home .id-product-info {
+    padding-top: 11px;
+  }
+  .id-home .id-product-info h3 {
+    min-height: 38px;
+    font-size: 11px;
+  }
+  .id-home .id-product-info strong {
+    font-size: 11px;
+  }
+  .id-home .id-story,
+  .id-home .id-partner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .id-home *,
+  .id-home *::before,
+  .id-home *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
