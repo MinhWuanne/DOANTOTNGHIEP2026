@@ -130,71 +130,59 @@ export default function HomePage() {
   return (
     <main className="id-home">
       <section className="id-hero" aria-labelledby="id-hero-title">
-        <div className="id-hero-copy">
-          <p className="id-kicker"><span /> ICONDENIM — THE DENIM HOUSE</p>
-          <h1 id="id-hero-title">
-            DENIM
-            <br />
-            <em>IS A</em>
-            <br />
-            WAY OF
-            <br />
-            <span>LIFE.</span>
-          </h1>
-          <div className="id-hero-bottom">
-            <p>
-              Không cần chạy theo mọi xu hướng.
-              Chỉ cần những thiết kế đúng với bạn,
-              hôm nay và cả những ngày sau.
-            </p>
-            <Link to="/products" className="id-link-arrow">
-              KHÁM PHÁ BỘ SƯU TẬP <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-          <span className="id-hero-number">01 / 04</span>
-        </div>
         <div className="id-hero-image">
           <img
-            src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1600&q=90"
-            alt="Ảnh thời trang editorial với trang phục denim"
+            src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=2000&q=90"
+            alt="Chiến dịch thời trang IconDenim"
             fetchPriority="high"
           />
-          <div className="id-image-caption">
-            <span>THE EVERYDAY UNIFORM</span>
-            <span>EST. FOR YOUR OWN WAY</span>
+          <div className="id-hero-shade" />
+          <div className="id-hero-topline">
+            <span>ICONDENIM / THE DENIM HOUSE</span>
+            <span>COLLECTION  —  2026</span>
+          </div>
+          <div className="id-hero-content">
+            <p className="id-kicker">DRESS FOR YOUR OWN WAY</p>
+            <h1 id="id-hero-title">OWN YOUR<br /><em>EVERYDAY.</em></h1>
+            <div className="id-hero-bottom">
+              <p>Không cần chạy theo mọi xu hướng. Chọn những thiết kế phản ánh đúng cá tính của bạn.</p>
+              <Link to="/products" className="id-hero-cta">
+                KHÁM PHÁ BỘ SƯU TẬP <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+          </div>
+          <div className="id-hero-foot">
+            <span>01 — PERSONAL STYLE, EVERY DAY</span>
+            <span>SCROLL TO DISCOVER ↓</span>
           </div>
         </div>
-        <div className="id-hero-side-note">INDIVIDUALITY IN EVERY THREAD</div>
       </section>
 
-      <section className="id-intro">
-        <p className="id-kicker">01 — OUR POINT OF VIEW</p>
-        <div>
-          <h2>
-            Phong cách không nằm ở việc bạn mặc gì.
-            <span> Mà là cảm giác khi bạn mặc nó.</span>
-          </h2>
-          <p>
-            IconDenim chọn cách tiếp cận thời trang gần gũi: phom dáng dễ mặc,
-            chất liệu có cá tính và những món đồ đủ linh hoạt để trở thành
-            một phần trong cuộc sống thường ngày.
-          </p>
-        </div>
+      <section className="id-manifesto" aria-label="Tuyên ngôn thương hiệu">
+        <p className="id-kicker">A DIFFERENT KIND OF DENIM</p>
+        <h2>Không mặc để giống ai.<br /><em>Mặc để là chính mình.</em></h2>
+        <p className="id-manifesto-note">
+          Phom dáng dễ mặc. Chất liệu có cá tính. Những món đồ được tạo ra để đồng hành cùng bạn mỗi ngày.
+        </p>
+        <span className="id-manifesto-mark">I.</span>
       </section>
 
       <section className="id-categories" aria-labelledby="id-categories-title">
-        <div className="id-section-head">
+        <div className="id-section-intro">
           <div>
-            <p className="id-kicker">02 — FIND YOUR FIT</p>
-            <h2 id="id-categories-title">THE WARDROBE</h2>
+            <p className="id-kicker">01 / FIND YOUR UNIFORM</p>
+            <h2 id="id-categories-title">SHOP<br /><em>BY CATEGORY</em></h2>
           </div>
-          <Link to="/products" className="id-link-arrow">
-            XEM TẤT CẢ DANH MỤC <span aria-hidden="true">↗</span>
-          </Link>
+          <div className="id-section-intro-aside">
+            <p>Khám phá những thiết kế tạo nên tủ đồ mang dấu ấn riêng.</p>
+            <Link to="/products" className="id-text-link">XEM TẤT CẢ DANH MỤC <span>↗</span></Link>
+          </div>
         </div>
 
         {categoriesLoading ? (
-          <p className="id-state">Đang tải danh mục...</p>
+          <div className="id-category-grid id-category-skeleton" aria-label="Đang tải danh mục">
+            {Array.from({ length: 6 }).map((_, index) => <div className="id-skeleton" key={index} />)}
+          </div>
         ) : categoriesError ? (
           <p className="id-state" role="alert">{categoriesError}</p>
         ) : visibleCategories.length === 0 ? (
@@ -209,20 +197,16 @@ export default function HomePage() {
               >
                 <div className="id-category-image">
                   {categoryImageMap[category.slug] ? (
-                    <img
-                      src={categoryImageMap[category.slug]}
-                      alt={category.name}
-                      loading="lazy"
-                    />
+                    <img src={categoryImageMap[category.slug]} alt={category.name} loading="lazy" />
                   ) : (
                     <div className="id-category-placeholder">{category.name}</div>
                   )}
                   <span className="id-category-index">0{index + 1}</span>
-                  <span className="id-category-open" aria-hidden="true">↗</span>
+                  <span className="id-category-arrow" aria-hidden="true">↗</span>
                 </div>
                 <div className="id-category-meta">
                   <h3>{category.name}</h3>
-                  <span>EXPLORE</span>
+                  <span>DISCOVER</span>
                 </div>
               </Link>
             ))}
@@ -231,18 +215,21 @@ export default function HomePage() {
       </section>
 
       <section className="id-products" aria-labelledby="id-products-title">
-        <div className="id-section-head">
+        <div className="id-products-heading">
           <div>
-            <p className="id-kicker">03 — THE CURRENT EDIT</p>
-            <h2 id="id-products-title">SELECTED PIECES</h2>
+            <p className="id-kicker">02 / THE CURRENT EDIT</p>
+            <h2 id="id-products-title">SELECTED<br /><em>PIECES.</em></h2>
           </div>
-          <p className="id-section-aside">
-            Những lựa chọn dành cho nhịp sống mỗi ngày.
-          </p>
+          <div className="id-products-heading-side">
+            <p>Những lựa chọn được tuyển chọn cho phong cách thường ngày.</p>
+            <Link to="/products" className="id-text-link">SHOP ALL PRODUCTS <span>↗</span></Link>
+          </div>
         </div>
 
         {productsLoading ? (
-          <p className="id-state">Đang tải sản phẩm...</p>
+          <div className="id-product-grid id-product-skeleton" aria-label="Đang tải sản phẩm">
+            {Array.from({ length: 4 }).map((_, index) => <div className="id-skeleton" key={index} />)}
+          </div>
         ) : productsError ? (
           <p className="id-state" role="alert">{productsError}</p>
         ) : products.length === 0 ? (
@@ -253,20 +240,14 @@ export default function HomePage() {
               const price = getProductPrice(product);
               return (
                 <article className="id-product" key={product.id}>
-                  <Link
-                    to={`/products/${product.slug}`}
-                    className="id-product-image"
-                    aria-label={`Xem ${product.name}`}
-                  >
+                  <Link to={`/products/${product.slug}`} className="id-product-image" aria-label={`Xem ${product.name}`}>
                     <HomeProductImage product={product} />
                     <span className="id-product-index">0{index + 1}</span>
-                    <span className="id-product-quick">VIEW PIECE ↗</span>
+                    <span className="id-product-view">VIEW PRODUCT <span aria-hidden="true">↗</span></span>
                   </Link>
                   <div className="id-product-info">
                     <p>{product.category.name}</p>
-                    <h3>
-                      <Link to={`/products/${product.slug}`}>{product.name}</Link>
-                    </h3>
+                    <h3><Link to={`/products/${product.slug}`}>{product.name}</Link></h3>
                     <strong>{price === null ? "Tạm hết hàng" : formatPrice(price)}</strong>
                   </div>
                 </article>
@@ -275,64 +256,51 @@ export default function HomePage() {
           </div>
         )}
         <div className="id-products-bottom">
-          <span>LESS, BUT BETTER.</span>
-          <Link to="/products" className="id-link-arrow">
-            MUA SẮM TẤT CẢ <span aria-hidden="true">↗</span>
-          </Link>
+          <span>LESS, BUT BETTER. — ICONDENIM</span>
+          <Link to="/products" className="id-round-link" aria-label="Xem tất cả sản phẩm">↗</Link>
         </div>
       </section>
 
-      <section className="id-story">
-        <div className="id-story-image">
+      <section className="id-campaign">
+        <div className="id-campaign-image">
           <img
-            src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1400&q=90"
+            src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1800&q=90"
             alt="Phong cách denim thường ngày"
             loading="lazy"
           />
-          <span>ICON DENIM / THE DAILY EDIT</span>
+          <span>THE DAILY UNIFORM / ICONDENIM</span>
         </div>
-        <div className="id-story-copy">
-          <p className="id-kicker">04 — MADE TO BE YOURS</p>
+        <div className="id-campaign-copy">
+          <p className="id-kicker">03 / MADE TO BE YOURS</p>
           <h2>THE ART OF<br /><em>EVERYDAY</em><br />DRESSING.</h2>
-          <p>
-            Chúng tôi tin vào một tủ đồ có chọn lọc. Những món đồ bạn muốn
-            mặc lại, phối theo nhiều cách và mang dấu ấn riêng mà không cần
-            cố gắng.
-          </p>
-          <Link to="/products" className="id-link-arrow">
-            TÌM PHONG CÁCH CỦA BẠN <span aria-hidden="true">↗</span>
-          </Link>
-          <span className="id-story-signature">ICONDENIM</span>
+          <p>Chúng tôi tin vào một tủ đồ có chọn lọc. Những món đồ bạn muốn mặc lại, phối theo nhiều cách và mang dấu ấn riêng mà không cần cố gắng.</p>
+          <Link to="/products" className="id-text-link">TÌM PHONG CÁCH CỦA BẠN <span>↗</span></Link>
+          <span className="id-campaign-index">ICD / 003</span>
         </div>
       </section>
 
       <section className="id-partner">
+        <div className="id-partner-image">
+          <img
+            src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1500&q=90"
+            alt="Chiến dịch thời trang IconDenim"
+            loading="lazy"
+          />
+        </div>
         <div className="id-partner-copy">
           <p className="id-kicker">A PARTNERSHIP WITH PURPOSE</p>
           <h2>GROW<br /><em>WITH</em><br />ICON.</h2>
-          <p>
-            Đồng hành cùng IconDenim để phát triển hoạt động kinh doanh,
-            kết nối cộng đồng và mở rộng hành trình cùng thương hiệu.
-          </p>
-          <Link to="/franchise/login" className="id-link-arrow id-link-light">
-            TÌM HIỂU CƠ HỘI HỢP TÁC <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-        <div className="id-partner-image">
-          <img
-            src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1300&q=90"
-            alt="Chiến dịch thời trang"
-            loading="lazy"
-          />
+          <p>Đồng hành cùng IconDenim để phát triển hoạt động kinh doanh, kết nối cộng đồng và mở rộng hành trình cùng thương hiệu.</p>
+          <Link to="/franchise/login" className="id-partner-link">TÌM HIỂU CƠ HỘI HỢP TÁC <span>↗</span></Link>
+          <span className="id-partner-number">04 — BE PART OF THE STORY</span>
         </div>
       </section>
 
       <section className="id-last-call">
         <p className="id-kicker">ICONDENIM — YOUR EVERYDAY STYLE</p>
         <h2>WEAR YOUR<br /><em>OWN STORY.</em></h2>
-        <Link to="/products" className="id-last-button">
-          BẮT ĐẦU KHÁM PHÁ <span aria-hidden="true">↗</span>
-        </Link>
+        <Link to="/products" className="id-last-button">BẮT ĐẦU KHÁM PHÁ <span aria-hidden="true">↗</span></Link>
+        <span className="id-last-wordmark">ICON<span>DENIM</span></span>
       </section>
     </main>
   );
