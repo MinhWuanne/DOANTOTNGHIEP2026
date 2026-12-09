@@ -220,3 +220,26 @@
  .premium-brand>img { min-height:0; aspect-ratio:4/3; }
  .premium-partner { grid-template-columns:1fr; }
 }
+
+
+/* Hero campaign gallery: artwork only, no overlaid copy or calls to action. */
+.premium-hero-gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  background: #e9e8e1;
+}
+.premium-hero-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  object-position: center;
+}
+@media (max-width: 700px) {
+  .premium-hero-gallery img {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+}
