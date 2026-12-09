@@ -1,60 +1,34 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
 import StorefrontIcon from "../components/storefront/StorefrontIcon";
-
-import {
-  getProducts,
-  type StorefrontProduct,
-} from "../services/api/product.api";
-
-import {
-  getCategories,
-  type ProductCategory,
-} from "../services/api/category.api";
-
-import "./HomePage.css";
-
+import { getProducts, type StorefrontProduct } from "../services/api/product.api";
+import { getCategories, type ProductCategory } from "../services/api/category.api";
 import { API_BASE_URL } from "../services/api/api-config";
-const HERO_INTERVAL = 6000;
+import "./HomePage.css";
+import "./HomePageRedesign.css";
+
+const HERO_INTERVAL = 6500;
 
 const heroSlides = [
   {
-    eyebrow: "ICONDENIM / DENIM ESSENTIALS",
-    title: "LIVE IN",
-    highlight: "YOUR DENIM.",
-    description:
-      "Denim linh hoạt cho nhịp sống mỗi ngày — thoải mái chuyển động, tự tin theo cách của bạn.",
-    image:
-      "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=2000&q=90",
-    imageAlt: "Bộ sưu tập quần denim xanh",
-    label: "EVERYDAY DENIM",
-    cta: "KHÁM PHÁ SẢN PHẨM",
+    eyebrow: "ICONDENIM / ENJOY LIFE",
+    title: "MẶC CHẤT",
+    highlight: "SỐNG TRỌN.",
+    description: "Những thiết kế denim và casual linh hoạt, đồng hành cùng bạn trong từng khoảnh khắc thường ngày.",
+    image: "/images/homepage/brand-store.jpg",
+    imageAlt: "Không gian cửa hàng ICONDENIM",
+    label: "ENJOY EVERY MOMENT",
+    cta: "KHÁM PHÁ BỘ SƯU TẬP",
   },
   {
-    eyebrow: "ICONDENIM / EVERYDAY UNIFORM",
-    title: "MADE TO MOVE.",
-    highlight: "MADE FOR LIFE.",
-    description:
-      "Từ những cuộc hẹn thường ngày đến hành trình bất chợt, hãy mặc theo cách khiến bạn thoải mái nhất.",
-    image:
-      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=2000&q=90",
-    imageAlt: "Chiến dịch thời trang phong cách hiện đại",
+    eyebrow: "ICONDENIM / EVERYDAY STYLE",
+    title: "YOUR STYLE.",
+    highlight: "YOUR STORY.",
+    description: "Tự tin chọn phom dáng, màu sắc và phong cách thể hiện đúng cá tính của bạn.",
+    image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=2000&q=90",
+    imageAlt: "Phong cách thời trang hiện đại",
     label: "OWN YOUR STYLE",
     cta: "TÌM PHONG CÁCH CỦA BẠN",
-  },
-  {
-    eyebrow: "THE DENIM STANDARD",
-    title: "FIND YOUR",
-    highlight: "OWN FIT.",
-    description:
-      "Khám phá những phom dáng và sắc độ denim phù hợp với phong cách của bạn.",
-    image:
-      "https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=2000&q=90",
-    imageAlt: "Phong cách trang phục denim thường ngày",
-    label: "THE DENIM EDIT",
-    cta: "XEM BỘ SƯU TẬP",
   },
 ];
 
@@ -69,64 +43,28 @@ const categoryImageMap: Record<string, string> = {
   "set-quan-ao": "/images/categories/set_quanao_8.webp",
 };
 
-const hiddenCategorySlugs = new Set([
-  "ao",
-  "quan",
-  "phu-kien",
-]);
+const hiddenCategorySlugs = new Set(["ao", "quan", "phu-kien"]);
 
-// Product Image
 function getProductImage(product: StorefrontProduct): string | null {
-  const images = [...product.images].sort(
-    (first, second) => first.sortOrder - second.sortOrder,
-  );
-
-  const image =
-    images.find((item) => item.isPrimary) ?? images[0];
-
-  if (!image?.url) {
-    return null;
-  }
-
-  if (
-    image.url.startsWith("http://") ||
-    image.url.startsWith("https://")
-  ) {
-    return image.url;
-  }
-
+  const images = [...product.images].sort((a, b) => a.sortOrder - b.sortOrder);
+  const image = images.find((item) => item.isPrimary) ?? images[0];
+  if (!image?.url) return null;
+  if (image.url.startsWith("http://") || image.url.startsWith("https://")) return image.url;
   return `${API_BASE_URL}${image.url.startsWith("/") ? "" : "/"}${image.url}`;
 }
 
-// Product Price
 function getProductPrice(product: StorefrontProduct): number | null {
   const prices = product.variants
     .filter((variant) => {
-      if (!variant.inventory) {
-        return false;
-      }
-
-      const availableQuantity =
-        variant.inventory.quantity - variant.inventory.reservedQty;
-
+      if (!variant.inventory) return false;
+      const available = variant.inventory.quantity - variant.inventory.reservedQty;
       const price = Number(variant.price);
-
-      return (
-        availableQuantity > 0 &&
-        Number.isFinite(price) &&
-        price > 0
-      );
+      return available > 0 && Number.isFinite(price) && price > 0;
     })
     .map((variant) => Number(variant.price));
-
-  if (prices.length === 0) {
-    return null;
-  }
-
-  return Math.min(...prices);
+  return prices.length ? Math.min(...prices) : null;
 }
 
-// Format Price
 function formatPrice(price: number): string {
   return new Intl.NumberFormat("vi-VN", {
     style: "currency",
@@ -135,631 +73,232 @@ function formatPrice(price: number): string {
   }).format(price);
 }
 
-// Product Image
-function ProductImage({
-  product,
-}: {
-  product: StorefrontProduct;
-}) {
+function ProductImage({ product }: { product: StorefrontProduct }) {
   const [imageFailed, setImageFailed] = useState(false);
   const image = getProductImage(product);
-
   if (!image || imageFailed) {
     return (
-      <div
-        className="home-product-image-placeholder"
-        role="img"
-        aria-label={`Sản phẩm ${product.name} chưa có hình ảnh`}
-      >
+      <div className="home-product-image-placeholder" role="img" aria-label={`Sản phẩm ${product.name} chưa có hình ảnh`}>
         <span className="home-placeholder-brand">ICON</span>
         <span className="home-placeholder-name">DENIM</span>
-        <span className="home-placeholder-caption">
-          YOUR EVERYDAY STYLE
-        </span>
+        <span className="home-placeholder-caption">YOUR EVERYDAY STYLE</span>
       </div>
     );
   }
-
-  return (
-    <img
-      src={image}
-      alt={product.name}
-      loading="lazy"
-      onError={() => setImageFailed(true)}
-    />
-  );
+  return <img src={image} alt={product.name} loading="lazy" onError={() => setImageFailed(true)} />;
 }
 
 function HomePage() {
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [products, setProducts] = useState<StorefrontProduct[]>([]);
-
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [productsLoading, setProductsLoading] = useState(true);
-
   const [categoriesError, setCategoriesError] = useState("");
   const [productsError, setProductsError] = useState("");
-
   const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-
     async function loadCategories() {
       try {
         const result = await getCategories();
-
-        if (!cancelled) {
-          setCategories(result);
-          setCategoriesError("");
-        }
+        if (!cancelled) { setCategories(result); setCategoriesError(""); }
       } catch (error) {
         console.error("Load categories failed:", error);
-
-        if (!cancelled) {
-          setCategoriesError("Không thể tải danh mục sản phẩm.");
-        }
+        if (!cancelled) setCategoriesError("Không thể tải danh mục sản phẩm.");
       } finally {
-        if (!cancelled) {
-          setCategoriesLoading(false);
-        }
+        if (!cancelled) setCategoriesLoading(false);
       }
     }
-
     async function loadProducts() {
       try {
         const result = await getProducts();
-
-        if (!cancelled) {
-          setProducts(result);
-          setProductsError("");
-        }
+        if (!cancelled) { setProducts(result); setProductsError(""); }
       } catch (error) {
         console.error("Load products failed:", error);
-
-        if (!cancelled) {
-          setProductsError("Không thể tải sản phẩm.");
-        }
+        if (!cancelled) setProductsError("Không thể tải sản phẩm.");
       } finally {
-        if (!cancelled) {
-          setProductsLoading(false);
-        }
+        if (!cancelled) setProductsLoading(false);
       }
     }
-
     void loadCategories();
     void loadProducts();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % heroSlides.length);
     }, HERO_INTERVAL);
-
-    return () => {
-      window.clearInterval(timer);
-    };
+    return () => window.clearInterval(timer);
   }, []);
 
-  function showPreviousSlide() {
-    setActiveSlide(
-      (current) => (current - 1 + heroSlides.length) % heroSlides.length,
-    );
-  }
+  const slide = heroSlides[activeSlide];
+  const visibleCategories = categories.filter((category) => !hiddenCategorySlugs.has(category.slug));
 
-  function showNextSlide() {
-    setActiveSlide((current) => (current + 1) % heroSlides.length);
+  function moveCategoryTrack(direction: number) {
+    const track = document.querySelector<HTMLElement>(".home-editorial-category-track");
+    track?.scrollBy({ left: direction * track.clientWidth * 0.82, behavior: "smooth" });
   }
-
-  const currentSlide = heroSlides[activeSlide];
 
   return (
-    <div className="home-page">
-
+    <div className="home-page home-editorial">
       <main>
-        {/* Campaign Hero Carousel */}
-        <section
-          className="home-hero"
-          aria-label="Chiến dịch thời trang IconDenim"
-        >
-          <div className="home-hero-media">
-            {heroSlides.map((slide, index) => (
+        <section className="home-editorial-hero" aria-label="Chiến dịch ICONDENIM">
+          <div className="home-editorial-hero-media">
+            {heroSlides.map((item, index) => (
               <img
-                key={slide.label}
-                className={`home-hero-image ${index === activeSlide ? "is-active" : ""
-                  }`}
-                src={slide.image}
-                alt={slide.imageAlt}
+                key={item.label}
+                className={index === activeSlide ? "is-active" : ""}
+                src={item.image}
+                alt={item.imageAlt}
                 fetchPriority={index === 0 ? "high" : "auto"}
                 loading={index === 0 ? "eager" : "lazy"}
                 aria-hidden={index !== activeSlide}
               />
             ))}
-            <div className="home-hero-shade" />
           </div>
-
-          <div className="home-hero-content">
-            <p className="home-eyebrow">
-              {currentSlide.eyebrow}
-            </p>
-
-            <h1 key={currentSlide.label} className="home-hero-title">
-              {currentSlide.title}
-              <br />
-              <span>{currentSlide.highlight}</span>
-            </h1>
-
-            <p className="home-hero-description">
-              {currentSlide.description}
-            </p>
-
-            <Link
-              to="/products"
-              className="home-button home-button-light"
-            >
-              {currentSlide.cta}
-              <StorefrontIcon name="arrow" />
+          <div className="home-editorial-hero-shade" />
+          <div className="home-editorial-hero-copy">
+            <p className="home-editorial-kicker">{slide.eyebrow}</p>
+            <h1 key={slide.label}>{slide.title}<span>{slide.highlight}</span></h1>
+            <p className="home-editorial-hero-description">{slide.description}</p>
+            <Link to="/products" className="home-editorial-button home-editorial-button-light">
+              {slide.cta}<StorefrontIcon name="arrow" />
             </Link>
-
-            <div className="home-hero-caption">
-              <span>
-                {String(activeSlide + 1).padStart(2, "0")} /{" "}
-                {currentSlide.label}
-              </span>
-              <span>ICONDENIM — EVERYDAY STYLE</span>
+            <div className="home-editorial-hero-foot">
+              <span>{String(activeSlide + 1).padStart(2, "0")} / {slide.label}</span>
+              <span>01 — 02</span>
             </div>
           </div>
-
-          <div className="home-hero-controls">
-            <button
-              type="button"
-              className="home-hero-arrow home-hero-previous"
-              onClick={showPreviousSlide}
-              aria-label="Chiến dịch trước"
-            >
-              <StorefrontIcon name="arrow" />
-            </button>
-
-            <div
-              className="home-hero-dots"
-              aria-label="Chọn chiến dịch"
-            >
-              {heroSlides.map((slide, index) => (
-                <button
-                  key={slide.label}
-                  type="button"
-                  className={`home-hero-dot ${index === activeSlide ? "is-active" : ""
-                    }`}
-                  onClick={() => setActiveSlide(index)}
-                  aria-label={`Xem chiến dịch ${index + 1}`}
-                  aria-current={index === activeSlide ? "true" : undefined}
-                />
-              ))}
-            </div>
-
-            <button
-              type="button"
-              className="home-hero-arrow home-hero-next"
-              onClick={showNextSlide}
-              aria-label="Chiến dịch tiếp theo"
-            >
-              <StorefrontIcon name="arrow" />
-            </button>
+          <div className="home-editorial-hero-controls">
+            <button type="button" onClick={() => setActiveSlide((activeSlide - 1 + heroSlides.length) % heroSlides.length)} aria-label="Chiến dịch trước">←</button>
+            <div>{heroSlides.map((item, index) => (
+              <button key={item.label} type="button" className={index === activeSlide ? "is-active" : ""} onClick={() => setActiveSlide(index)} aria-label={`Xem chiến dịch ${index + 1}`} aria-current={index === activeSlide ? "true" : undefined} />
+            ))}</div>
+            <button type="button" onClick={() => setActiveSlide((activeSlide + 1) % heroSlides.length)} aria-label="Chiến dịch tiếp theo">→</button>
           </div>
-
-          <span className="home-hero-index" aria-hidden="true">
-            I / D
-          </span>
+          <span className="home-editorial-hero-mark">ID.</span>
         </section>
 
-        {/* Shopping Benefits */}
-        <section
-          className="home-benefits"
-          aria-label="Điểm nổi bật của IconDenim"
-        >
-          <div className="home-benefit">
-            <span className="home-benefit-icon" aria-hidden="true">
-              <StorefrontIcon name="arrow" />
-            </span>
+        <section className="home-editorial-promise" aria-label="Tinh thần ICONDENIM">
+          <p>EVERYDAY WEAR, <strong>EXTRAORDINARY MOMENTS.</strong></p>
+          <span>Thiết kế ứng dụng · Phom dáng hiện đại · Tinh thần Enjoy Life</span>
+        </section>
+
+        <section className="home-editorial-categories">
+          <div className="home-editorial-section-head">
             <div>
-              <h2>ĐA DẠNG PHONG CÁCH</h2>
-              <p>Từ casual đến office wear và denim wear</p>
+              <p className="home-editorial-kicker">01 / FIND YOUR FIT</p>
+              <h2>CHỌN GU.<br /><em>CHỌN CHẤT.</em></h2>
+            </div>
+            <div className="home-editorial-head-aside">
+              <p>Mỗi ngày một phong cách. Bắt đầu với những thiết kế bạn yêu thích.</p>
+              <Link to="/products" className="home-editorial-text-link">TẤT CẢ DANH MỤC ↗</Link>
             </div>
           </div>
-
-          <div className="home-benefit">
-            <span className="home-benefit-icon" aria-hidden="true">
-              <StorefrontIcon name="bag" />
-            </span>
-            <div>
-              <h2>CHỌN ĐÚNG PHOM DÁNG</h2>
-              <p>Thông tin sản phẩm và giá bán minh bạch</p>
+          <div className="home-editorial-category-wrap">
+            <button type="button" className="home-editorial-track-arrow" onClick={() => moveCategoryTrack(-1)} aria-label="Danh mục trước">←</button>
+            <div className="home-editorial-category-track">
+              {categoriesLoading ? <p className="home-state-message">Đang tải danh mục...</p>
+                : categoriesError ? <p className="home-state-message" role="alert">{categoriesError}</p>
+                : visibleCategories.length === 0 ? <p className="home-state-message">Chưa có danh mục sản phẩm.</p>
+                : visibleCategories.map((category, index) => (
+                  <Link key={category.id} to={`/products?category=${encodeURIComponent(category.slug)}`} className="home-editorial-category-card">
+                    {categoryImageMap[category.slug]
+                      ? <img src={categoryImageMap[category.slug]} alt={category.name} loading="lazy" />
+                      : <div className="home-editorial-category-fallback">{category.name}</div>}
+                    <span className="home-editorial-category-no">0{index + 1}</span>
+                    <span className="home-editorial-category-name">{category.name}</span>
+                    <span className="home-editorial-category-cta">KHÁM PHÁ ↗</span>
+                  </Link>
+                ))}
             </div>
-          </div>
-
-          <div className="home-benefit">
-            <span className="home-benefit-icon" aria-hidden="true">
-              <StorefrontIcon name="arrow" />
-            </span>
-            <div>
-              <h2>ĐỒNG HÀNH MỖI NGÀY</h2>
-              <p>Những lựa chọn tiện dụng cho nhịp sống năng động</p>
-            </div>
+            <button type="button" className="home-editorial-track-arrow" onClick={() => moveCategoryTrack(1)} aria-label="Danh mục tiếp theo">→</button>
           </div>
         </section>
 
-        {/* Categories */}
-        <section className="home-section home-categories">
-          <div className="home-section-heading">
+        <section className="home-editorial-products">
+          <div className="home-editorial-section-head">
             <div>
-              <p className="home-eyebrow">EXPLORE THE COLLECTION</p>
-              <h2>TÌM PHONG CÁCH CỦA BẠN</h2>
-              <p className="home-section-description">
-                Từ áo thun, polo đến denim — chọn item bắt đầu câu chuyện phong cách của bạn.
-              </p>
+              <p className="home-editorial-kicker">02 / THE DAILY ROTATION</p>
+              <h2>ITEMS TO<br /><em>LIVE IN.</em></h2>
             </div>
-
-            <Link to="/products" className="home-text-link">
-              TẤT CẢ SẢN PHẨM
-              <StorefrontIcon name="arrow" />
-            </Link>
+            <div className="home-editorial-head-aside">
+              <p>Những lựa chọn nổi bật đang sẵn sàng đồng hành cùng bạn.</p>
+              <Link to="/products" className="home-editorial-text-link">KHÁM PHÁ CỬA HÀNG ↗</Link>
+            </div>
           </div>
-
-
-          <div className="home-category-carousel">
-            <button
-              type="button"
-              className="home-category-nav home-category-nav-prev"
-              aria-label="Danh mục trước"
-              onClick={() => {
-                const track = document.querySelector(
-                  ".home-category-track",
+          <div className="home-editorial-product-grid">
+            {productsLoading ? <p className="home-state-message">Đang tải sản phẩm...</p>
+              : productsError ? <p className="home-state-message" role="alert">{productsError}</p>
+              : products.length === 0 ? <p className="home-state-message">Hiện chưa có sản phẩm để hiển thị.</p>
+              : products.slice(0, 4).map((product, index) => {
+                const price = getProductPrice(product);
+                return (
+                  <article key={product.id} className="home-editorial-product-card">
+                    <Link to={`/products/${product.slug}`} className="home-editorial-product-link">
+                      <div className="home-editorial-product-photo">
+                        <ProductImage product={product} />
+                        <span className="home-editorial-product-number">0{index + 1}</span>
+                        <span className="home-editorial-product-open">XEM SẢN PHẨM ↗</span>
+                      </div>
+                      <div className="home-editorial-product-meta">
+                        <span>{product.category.name}</span>
+                        <span>{price === null ? "Tạm hết hàng" : formatPrice(price)}</span>
+                      </div>
+                      <h3>{product.name}</h3>
+                    </Link>
+                  </article>
                 );
-
-                if (track) {
-                  track.scrollBy({
-                    left: -track.clientWidth,
-                    behavior: "smooth",
-                  });
-                }
-              }}
-            >
-              <StorefrontIcon name="arrow" />
-            </button>
-
-            <div className="home-category-viewport">
-              <div className="home-category-track">
-                {categoriesLoading ? (
-                  <p className="home-state-message">
-                    Đang tải danh mục...
-                  </p>
-                ) : categoriesError ? (
-                  <p className="home-state-message" role="alert">
-                    {categoriesError}
-                  </p>
-                ) : categories.length === 0 ? (
-                  <p className="home-state-message">
-                    Chưa có danh mục sản phẩm.
-                  </p>
-                ) : (
-                  categories
-                    .filter((category) => !hiddenCategorySlugs.has(category.slug))
-                    .map((category, index) => (
-                      <Link
-                        key={category.id}
-                        to={`/products?category=${encodeURIComponent(category.slug)}`}
-                        className="home-category-card"
-                      >
-                        {categoryImageMap[category.slug] ? (
-                          <img
-                            src={categoryImageMap[category.slug]}
-                            alt={category.name}
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div
-                            className="home-category-image-placeholder"
-                            role="img"
-                            aria-label={category.name}
-                          >
-                            <span>{category.name}</span>
-                          </div>
-                        )}
-
-                        <div className="home-category-overlay" />
-
-                        <div className="home-category-content">
-                          <span className="home-category-index">
-                            CATEGORY / {String(index + 1).padStart(2, "0")}
-                          </span>
-
-                          <h3>{category.name}</h3>
-
-                          <p>
-                            {category.description ||
-                              "Khám phá các sản phẩm trong danh mục."}
-                          </p>
-
-                          <span className="home-category-cta">
-                            XEM DANH MỤC
-                            <StorefrontIcon name="arrow" />
-                          </span>
-                        </div>
-                      </Link>
-                    ))
-                )}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="home-category-nav home-category-nav-next"
-              aria-label="Danh mục tiếp theo"
-              onClick={() => {
-                const track = document.querySelector(
-                  ".home-category-track",
-                );
-
-                if (track) {
-                  track.scrollBy({
-                    left: track.clientWidth,
-                    behavior: "smooth",
-                  });
-                }
-              }}
-            >
-              <StorefrontIcon name="arrow" />
-            </button>
+              })}
           </div>
-
-        </section>
-
-        {/* Featured Products */}
-        <section className="home-featured-section">
-          <div className="home-section home-featured">
-            <div className="home-section-heading">
-              <div>
-                <p className="home-eyebrow">SELECTED FOR EVERYDAY</p>
-                <h2>NHỮNG LỰA CHỌN NỔI BẬT</h2>
-                <p className="home-section-description">
-                  Các thiết kế đang có sẵn tại ICONDENIM.
-                </p>
-              </div>
-
-              <Link to="/products" className="home-text-link">
-                XEM TẤT CẢ
-                <StorefrontIcon name="arrow" />
-              </Link>
-            </div>
-
-            <div className="home-product-grid">
-              {productsLoading ? (
-                <p className="home-state-message">
-                  Đang tải sản phẩm...
-                </p>
-              ) : productsError ? (
-                <p className="home-state-message" role="alert">
-                  {productsError}
-                </p>
-              ) : products.length === 0 ? (
-                <p className="home-state-message">
-                  Hiện chưa có sản phẩm để hiển thị.
-                </p>
-              ) : (
-                products.slice(0, 4).map((product) => {
-                  const price = getProductPrice(product);
-
-                  return (
-                    <article
-                      key={product.id}
-                      className="home-product-card"
-                    >
-                      <Link
-                        to={`/products/${product.slug}`}
-                        className="home-product-link"
-                      >
-                        <div className="home-product-image">
-                          <ProductImage product={product} />
-
-                          <span className="home-product-view">
-                            XEM CHI TIẾT
-                            <StorefrontIcon name="arrow" />
-                          </span>
-                        </div>
-
-                        <div className="home-product-info">
-                          <p className="home-product-category">
-                            {product.category.name}
-                          </p>
-
-                          <h3>{product.name}</h3>
-
-                          <p className="home-product-price">
-                            {price === null
-                              ? "Tạm hết hàng"
-                              : formatPrice(price)}
-                          </p>
-                        </div>
-                      </Link>
-                    </article>
-                  );
-                })
-              )}
-            </div>
-
-            <div className="home-featured-footer">
-              <p>YOUR NEXT EVERYDAY FAVORITE.</p>
-
-              <Link
-                to="/products"
-                className="home-button home-button-outline"
-              >
-                KHÁM PHÁ TẤT CẢ SẢN PHẨM
-                <StorefrontIcon name="arrow" />
-              </Link>
-            </div>
+          <div className="home-editorial-products-bottom">
+            <span>GOOD DESIGN. BETTER EVERYDAY.</span>
+            <Link to="/products" className="home-editorial-button home-editorial-button-dark">XEM TẤT CẢ SẢN PHẨM ↗</Link>
           </div>
         </section>
 
-        {/* Brand Campaign */}
-        <section className="home-brand-section">
-          <div className="home-brand-image">
-            <img
-              src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1400&q=90"
-              alt="Phong cách thời trang thường ngày"
-              loading="lazy"
-            />
+        <section className="home-editorial-brand">
+          <div className="home-editorial-brand-image">
+            <img src="/images/homepage/brand-store.jpg" alt="Không gian cửa hàng ICONDENIM" loading="lazy" />
+            <span>ICONDENIM / STORE EXPERIENCE</span>
           </div>
-
-          <div className="home-brand-content">
-            <p className="home-eyebrow">THE ICONDENIM SPIRIT</p>
-
-            <h2>
-              ENJOY EVERY
-              <br />
-              MOMENT.
-            </h2>
-
-            <p>
-              ICONDENIM theo đuổi tinh thần “Enjoy Life” — thời trang nam
-              ứng dụng, linh hoạt và thoải mái để bạn tự tin tận hưởng từng
-              khoảnh khắc.
-            </p>
-
-            <Link
-              to="/products"
-              className="home-button home-button-light"
-            >
-              TÌM SẢN PHẨM CỦA BẠN
-              <StorefrontIcon name="arrow" />
-            </Link>
-
-            <span className="home-brand-signature">
-              ICONDENIM — YOUR EVERYDAY STYLE
-            </span>
+          <div className="home-editorial-brand-copy">
+            <p className="home-editorial-kicker">03 / MORE THAN WHAT YOU WEAR</p>
+            <h2>ENJOY<br /><em>YOUR LIFE.</em></h2>
+            <p>ICONDENIM tin rằng phong cách không chỉ nằm ở những gì bạn mặc, mà còn ở cách bạn tận hưởng cuộc sống. Những thiết kế dễ ứng dụng, thoải mái và hiện đại để bạn tự tin là chính mình.</p>
+            <Link to="/products" className="home-editorial-text-link">TÌM CẢM HỨNG MỚI ↗</Link>
+            <span className="home-editorial-brand-sign">LIVE YOUR WAY — ICONDENIM</span>
           </div>
         </section>
 
-
-        {/* Franchise Partnership */}
-        <section
-          className="home-franchise-section"
-          aria-labelledby="home-franchise-title"
-        >
-          <div className="home-franchise-inner">
-            <div className="home-franchise-media">
-              <img
-                src="https://images.unsplash.com/photo-1758599543157-bc1a94fec33c?q=80&w=1032&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-                alt="Đối tác bắt tay hợp tác kinh doanh"
-                loading="lazy"
-              />
-
-              <div className="home-franchise-image-overlay" />
-
-              <div className="home-franchise-image-caption">
-                <span>ICONDENIM</span>
-                <span>GROW TOGETHER / 01</span>
-              </div>
-
-              <div className="home-franchise-image-mark" aria-hidden="true">
-                ID.
-              </div>
-            </div>
-
-            <div className="home-franchise-content">
-              <p className="home-eyebrow">
-                ICONDENIM / PARTNERSHIP
-              </p>
-
-              <h2 id="home-franchise-title">
-                CÙNG NHAU
-                <br />
-                <span>MỞ RỘNG</span>
-                <br />
-                HÀNH TRÌNH.
-              </h2>
-
-              <p className="home-franchise-description">
-                Một thương hiệu phát triển mạnh mẽ hơn khi có những
-                đối tác cùng chung tầm nhìn. Khám phá cơ hội đồng hành
-                cùng IconDenim và phát triển mạng lưới kinh doanh của bạn.
-              </p>
-
-              <div className="home-franchise-divider" />
-
-              <div className="home-franchise-benefits">
-                <div className="home-franchise-benefit">
-                  <span className="home-franchise-number">01</span>
-                  <div>
-                    <h3>THEO DÕI HIỆU QUẢ</h3>
-                    <p>
-                      Theo dõi hoạt động và kết quả kinh doanh trên hệ thống.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="home-franchise-benefit">
-                  <span className="home-franchise-number">02</span>
-                  <div>
-                    <h3>PHÁT TRIỂN MẠNG LƯỚI</h3>
-                    <p>
-                      Quản lý mạng lưới giới thiệu và theo dõi hoa hồng.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="home-franchise-benefit">
-                  <span className="home-franchise-number">03</span>
-                  <div>
-                    <h3>ĐỒNG HÀNH CÙNG THƯƠNG HIỆU</h3>
-                    <p>
-                      Cùng IconDenim mở rộng kết nối và cơ hội phát triển.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <Link
-                to="/franchise/login"
-                className="home-button home-button-dark home-franchise-cta"
-              >
-                DÀNH CHO ĐỐI TÁC
-                <StorefrontIcon name="arrow" />
-              </Link>
-
-              <p className="home-franchise-note">
-                ICONDENIM — BUILD YOUR NEXT CHAPTER
-              </p>
-            </div>
+        <section className="home-editorial-partners">
+          <div className="home-editorial-partners-copy">
+            <p className="home-editorial-kicker">04 / GROW WITH US</p>
+            <h2>CÙNG NHAU<br /><em>ĐI XA HƠN.</em></h2>
+            <p>Đồng hành cùng ICONDENIM trong hành trình phát triển kinh doanh và mở rộng kết nối thương hiệu.</p>
+            <ul>
+              <li><span>01</span> Theo dõi hoạt động kinh doanh trên hệ thống</li>
+              <li><span>02</span> Quản lý mạng lưới giới thiệu và hoa hồng</li>
+              <li><span>03</span> Cùng thương hiệu phát triển dài lâu</li>
+            </ul>
+            <Link to="/franchise/login" className="home-editorial-button home-editorial-button-dark">KHU VỰC ĐỐI TÁC ↗</Link>
+          </div>
+          <div className="home-editorial-partners-art">
+            <span className="home-editorial-partners-monogram">ID.</span>
+            <span>BUILT ON CONNECTION.<br />GROWTH WITH PURPOSE.</span>
           </div>
         </section>
 
-
-        {/* Final Shopping CTA */}
-        <section className="home-newsletter">
-          <p className="home-eyebrow">READY WHEN YOU ARE</p>
-          <h2>BẮT ĐẦU TỪ PHONG CÁCH CỦA BẠN</h2>
-          <p>
-            Khám phá những thiết kế dành cho nhịp sống và cá tính riêng của bạn.
-          </p>
-
-          <Link
-            to="/products"
-            className="home-button home-button-dark"
-          >
-            MUA SẮM NGAY
-            <StorefrontIcon name="arrow" />
-          </Link>
+        <section className="home-editorial-final">
+          <p className="home-editorial-kicker">YOUR LIFE. YOUR DENIM. YOUR WAY.</p>
+          <h2>READY TO<br /><em>ENJOY LIFE?</em></h2>
+          <Link to="/products" className="home-editorial-button home-editorial-button-light">MUA SẮM NGAY ↗</Link>
         </section>
       </main>
-
     </div>
   );
 }
 
 export default HomePage;
-
