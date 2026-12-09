@@ -625,9 +625,9 @@ function HomePage() {
             </h2>
 
             <p>
-              IconDenim dành cho những người tự tin với lựa chọn của mình.
-              Khám phá những thiết kế phù hợp với nhịp sống và phong cách
-              riêng của bạn.
+              ICONDENIM theo đuổi tinh thần “Enjoy Life” — thời trang nam
+              ứng dụng, linh hoạt và thoải mái để bạn tự tin tận hưởng từng
+              khoảnh khắc.
             </p>
 
             <Link
