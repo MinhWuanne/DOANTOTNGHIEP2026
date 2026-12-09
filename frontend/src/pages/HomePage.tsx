@@ -183,9 +183,6 @@ function HomePage() {
           <img src="/images/homepage/denim-campaign-02.jpg" alt="Tinh thần thương hiệu ICONDENIM" loading="lazy" />
         </section>
 
-        <section className="premium-final">
-          <p className="premium-kicker">YOUR STYLE. YOUR SIGNATURE.</p><h2>Make it<br /><em>iconic.</em></h2><Link className="premium-button premium-button-light" to="/products">BẮT ĐẦU MUA SẮM <span>↗</span></Link>
-        </section>
       </main>
     </div>
   );
