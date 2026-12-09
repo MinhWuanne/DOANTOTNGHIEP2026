@@ -23,8 +23,7 @@ const campaignStories = [
   {
     number: "01",
     eyebrow: "DENIM / CAMPAIGN",
-    title: "Chất riêng
-trong từng chuyển động.",
+    title: "Chất riêng\ntrong từng chuyển động.",
     image: "/images/homepage/denim-campaign-01.jpg",
     alt: "Chiến dịch thời trang denim ICONDENIM",
     link: "/products",
@@ -33,8 +32,7 @@ trong từng chuyển động.",
   {
     number: "02",
     eyebrow: "EVERYDAY / CAMPAIGN",
-    title: "Mỗi ngày
-một phiên bản mới.",
+    title: "Mỗi ngày\nmột phiên bản mới.",
     image: "/images/homepage/denim-campaign-02.jpg",
     alt: "Bộ ảnh chiến dịch thời trang ICONDENIM",
     link: "/products",
