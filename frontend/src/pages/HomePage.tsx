@@ -103,17 +103,9 @@ function HomePage() {
   return (
     <div className="home-page landing-page">
       <main>
-        <section className="premium-hero" aria-label="Bộ sưu tập ICONDENIM">
-          <img className="premium-hero-image" src="/images/homepage/hero-desktop-01.jpg" alt="Bộ sưu tập thời trang ICONDENIM" fetchPriority="high" />
-          <div className="premium-hero-shade" />
-          <div className="premium-hero-content">
-            <p className="premium-kicker">ICONDENIM · THE SIGNATURE COLLECTION</p>
-            <h1>Elevate your<br /><em>everyday.</em></h1>
-            <p>Những thiết kế hiện đại, chỉn chu trong từng chi tiết — dành cho phong cách mang dấu ấn riêng.</p>
-            <Link className="premium-button premium-button-light" to="/products">KHÁM PHÁ BỘ SƯU TẬP <span>↗</span></Link>
-          </div>
-          <div className="premium-hero-foot"><span>01 / 03</span><span>DESIGNED FOR EVERYDAY LIVING</span></div>
-          <div className="premium-hero-side"><span>NEW SEASON</span><span>EST. ICONDENIM</span></div>
+        <section className="premium-hero-gallery" aria-label="Chiến dịch thời trang ICONDENIM">
+          <img src="/images/homepage/hero-desktop-01.jpg" alt="Chiến dịch thời trang ICONDENIM 1" fetchPriority="high" />
+          <img src="/images/homepage/hero-desktop-02.jpg" alt="Chiến dịch thời trang ICONDENIM 2" />
         </section>
 
         <section className="premium-service-rail" aria-label="Dịch vụ ICONDENIM">
@@ -169,7 +161,7 @@ function HomePage() {
 
         <section className="premium-story">
           <div className="premium-story-image"><img src="/images/homepage/denim-campaign-01.jpg" alt="Chiến dịch denim ICONDENIM" loading="lazy" /><span>THE DENIM CHAPTER · 2026</span></div>
-          <div className="premium-story-copy"><p className="premium-kicker">A DIFFERENT POINT OF VIEW · 03</p><h2>Không chạy theo<br />khuôn mẫu<span>.</span><br /><em>Định hình dấu ấn.</em></h2><p>Phong cách được tạo nên từ những lựa chọn có chủ đích. ICONDENIM đồng hành cùng bạn bằng các thiết kế dễ ứng dụng, hiện đại và giàu cá tính.</p><Link className="premium-text-link" to="/products">TÌM CẢM HỨNG CỦA BẠN <span>↗</span></Link></div>
+          <div className="premium-story-copy"><p className="premium-kicker">A DIFFERENT POINT OF VIEW · 03</p><h2>Không chạy theo<br />khuôn mẫu<span>.</span><br /><em>Định hình dấu ấn.</em></h2><p>Phong cách được tạo nên từ những lựa chọn có chủ đích. ICONDENIM đồng hành cùng bạn bằng các thiết kế dễ ứng dụng, hiện đại và giàu cá tính.</p></div>
         </section>
 
         <section className="premium-lookbook" aria-labelledby="premium-lookbook-title">
@@ -183,7 +175,7 @@ function HomePage() {
 
         <section className="premium-brand">
           <img src="/images/homepage/brand-store.jpg" alt="Không gian cửa hàng ICONDENIM" loading="lazy" />
-          <div><p className="premium-kicker">MORE THAN WHAT YOU WEAR · 05</p><h2>Enjoy life.<br /><em>In your own way.</em></h2><p>Không chỉ là trang phục — đó là cảm giác tự tin khi được là chính mình, trong mọi khoảnh khắc.</p><Link className="premium-button premium-button-light" to="/products">KHÁM PHÁ ICONDENIM <span>↗</span></Link></div>
+          <div><p className="premium-kicker">MORE THAN WHAT YOU WEAR · 05</p><h2>Enjoy life.<br /><em>In your own way.</em></h2><p>Không chỉ là trang phục — đó là cảm giác tự tin khi được là chính mình, trong mọi khoảnh khắc.</p></div>
         </section>
 
         <section className="premium-partner">
