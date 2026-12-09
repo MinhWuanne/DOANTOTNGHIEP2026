@@ -97,13 +97,13 @@ function LoginPage() {
     <main className="member-login-page">
       <div className="member-login-shell">
         <section className="member-login-brand">
-          <a
-            href="/"
+          <Link
+            to="/"
             className="member-login-logo"
             aria-label="IconDenim - Trang chủ"
           >
             ICON<span>DENIM</span>
-          </a>
+          </Link>
 
           <div className="member-login-brand-content">
             <p className="member-login-eyebrow">
@@ -133,13 +133,13 @@ function LoginPage() {
         </section>
 
         <section className="member-login-form-panel">
-          <a
-            href="/"
+          <Link
+            to="/"
             className="member-login-mobile-logo"
             aria-label="IconDenim - Trang chủ"
           >
             ICON<span>DENIM</span>
-          </a>
+          </Link>
 
           <div className="member-login-form-container">
             <div className="member-login-heading">
@@ -260,9 +260,9 @@ function LoginPage() {
 
             <p className="member-login-back">
               Bạn chưa muốn đăng nhập?{" "}
-              <a href="/">
+              <Link to="/">
                 Tiếp tục mua sắm
-              </a>
+              </Link>
             </p>
           </div>
 
