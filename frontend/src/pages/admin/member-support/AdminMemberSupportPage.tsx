@@ -1168,6 +1168,11 @@ function AdminMemberSupportPage() {
     setWalletAdjustmentStatus("");
     setWalletAdjustmentPassword("");
     setWalletAdjustmentError("");
+    setCommissionActionStatus("");
+    setCommissionActionError("");
+    setWithdrawalActionStatus("");
+    setWithdrawalActionError("");
+    setWithdrawalRejectNote("");
   }, [selectedComplaintId]);
 
   useEffect(() => {
