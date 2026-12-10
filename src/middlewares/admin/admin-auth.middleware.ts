@@ -60,6 +60,7 @@ export async function adminAuthMiddleware(
         id: true,
         role: true,
         status: true,
+        permissions: true,
       },
     });
 
@@ -80,6 +81,9 @@ export async function adminAuthMiddleware(
     request.adminAuth = {
       adminId: admin.id.toString(),
       role: admin.role,
+      permissions: Array.isArray(admin.permissions)
+        ? admin.permissions.filter((item): item is string => typeof item === "string")
+        : undefined,
     };
   } catch (error) {
     const errorMessage =
