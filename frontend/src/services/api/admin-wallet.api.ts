@@ -93,7 +93,7 @@ export interface AdminFinancialAdjustmentListParams {
 export interface CreateFinancialAdjustmentInput {
   recipientAccountId: string;
   direction: FinancialAdjustmentDirection;
-  amount: number;
+  amount: string | number;
   reason: FinancialAdjustmentReason;
   note?: string;
   complaintId?: string;
