@@ -2567,3 +2567,20 @@
 
 .admin-support-business-action-error { color: #b42318; }
 .admin-support-business-action-success { color: #067647; }
+
+
+.admin-support-review-guidance {
+  border-color: rgba(42, 112, 87, 0.18);
+  background: linear-gradient(135deg, rgba(42, 112, 87, 0.055), rgba(255, 255, 255, 0.92));
+}
+
+.admin-support-review-footnote {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-left: 3px solid #b58b4b;
+  border-radius: 8px;
+  background: #fbf8f2;
+  color: #62543d;
+  font-size: 12px;
+  line-height: 1.65;
+}
