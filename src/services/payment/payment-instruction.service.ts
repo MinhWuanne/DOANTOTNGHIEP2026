@@ -457,6 +457,17 @@ export class PaymentInstructionService {
         );
       }
 
+      // Serialize automatic reconciliation with Admin approve/reject.
+      const lockedInstructionRows = await tx.$queryRaw<Array<{ id: bigint; status: string }>>`
+        SELECT id, status FROM payment_instructions WHERE id = ${instruction.id} FOR UPDATE
+      `;
+      if (
+        lockedInstructionRows.length === 0 ||
+        lockedInstructionRows[0].status !== PaymentInstructionStatus.WAITING
+      ) {
+        throw new Error("PAYMENT_INSTRUCTION_NOT_ACTIVE");
+      }
+
       // ----------------------------------------------------------
       // 4. CHECK INSTRUCTION STATUS
       //
