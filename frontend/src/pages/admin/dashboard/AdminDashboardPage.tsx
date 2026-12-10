@@ -390,7 +390,7 @@ function AdminDashboardPage() {
                   Chưa có đơn hàng trong khoảng thời gian này.
                 </div>
               ) : (
-                <div className={`admin-dashboard-v13__bars ${period === 90 ? "is-weekly" : ""}`}>
+                <div className={`admin-dashboard-v13__bars ${period === 90 ? "is-weekly" : period === 7 ? "is-short" : ""}`}>
                   {chartData.map((item) => (
                     <div className="admin-dashboard-v13__bar-column" key={item.key} title={`${item.label}: ${formatMoney(item.value)} · ${item.count} đơn`}>
                       <div className="admin-dashboard-v13__bar-track">
