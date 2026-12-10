@@ -6,6 +6,7 @@ import StorefrontFooter from "../components/storefront/StorefrontFooter";
 import MemberComplaintWidget from "../components/member/MemberComplaintWidget";
 
 import "../pages/HomePage.css";
+import "../components/storefront/StorefrontHeaderPremium.css";
 
 type StorefrontLayoutProps = {
   children: ReactNode;
