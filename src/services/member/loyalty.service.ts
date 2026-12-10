@@ -324,6 +324,11 @@ export class LoyaltyService {
   }
 
   async getAdminOverview(page = 1, limit = 20, search = "") {
+    await prisma.$executeRaw`INSERT INTO points_accounts (accountId, balance, lifetimeEarned, lifetimeSpent, createdAt, updatedAt)
+      SELECT ua.id, 0, 0, 0, CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3)
+      FROM user_accounts ua
+      LEFT JOIN points_accounts pa ON pa.accountId = ua.id
+      WHERE ua.platform = 'MEMBER' AND pa.id IS NULL`;
     await this.expireAllPoints();
     const where = {
       account: {
