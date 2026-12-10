@@ -864,3 +864,18 @@
   .product-detail-color-swatch { width: 35px; height: 35px; }
   .product-detail-color-dot { width: 25px; height: 25px; }
 }
+
+
+.product-detail-accordions { margin-top: 30px; border-top: 1px solid var(--pd-line); }
+.product-detail-accordion { border-bottom: 1px solid var(--pd-line); }
+.product-detail-accordion summary {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  min-height: 56px; padding: 0 28px 0 0; color: var(--pd-ink);
+  font-size: 11px; font-weight: 700; letter-spacing: .045em; cursor: pointer; list-style: none;
+}
+.product-detail-accordion summary::-webkit-details-marker { display: none; }
+.product-detail-accordion summary::after { content: "+"; position: absolute; right: 4px; color: #77746c; font-size: 19px; font-weight: 400; }
+.product-detail-accordion[open] summary::after { content: "−"; }
+.product-detail-accordion-content { padding: 0 0 18px; color: var(--pd-muted); font-size: 11px; line-height: 1.85; }
+.product-detail-accordion-content p { margin: 0 0 9px; }
+.product-detail-accordion-content p:last-child { margin-bottom: 0; }
