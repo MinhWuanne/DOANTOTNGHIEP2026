@@ -272,127 +272,198 @@ export class CommissionService {
   // APPROVE COMMISSION
   // Chỉ APPROVED khi Commission đã đủ điều kiện.
   // ============================================================
+  // ============================================================
+  // ADMIN MANUAL APPROVAL
+  // Starts a 180-second order protection window. Commission stays
+  // PENDING until the scheduler revalidates and finalizes it.
+  // ============================================================
   async approveCommission(id: bigint | number) {
     const commissionId = BigInt(id);
+    const lockDurationMs = 180_000;
 
-    const commission = await prisma.commissionTransaction.findUnique({
-      where: {
-        id: commissionId,
-      },
-      select: {
-        id: true,
-        status: true,
-        orderId: true,
-      },
-    });
+    return prisma.$transaction(async (tx) => {
+      const commission = await tx.commissionTransaction.findUnique({
+        where: { id: commissionId },
+        select: { id: true, status: true, orderId: true },
+      });
 
-    if (!commission) {
-      throw new Error("COMMISSION_NOT_FOUND");
-    }
+      if (!commission) throw new Error("COMMISSION_NOT_FOUND");
+      if (commission.status !== CommissionStatus.PENDING) {
+        throw new Error("INVALID_COMMISSION_STATUS_TRANSITION");
+      }
 
-    if (commission.status !== CommissionStatus.PENDING) {
-      throw new Error("INVALID_COMMISSION_STATUS_TRANSITION");
-    }
+      await tx.$queryRaw`
+        SELECT id FROM orders WHERE id = ${commission.orderId} FOR UPDATE
+      `;
 
-    const eligible =
-      await commissionEligibilityService.isCommissionEligible(
-        commission.orderId,
-      );
-
-    if (!eligible) {
-      throw new Error("COMMISSION_NOT_ELIGIBLE");
-    }
-
-    const updated =
-      await prisma.commissionTransaction.updateMany({
-        where: {
-          id: commissionId,
-          status: CommissionStatus.PENDING,
-        },
-        data: {
-          status: CommissionStatus.APPROVED,
+      const order = await tx.order.findUnique({
+        where: { id: commission.orderId },
+        select: {
+          id: true,
+          status: true,
+          paymentStatus: true,
+          commissionReviewUntil: true,
         },
       });
 
-    if (updated.count !== 1) {
-      throw new Error(
-        "INVALID_COMMISSION_STATUS_TRANSITION",
-      );
-    }
+      if (!order) throw new Error("ORDER_NOT_FOUND");
+      if (order.status !== OrderStatus.DELIVERED) {
+        throw new Error("COMMISSION_ORDER_NOT_DELIVERED");
+      }
+      if (order.paymentStatus !== PaymentStatus.PAID) {
+        throw new Error("COMMISSION_ORDER_NOT_PAID");
+      }
+      if (
+        order.commissionReviewUntil &&
+        order.commissionReviewUntil.getTime() > Date.now()
+      ) {
+        throw new Error("COMMISSION_REVIEW_LOCK_ACTIVE");
+      }
 
-    return prisma.commissionTransaction.findUniqueOrThrow({
-      where: {
-        id: commissionId,
-      },
-      include: {
-        order: true,
-        account: {
-          select: {
-            id: true,
-            personId: true,
-            platform: true,
-            email: true,
-            phone: true,
-            status: true,
-            createdAt: true,
-            updatedAt: true,
-            person: true,
-            memberProfile: true,
-            franchiseProfile: true,
-          },
+      const pendingReturn = await tx.returnRequest.findFirst({
+        where: {
+          orderId: order.id,
+          status: ReturnStatus.PENDING,
         },
-        rule: true,
-      },
+        select: { id: true },
+      });
+      if (pendingReturn) {
+        throw new Error("COMMISSION_RETURN_REQUEST_PENDING");
+      }
+
+      const now = new Date();
+      const lockUntil = new Date(now.getTime() + lockDurationMs);
+      await tx.order.update({
+        where: { id: order.id },
+        data: { commissionReviewUntil: lockUntil },
+      });
+
+      return tx.commissionTransaction.findUniqueOrThrow({
+        where: { id: commissionId },
+        include: {
+          order: true,
+          account: {
+            select: {
+              id: true,
+              personId: true,
+              platform: true,
+              email: true,
+              phone: true,
+              status: true,
+              createdAt: true,
+              updatedAt: true,
+              person: true,
+              memberProfile: true,
+              franchiseProfile: true,
+            },
+          },
+          rule: true,
+        },
+      });
     });
   }
 
   // ============================================================
-  // AUTO APPROVE ELIGIBLE COMMISSIONS
-  // Chỉ duyệt hoa hồng đã đủ điều kiện.
-  // Không tự động thanh toán.
+  // FINALIZE MANUALLY APPROVED COMMISSIONS AFTER THE LOCK WINDOW
+  // Uses real server time; Demo Clock does not control this lock.
   // ============================================================
-
-  async approveEligibleCommissions() {
-    const now = await demoClockService.getNow();
-
-    const commissions =
-      await prisma.commissionTransaction.findMany({
-        where: {
-          status: CommissionStatus.PENDING,
-          order: {
-            is: {
-              status: OrderStatus.DELIVERED,
-              paymentStatus: PaymentStatus.PAID,
-              commissionEligibleAt: {
-                lte: now,
-              },
-            },
-          },
+  async finalizePendingCommissionReviews() {
+    const now = new Date();
+    const candidates = await prisma.commissionTransaction.findMany({
+      where: {
+        status: CommissionStatus.PENDING,
+        order: {
+          is: { commissionReviewUntil: { lte: now } },
         },
-        select: {
-          id: true,
-        },
-      });
+      },
+      select: { id: true, orderId: true },
+      take: 100,
+      orderBy: { id: "asc" },
+    });
 
     let approved = 0;
+    let held = 0;
     let failed = 0;
 
-    for (const commission of commissions) {
+    for (const candidate of candidates) {
       try {
-        await this.approveCommission(commission.id);
-        approved += 1;
-      } catch {
-        // Bỏ qua giao dịch lỗi hoặc đã được xử lý đồng thời.
-        // Lượt quét tiếp theo sẽ kiểm tra lại.
+        const result = await prisma.$transaction(async (tx) => {
+          await tx.$queryRaw`
+            SELECT id FROM orders WHERE id = ${candidate.orderId} FOR UPDATE
+          `;
+
+          const [commission, order] = await Promise.all([
+            tx.commissionTransaction.findUnique({
+              where: { id: candidate.id },
+              select: { id: true, status: true },
+            }),
+            tx.order.findUnique({
+              where: { id: candidate.orderId },
+              select: {
+                id: true,
+                status: true,
+                paymentStatus: true,
+                commissionReviewUntil: true,
+              },
+            }),
+          ]);
+
+          if (
+            !commission ||
+            commission.status !== CommissionStatus.PENDING ||
+            !order ||
+            !order.commissionReviewUntil ||
+            order.commissionReviewUntil.getTime() > Date.now()
+          ) {
+            return "SKIP";
+          }
+
+          const pendingReturn = await tx.returnRequest.findFirst({
+            where: {
+              orderId: order.id,
+              status: ReturnStatus.PENDING,
+            },
+            select: { id: true },
+          });
+
+          const valid =
+            order.status === OrderStatus.DELIVERED &&
+            order.paymentStatus === PaymentStatus.PAID &&
+            !pendingReturn;
+
+          if (valid) {
+            const updated = await tx.commissionTransaction.updateMany({
+              where: {
+                id: commission.id,
+                status: CommissionStatus.PENDING,
+              },
+              data: { status: CommissionStatus.APPROVED },
+            });
+            if (updated.count !== 1) {
+              throw new Error("INVALID_COMMISSION_STATUS_TRANSITION");
+            }
+          }
+
+          await tx.order.update({
+            where: { id: order.id },
+            data: { commissionReviewUntil: null },
+          });
+
+          return valid ? "APPROVED" : "HELD";
+        });
+
+        if (result === "APPROVED") approved += 1;
+        else if (result === "HELD") held += 1;
+      } catch (error) {
         failed += 1;
+        console.error("[COMMISSION_REVIEW_FINALIZE_FAILED]", {
+          commissionId: candidate.id.toString(),
+          error: error instanceof Error ? error.message : "UNKNOWN_ERROR",
+        });
       }
     }
 
-    return {
-      checked: commissions.length,
-      approved,
-      failed,
-    };
+    return { checked: candidates.length, approved, held, failed };
   }
 
   // ============================================================
