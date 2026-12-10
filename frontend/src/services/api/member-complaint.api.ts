@@ -58,6 +58,7 @@ export interface MemberComplaintListItem {
 
 export interface MemberComplaintDetail extends MemberComplaintListItem {
   resolutionReason: string | null;
+  details: Record<string, string> | null;
   firstResponseAt: string | null;
   messages: MemberComplaintMessage[];
   histories: {
@@ -72,6 +73,7 @@ export interface CreateMemberComplaintInput {
   category: ComplaintCategory;
   subject: string;
   content: string;
+  details?: Record<string, string>;
 }
 
 async function getErrorMessage(
