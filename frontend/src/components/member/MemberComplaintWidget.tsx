@@ -40,6 +40,19 @@ const CATEGORY_OPTIONS: {
         { value: "OTHER", label: "Vấn đề khác" },
     ];
 
+const SUBJECT_SUGGESTIONS: Record<ComplaintCategory, string[]> = {
+    ORDER: ["Kiểm tra tình trạng đơn hàng", "Đơn hàng chưa được cập nhật", "Tôi muốn thay đổi thông tin đơn hàng"],
+    PAYMENT: ["Xác nhận thanh toán", "Thanh toán thành công nhưng chưa cập nhật", "Tôi gặp lỗi khi thanh toán"],
+    RETURN: ["Yêu cầu đổi sản phẩm", "Yêu cầu trả hàng / hoàn tiền", "Sản phẩm nhận được bị lỗi"],
+    WALLET: ["Kiểm tra số dư ví", "Giao dịch ví chưa được cập nhật", "Tôi gặp vấn đề khi sử dụng ví"],
+    COMMISSION: ["Kiểm tra hoa hồng", "Hoa hồng chưa được ghi nhận", "Đối soát khoản hoa hồng"],
+    WITHDRAWAL: ["Kiểm tra yêu cầu rút tiền", "Tôi chưa nhận được tiền rút", "Gặp lỗi khi tạo yêu cầu rút tiền"],
+    ACCOUNT: ["Không thể đăng nhập tài khoản", "Cập nhật thông tin tài khoản", "Tôi cần hỗ trợ bảo mật tài khoản"],
+    REF: ["Kiểm tra liên kết giới thiệu", "Thành viên được giới thiệu chưa ghi nhận", "Hỗ trợ mã giới thiệu"],
+    FEEDBACK: ["Góp ý về trải nghiệm mua sắm", "Đề xuất cải thiện dịch vụ", "Phản hồi về chất lượng sản phẩm"],
+    OTHER: ["Tôi cần tư vấn thêm", "Vấn đề khác cần hỗ trợ"],
+};
+
 const STATUS_LABELS: Record<ComplaintStatus, string> = {
     PENDING: "Chờ tiếp nhận",
     IN_PROGRESS: "Đang xử lý",
@@ -638,54 +651,85 @@ export default function MemberComplaintWidget() {
                                     <p>Mô tả rõ vấn đề để đội ngũ hỗ trợ xử lý nhanh hơn.</p>
                                 </div>
 
-                                <label htmlFor="member-complaint-category">
-                                    Danh mục
-                                </label>
-                                <select
-                                    id="member-complaint-category"
-                                    value={category}
-                                    onChange={(event) =>
-                                        setCategory(event.target.value as ComplaintCategory)
-                                    }
-                                    disabled={isSubmitting}
-                                    required
-                                >
-                                    {CATEGORY_OPTIONS.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                <div className="member-complaint-form-field">
+                                    <label htmlFor="member-complaint-category">
+                                        Danh mục
+                                    </label>
+                                    <select
+                                        id="member-complaint-category"
+                                        value={category}
+                                        onChange={(event) =>
+                                            setCategory(event.target.value as ComplaintCategory)
+                                        }
+                                        disabled={isSubmitting}
+                                        required
+                                    >
+                                        {CATEGORY_OPTIONS.map((option) => (
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <span className="member-complaint-field-hint">
+                                        Chọn nhóm vấn đề gần nhất với yêu cầu của bạn.
+                                    </span>
+                                </div>
 
-                                <label htmlFor="member-complaint-subject">
-                                    Tiêu đề
-                                </label>
-                                <input
-                                    id="member-complaint-subject"
-                                    value={subject}
-                                    onChange={(event) => setSubject(event.target.value)}
-                                    placeholder="Ví dụ: Tôi cần hỗ trợ về đơn hàng..."
-                                    maxLength={200}
-                                    disabled={isSubmitting}
-                                    required
-                                />
+                                <div className="member-complaint-form-field">
+                                    <div className="member-complaint-field-heading">
+                                        <label htmlFor="member-complaint-subject">
+                                            Tiêu đề yêu cầu
+                                        </label>
+                                        <span>Chọn nhanh hoặc tự nhập</span>
+                                    </div>
+                                    <div className="member-complaint-subject-suggestions">
+                                        {SUBJECT_SUGGESTIONS[category].map((suggestion) => (
+                                            <button
+                                                key={suggestion}
+                                                type="button"
+                                                className={subject === suggestion ? "is-selected" : ""}
+                                                onClick={() => setSubject(suggestion)}
+                                                disabled={isSubmitting}
+                                            >
+                                                {suggestion}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <input
+                                        id="member-complaint-subject"
+                                        value={subject}
+                                        onChange={(event) => setSubject(event.target.value)}
+                                        placeholder="Hoặc nhập tiêu đề riêng của bạn..."
+                                        maxLength={200}
+                                        disabled={isSubmitting}
+                                        required
+                                    />
+                                </div>
 
-                                <label htmlFor="member-complaint-content">
-                                    Nội dung chi tiết
-                                </label>
-                                <textarea
-                                    id="member-complaint-content"
-                                    value={initialContent}
-                                    onChange={(event) => setInitialContent(event.target.value)}
-                                    placeholder="Mô tả vấn đề bạn đang gặp phải..."
-                                    rows={5}
-                                    maxLength={5000}
-                                    disabled={isSubmitting}
-                                    required
-                                />
+                                <div className="member-complaint-form-field">
+                                    <div className="member-complaint-field-heading">
+                                        <label htmlFor="member-complaint-content">
+                                            Nội dung chi tiết
+                                        </label>
+                                        <span>{initialContent.length}/5000</span>
+                                    </div>
+                                    <textarea
+                                        id="member-complaint-content"
+                                        value={initialContent}
+                                        onChange={(event) => setInitialContent(event.target.value)}
+                                        placeholder="Mô tả tình huống, thời điểm phát sinh và thông tin liên quan để chúng tôi hỗ trợ chính xác hơn..."
+                                        rows={6}
+                                        maxLength={5000}
+                                        disabled={isSubmitting}
+                                        required
+                                    />
+                                    <span className="member-complaint-field-hint">
+                                        Không chia sẻ mật khẩu hoặc mã xác thực. Bạn có thể bổ sung ảnh hoặc tài liệu trong cuộc trao đổi sau khi tạo phiếu.
+                                    </span>
+                                </div>
 
                                 <div className="member-complaint-form-footer">
-                                    <span>{initialContent.length}/5000 ký tự</span>
+                                    <span>Thông tin được gửi riêng đến bộ phận hỗ trợ.</span>
 
                                     <button
                                         type="submit"
