@@ -70,7 +70,7 @@ function getErrorMessage(error: unknown): string {
     UNSUPPORTED_PAYMENT_METHOD: "Phương thức thanh toán không được hỗ trợ.",
     ADDRESS_REQUIRED: "Vui lòng chọn địa chỉ nhận hàng.",
     CHECKOUT_FAILED: "Không thể tạo đơn hàng. Vui lòng thử lại.",
-    INVALID_POINTS_REDEMPTION: "Số điểm đổi không hợp lệ. Tối thiểu 500 điểm và phải theo bội số 100.",
+    INVALID_POINTS_REDEMPTION: "Số điểm đổi không hợp lệ. Tối thiểu 500 điểm.",
     POINTS_REDEMPTION_LIMIT_EXCEEDED: "Số điểm đổi vượt quá giới hạn 20% giá trị hàng hóa.",
     INSUFFICIENT_LOYALTY_POINTS: "Số dư điểm thưởng không đủ để đổi.",
   };
@@ -90,6 +90,8 @@ export default function MemberCheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [pageError, setPageError] = useState("");
   const [successOrderId, setSuccessOrderId] = useState("");
+  const [loyalty, setLoyalty] = useState<MemberLoyaltySummary | null>(null);
+  const [redeemPoints, setRedeemPoints] = useState("0");
 
   const [successPaymentMethod, setSuccessPaymentMethod] =
     useState<MemberPaymentMethod | "">("");
@@ -118,8 +120,10 @@ export default function MemberCheckoutPage() {
 
         const currentAccountId = String(memberAccount.id);
 
-        const memberAddresses =
-          await getMemberAddresses(currentAccountId);
+        const [memberAddresses, loyaltyData] = await Promise.all([
+          getMemberAddresses(currentAccountId),
+          getMemberLoyalty().catch(() => null),
+        ]);
 
         if (cancelled) {
           return;
@@ -196,6 +200,7 @@ export default function MemberCheckoutPage() {
       const order = await checkoutMemberCart(accountId, {
         addressId: selectedAddressId,
         paymentMethod,
+        redeemPoints: Math.max(0, Math.floor(Number(redeemPoints) || 0)),
       });
 
       const orderId = String(order.id);
