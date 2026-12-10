@@ -210,8 +210,10 @@ export default function ProductDetailPage() {
     });
     const sharedImages = sorted.filter((image) => !getImageColor(image.url));
     const colorImages = selectedColor ? sorted.filter((image) => getImageColor(image.url) === selectedColor) : [];
+    const hasColorTaggedImages = sorted.some((image) => Boolean(getImageColor(image.url)));
     if (colorImages.length) return [...sharedImages, ...colorImages];
-    return sharedImages.length ? sharedImages : sorted;
+    if (sharedImages.length) return sharedImages;
+    return hasColorTaggedImages && selectedColor ? [] : sorted;
   }, [product, selectedColor]);
 
   const availableQuantity = selectedVariant
