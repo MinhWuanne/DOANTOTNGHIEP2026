@@ -17,6 +17,7 @@ import { OrderStatus } from "../../generated/prisma/enums.js";
 import { orderService } from "../order/order.service.js";
 import { paymentInstructionService } from "../payment/payment-instruction.service.js";
 import { commissionService } from "../commission/commission.service.js";
+import { demoClockService } from "../demo-clock/demo-clock.service.js";
 
 import {
     complaintAttachmentService,
@@ -2272,6 +2273,7 @@ export class ComplaintService {
         if (complaint.subject !== "Hoa hồng chưa được ghi nhận") {
             throw new Error("COMPLAINT_COMMISSION_CREATION_NOT_ALLOWED");
         }
+        const eligibleNow = await demoClockService.getNow();
         const referrals = await prisma.referralRelationship.findMany({
             where: { sourceAccountId: complaint.accountId },
             select: { targetAccountId: true },
@@ -2283,7 +2285,7 @@ export class ComplaintService {
                 accountId: { in: targetAccountIds },
                 status: "DELIVERED",
                 paymentStatus: "PAID",
-                commissionEligibleAt: { lte: new Date() },
+                commissionEligibleAt: { lte: eligibleNow },
                 commissionTransactions: { none: {} },
             },
             select: {
@@ -2321,6 +2323,7 @@ export class ComplaintService {
             throw new Error("COMPLAINT_COMMISSION_CREATION_NOT_ALLOWED");
         }
         if (!/^[1-9]\d*$/.test(orderId)) throw new Error("COMPLAINT_COMMISSION_ORDER_REQUIRED");
+        const eligibleNow = await demoClockService.getNow();
         const candidateOrder = await prisma.order.findUnique({
             where: { id: BigInt(orderId) },
             select: { accountId: true },
@@ -2339,7 +2342,7 @@ export class ComplaintService {
                 accountId: candidateOrder.accountId,
                 status: "DELIVERED",
                 paymentStatus: "PAID",
-                commissionEligibleAt: { lte: new Date() },
+                commissionEligibleAt: { lte: eligibleNow },
                 commissionTransactions: { none: {} },
             },
             select: { id: true, platform: true, orderNumber: true, totalAmount: true },
