@@ -1065,7 +1065,7 @@ function AdminMemberSupportPage() {
                   ORDER: "/admin/orders",
                   PAYMENT: "/admin/payments",
                   RETURN: "/admin/returns",
-                  WALLET: "/admin/wallets",
+                  WALLET: "/admin/financial-adjustments",
                   COMMISSION: "/admin/commissions",
                   WITHDRAWAL: "/admin/withdrawals",
                   ACCOUNT: "/admin/members",
