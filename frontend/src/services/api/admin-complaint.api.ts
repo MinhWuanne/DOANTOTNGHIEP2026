@@ -102,6 +102,7 @@ export interface AdminComplaintDetail {
   subject: string;
   status: ComplaintStatus;
   resolutionReason: string | null;
+  details: Record<string, string> | null;
   firstResponseAt: string | null;
   lastMemberMessageAt: string | null;
   lastAdminReplyAt: string | null;
