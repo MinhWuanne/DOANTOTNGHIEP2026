@@ -22,6 +22,8 @@ import {
 } from "../../../services/api/admin-complaint.api";
 
 import { createAdminFinancialAdjustment, confirmAdminFinancialAdjustment } from "../../../services/api/admin-wallet.api";
+import { getAdminCommissionById, approveAdminCommission, payAdminCommission } from "../../../services/api/admin-commission.api";
+import { getAdminWithdrawalById, approveAdminWithdrawal, rejectAdminWithdrawal, completeAdminWithdrawal } from "../../../services/api/admin-withdrawal.api";
 import { getAccessToken } from "../../../utils/auth";
 import "./AdminMemberSupportPage.css";
 
@@ -324,6 +326,14 @@ function AdminMemberSupportPage() {
   const [walletAdjustmentPassword, setWalletAdjustmentPassword] = useState("");
   const [walletAdjustmentError, setWalletAdjustmentError] = useState("");
   const [walletAdjustmentLoading, setWalletAdjustmentLoading] = useState(false);
+
+  const [commissionActionStatus, setCommissionActionStatus] = useState<"PENDING" | "APPROVED" | "PAID" | "">("");
+  const [commissionActionLoading, setCommissionActionLoading] = useState(false);
+  const [commissionActionError, setCommissionActionError] = useState("");
+  const [withdrawalActionStatus, setWithdrawalActionStatus] = useState<"PENDING" | "APPROVED" | "REJECTED" | "COMPLETED" | "">("");
+  const [withdrawalActionLoading, setWithdrawalActionLoading] = useState(false);
+  const [withdrawalActionError, setWithdrawalActionError] = useState("");
+  const [withdrawalRejectNote, setWithdrawalRejectNote] = useState("");
 
   const [pendingTopUpTransactions, setPendingTopUpTransactions] = useState<AdminPendingBankTransaction[]>([]);
   const [topUpTransactionsLoading, setTopUpTransactionsLoading] = useState(false);
