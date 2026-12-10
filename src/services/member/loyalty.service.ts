@@ -16,6 +16,7 @@ function addMonths(date: Date, months: number) {
 export class LoyaltyService {
   async getMemberSummary(accountId: bigint | number) {
     const id = BigInt(accountId);
+    await this.expirePointsForAccount(id);
     const account = await prisma.userAccount.findFirst({
       where: { id, platform: AccountPlatform.MEMBER },
       select: { id: true },
@@ -110,38 +111,100 @@ export class LoyaltyService {
   }
 
   async reverseForRefundInTransaction(tx: Tx, orderId: bigint) {
-    const earned = await tx.pointsTransaction.findFirst({
-      where: { referenceOrderId: orderId, type: PointsTransactionType.EARN },
-    });
-    if (!earned) return 0;
+    const [earned, redeemed] = await Promise.all([
+      tx.pointsTransaction.findFirst({
+        where: { referenceOrderId: orderId, type: PointsTransactionType.EARN },
+      }),
+      tx.pointsTransaction.findFirst({
+        where: { referenceOrderId: orderId, type: PointsTransactionType.REDEEM },
+      }),
+    ]);
+    if (!earned && !redeemed) return 0;
 
     const reversed = await tx.pointsTransaction.findFirst({
       where: { referenceOrderId: orderId, type: PointsTransactionType.REFUND_REVERSAL },
     });
     if (reversed) return 0;
 
-    const account = await tx.pointsAccount.findUnique({
-      where: { id: earned.pointsAccountId },
-    });
+    const pointsAccountId = earned?.pointsAccountId ?? redeemed?.pointsAccountId;
+    if (!pointsAccountId) return 0;
+    const account = await tx.pointsAccount.findUnique({ where: { id: pointsAccountId } });
     if (!account) return 0;
-    const debit = Math.min(account.balance, earned.pointsDelta);
-    const balanceAfter = account.balance - debit;
+
+    const earnedToRevoke = Math.min(account.balance, earned?.pointsDelta ?? 0);
+    const redeemedToRestore = Math.abs(redeemed?.pointsDelta ?? 0);
+    const netDelta = redeemedToRestore - earnedToRevoke;
+    const balanceAfter = account.balance + netDelta;
     await tx.pointsAccount.update({
       where: { id: account.id },
-      data: { balance: balanceAfter },
+      data: {
+        balance: balanceAfter,
+        ...(redeemedToRestore > 0
+          ? { lifetimeSpent: { decrement: Math.min(account.lifetimeSpent, redeemedToRestore) } }
+          : {}),
+      },
     });
     await tx.pointsTransaction.create({
       data: {
         pointsAccountId: account.id,
         type: PointsTransactionType.REFUND_REVERSAL,
-        pointsDelta: -debit,
+        pointsDelta: netDelta,
         balanceBefore: account.balance,
         balanceAfter,
         referenceOrderId: orderId,
-        description: `Thu hồi điểm do hoàn đơn hàng #${orderId.toString()}`,
+        description: `Điều chỉnh điểm do hoàn đơn hàng #${orderId.toString()}`,
       },
     });
-    return debit;
+    return Math.abs(netDelta);
+  }
+
+  async expirePointsForAccount(accountId: bigint) {
+    const now = new Date();
+    const expiredEarnings = await prisma.pointsTransaction.findMany({
+      where: {
+        pointsAccount: { accountId },
+        type: PointsTransactionType.EARN,
+        expiresAt: { lte: now },
+      },
+      select: { id: true, pointsAccountId: true, pointsDelta: true, referenceOrderId: true },
+    });
+
+    for (const earning of expiredEarnings) {
+      await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM points_accounts WHERE id = ${earning.pointsAccountId} FOR UPDATE`;
+        const alreadyExpired = await tx.pointsTransaction.findFirst({
+          where: { sourceTransactionId: earning.id, type: PointsTransactionType.EXPIRE },
+          select: { id: true },
+        });
+        if (alreadyExpired) return;
+        const account = await tx.pointsAccount.findUnique({ where: { id: earning.pointsAccountId } });
+        if (!account) return;
+        const expired = Math.min(account.balance, earning.pointsDelta);
+        if (expired <= 0) {
+          await tx.pointsTransaction.create({
+            data: {
+              pointsAccountId: account.id, type: PointsTransactionType.EXPIRE,
+              pointsDelta: 0, balanceBefore: account.balance, balanceAfter: account.balance,
+              sourceTransactionId: earning.id,
+              referenceOrderId: earning.referenceOrderId,
+              description: "Điểm tích lũy đã hết hạn (đã được sử dụng trước đó)",
+            },
+          });
+          return;
+        }
+        const after = account.balance - expired;
+        await tx.pointsAccount.update({ where: { id: account.id }, data: { balance: after } });
+        await tx.pointsTransaction.create({
+          data: {
+            pointsAccountId: account.id, type: PointsTransactionType.EXPIRE,
+            pointsDelta: -expired, balanceBefore: account.balance, balanceAfter: after,
+            sourceTransactionId: earning.id,
+            referenceOrderId: earning.referenceOrderId,
+            description: "Điểm tích lũy hết hạn sau 12 tháng",
+          },
+        });
+      });
+    }
   }
 
   async adjustPoints(accountId: bigint | number, delta: number, reason: string) {
