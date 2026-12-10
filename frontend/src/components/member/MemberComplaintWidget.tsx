@@ -591,7 +591,7 @@ export default function MemberComplaintWidget() {
                                             <details className="member-complaint-completed-group">
                                                 <summary>
                                                     <span>
-                                                        <strong>PHIẾU ĐÃ HOÀN TẤT</strong>
+                                                        <strong>PHIẾU ĐÃ ĐÓNG</strong>
                                                         <small>Các yêu cầu cũ được lưu riêng, không gộp vào cuộc trò chuyện mới.</small>
                                                     </span>
                                                     <span className="member-complaint-completed-count">{completedComplaints.length}</span>
@@ -739,7 +739,7 @@ export default function MemberComplaintWidget() {
                                     >
                                         <span className="member-complaint-history-icon">✓</span>
                                         <span>
-                                            <strong>Phiếu đã hoàn thành</strong>
+                                            <strong>{selectedComplaint.status === "RESOLVED" ? "Phiếu đã hoàn thành" : "Phiếu đã đóng"}</strong>
                                             <small>{conversationMessages.length} tin nhắn được lưu trong hồ sơ này. Nhấn để xem lại lịch sử.</small>
                                         </span>
                                         <span aria-hidden="true">＋</span>
