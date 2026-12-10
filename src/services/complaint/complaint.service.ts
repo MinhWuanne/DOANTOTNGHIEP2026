@@ -2355,42 +2355,48 @@ export class ComplaintService {
         const sourceType = order.platform === "MEMBER"
             ? CommissionSourceType.MEMBER_ORDER
             : CommissionSourceType.FRANCHISE_ORDER;
-        const commission = await commissionService.createCommission({ orderId: order.id, sourceType });
-        const existingComplaint = await prisma.complaint.findUnique({
-            where: { id: complaint.id },
-            select: { details: true },
-        });
-        const existingDetails = existingComplaint?.details && typeof existingComplaint.details === "object" && !Array.isArray(existingComplaint.details)
-            ? existingComplaint.details as Record<string, string>
-            : {};
-        await prisma.complaint.update({
-            where: { id: complaint.id },
-            data: {
-                details: {
-                    ...existingDetails,
-                    reference: commission.id.toString(),
-                    referenceLabel: "Hoa hồng vừa được ghi nhận",
+        return prisma.$transaction(async (tx) => {
+            const commission = await commissionService.createCommissionInTransaction(
+                tx,
+                { orderId: order.id, sourceType },
+            );
+            if (!commission) throw new Error("COMMISSION_CREATION_FAILED");
+            const existingComplaint = await tx.complaint.findUnique({
+                where: { id: complaint.id },
+                select: { details: true },
+            });
+            const existingDetails = existingComplaint?.details && typeof existingComplaint.details === "object" && !Array.isArray(existingComplaint.details)
+                ? existingComplaint.details as Record<string, string>
+                : {};
+            await tx.complaint.update({
+                where: { id: complaint.id },
+                data: {
+                    details: {
+                        ...existingDetails,
+                        reference: commission.id.toString(),
+                        referenceLabel: "Hoa hồng vừa được ghi nhận",
+                    },
                 },
-            },
+            });
+            await tx.complaintHistory.create({
+                data: {
+                    complaintId: complaint.id,
+                    actorType: ComplaintActorType.ADMIN,
+                    actorAdminId: BigInt(actorAdminId),
+                    action: "COMMISSION_CREATED_FROM_COMPLAINT",
+                    oldValue: null,
+                    newValue: JSON.stringify({
+                        commissionId: commission.id.toString(),
+                        orderId: order.id.toString(),
+                        orderNumber: order.orderNumber,
+                        amount: commission.amount.toString(),
+                        status: commission.status,
+                        createdAt: new Date().toISOString(),
+                    }),
+                },
+            });
+            return commission;
         });
-        await prisma.complaintHistory.create({
-            data: {
-                complaintId: complaint.id,
-                actorType: ComplaintActorType.ADMIN,
-                actorAdminId: BigInt(actorAdminId),
-                action: "COMMISSION_CREATED_FROM_COMPLAINT",
-                oldValue: null,
-                newValue: JSON.stringify({
-                    commissionId: commission.id.toString(),
-                    orderId: order.id.toString(),
-                    orderNumber: order.orderNumber,
-                    amount: commission.amount.toString(),
-                    status: commission.status,
-                    createdAt: new Date().toISOString(),
-                }),
-            },
-        });
-        return commission;
     }
 
     async executeWithdrawalActionFromComplaint(
