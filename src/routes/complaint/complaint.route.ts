@@ -7,6 +7,8 @@ import {
   complaintController,
 } from "../../controllers/complaint/complaint.controller.js";
 
+import { complaintService } from "../../services/complaint/complaint.service.js";
+
 import {
   authMiddleware,
 } from "../../middlewares/auth/auth.middleware.js";
@@ -422,6 +424,71 @@ export async function complaintRoutes(
       } catch (error) {
         return handleComplaintError(reply, error);
       }
+    },
+  );
+
+  // Complaint-linked business actions: assignment is enforced in the service.
+  app.patch(
+    "/admin/complaints/:id/account-action",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { action?: string };
+        if (!/^[1-9]\d*$/.test(params.id) || !["LOCK", "UNLOCK"].includes(body?.action ?? "")) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_ACCOUNT_ACTION_INVALID" });
+        }
+        const result = await complaintService.executeAccountStatusAction(params.id, request.adminAuth!.adminId, body.action as "LOCK" | "UNLOCK");
+        return reply.send({ success: true, data: result });
+      } catch (error) { return handleComplaintError(reply, error); }
+    },
+  );
+
+  app.patch(
+    "/admin/complaints/:id/order-action",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { status?: string };
+        if (!/^[1-9]\d*$/.test(params.id) || typeof body?.status !== "string") {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_ORDER_ACTION_INVALID" });
+        }
+        const result = await complaintService.executeOrderStatusAction(params.id, request.adminAuth!.adminId, body.status);
+        return reply.send({ success: true, data: result });
+      } catch (error) { return handleComplaintError(reply, error); }
+    },
+  );
+
+  app.post(
+    "/admin/complaints/:id/payment/approve",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { bankTransactionId?: string; note?: string };
+        if (!/^[1-9]\d*$/.test(params.id) || typeof body?.bankTransactionId !== "string" || !/^[1-9]\d*$/.test(body.bankTransactionId)) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_PAYMENT_REFERENCE_REQUIRED" });
+        }
+        const result = await complaintService.approvePaymentFromComplaint(params.id, request.adminAuth!.adminId, body.bankTransactionId, body.note);
+        return reply.send({ success: true, data: result });
+      } catch (error) { return handleComplaintError(reply, error); }
+    },
+  );
+
+  app.post(
+    "/admin/complaints/:id/payment/reject",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { note?: string };
+        if (!/^[1-9]\d*$/.test(params.id) || typeof body?.note !== "string" || !body.note.trim()) {
+          return reply.code(400).send({ success: false, error: "PAYMENT_INSTRUCTION_REJECTION_REASON_REQUIRED" });
+        }
+        const result = await complaintService.rejectTopUpFromComplaint(params.id, request.adminAuth!.adminId, body.note.trim());
+        return reply.send({ success: true, data: result });
+      } catch (error) { return handleComplaintError(reply, error); }
     },
   );
 
@@ -872,6 +939,27 @@ function handleComplaintError(
     COMPLAINT_ORDER_RESOLUTION_REQUIRED: 409,
     COMPLAINT_ORDER_OPERATION_PENDING: 409,
     COMPLAINT_ORDER_RESOLUTION_INVALID: 409,
+    COMPLAINT_CATEGORY_MISMATCH: 400,
+    COMPLAINT_ORDER_REFERENCE_REQUIRED: 400,
+    COMPLAINT_ORDER_ACTION_INVALID: 400,
+    COMPLAINT_ORDER_NOT_FOUND: 404,
+    COMPLAINT_ACCOUNT_ACTION_INVALID: 400,
+    ACCOUNT_NOT_FOUND: 404,
+    ACCOUNT_NOT_ACTIVE: 409,
+    ACCOUNT_NOT_LOCKED: 409,
+    COMPLAINT_PAYMENT_REFERENCE_REQUIRED: 400,
+    COMPLAINT_PAYMENT_NOT_FOUND: 404,
+    PAYMENT_INSTRUCTION_TYPE_UNSUPPORTED: 400,
+    PAYMENT_INSTRUCTION_NOT_ACTIVE: 409,
+    PAYMENT_INSTRUCTION_NOT_FOUND: 404,
+    BANK_TRANSACTION_NOT_FOUND: 404,
+    BANK_TRANSACTION_ALREADY_PROCESSED: 409,
+    BANK_TRANSACTION_RECIPIENT_MISMATCH: 409,
+    BANK_TRANSACTION_AMOUNT_MISMATCH: 409,
+    BANK_TRANSACTION_AFTER_EXPIRY: 409,
+    ORDER_ALREADY_PAID: 409,
+    ORDER_CANCELLED: 409,
+    INSUFFICIENT_SHOP_BANK_BALANCE: 409,
     COMPLAINT_ATTACHMENT_NOT_FOUND: 404,
     COMPLAINT_ATTACHMENT_INVALID_NAME: 400,
     COMPLAINT_ATTACHMENT_EMPTY_FILE: 400,
