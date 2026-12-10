@@ -714,6 +714,66 @@ export class ComplaintService {
         });
     }
 
+    async unassignAdmin(
+        complaintId: string | number | bigint,
+        targetAdminId: string | number | bigint,
+        actorAdminId: string | number | bigint,
+    ) {
+        const ticketId = BigInt(complaintId);
+        const targetId = BigInt(targetAdminId);
+        const actorId = BigInt(actorAdminId);
+
+        if (ticketId <= 0n || targetId <= 0n || actorId <= 0n) {
+            throw new Error("COMPLAINT_INVALID_ID");
+        }
+
+        return prisma.$transaction(async (tx) => {
+            await tx.$queryRaw`
+                SELECT id FROM complaints WHERE id = ${ticketId} FOR UPDATE
+            `;
+            const complaint = await tx.complaint.findUnique({
+                where: { id: ticketId },
+                select: {
+                    id: true,
+                    status: true,
+                    assignments: { select: { adminId: true } },
+                },
+            });
+            if (!complaint) throw new Error("COMPLAINT_NOT_FOUND");
+            if ([ComplaintStatus.RESOLVED, ComplaintStatus.REJECTED].includes(complaint.status)) {
+                throw new Error("COMPLAINT_ALREADY_CLOSED");
+            }
+            if (!complaint.assignments.some((item) => item.adminId === actorId)) {
+                throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
+            }
+            if (!complaint.assignments.some((item) => item.adminId === targetId)) {
+                throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
+            }
+            if (complaint.assignments.length <= 1) {
+                throw new Error("COMPLAINT_LAST_ASSIGNEE_REQUIRED");
+            }
+
+            await tx.complaintAssignment.deleteMany({
+                where: { complaintId: ticketId, adminId: targetId },
+            });
+            await tx.complaintHistory.create({
+                data: {
+                    complaintId: ticketId,
+                    actorType: ComplaintActorType.ADMIN,
+                    actorAdminId: actorId,
+                    action: "UNASSIGNED",
+                    oldValue: JSON.stringify({ adminId: targetId.toString() }),
+                    newValue: JSON.stringify({
+                        adminIds: complaint.assignments
+                            .filter((item) => item.adminId !== targetId)
+                            .map((item) => item.adminId.toString()),
+                    }),
+                },
+            });
+            return { success: true };
+        });
+    }
+
     async sendCustomerMessage(
         complaintId: string | number | bigint,
         accountId: string | number | bigint,
