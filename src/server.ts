@@ -15,12 +15,18 @@ import {
   stopOrderDeliveryScheduler,
 } from "./services/order/order-delivery.scheduler.js";
 
+import {
+  startComplaintLifecycleScheduler,
+  stopComplaintLifecycleScheduler,
+} from "./services/complaint/complaint-lifecycle.scheduler.js";
+
 import app from "./app.js";
 
 app.addHook("onClose", async () => {
   stopCommissionApprovalScheduler();
   stopPaymentInstructionExpiryScheduler();
   stopOrderDeliveryScheduler();
+  stopComplaintLifecycleScheduler();
 });
 
 const start = async () => {
@@ -35,6 +41,7 @@ const start = async () => {
     startCommissionApprovalScheduler();
     startPaymentInstructionExpiryScheduler();
     startOrderDeliveryScheduler();
+    startComplaintLifecycleScheduler();
 
     console.log(`Server running at http://localhost:${port}`);
   } catch (error) {
