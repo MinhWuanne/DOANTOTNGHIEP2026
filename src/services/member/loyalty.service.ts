@@ -312,14 +312,17 @@ export class LoyaltyService {
   }
 
   async expireAllPoints() {
-    const accountRows = await prisma.pointsLot.findMany({
-      where: { remainingPoints: { gt: 0 }, expiresAt: { lte: new Date() } },
-      distinct: ["pointsAccountId"],
-      select: { pointsAccountId: true },
-      take: 500,
-    });
-    for (const row of accountRows) {
-      await this.expirePointsForAccount(row.pointsAccountId);
+    while (true) {
+      const accountRows = await prisma.pointsLot.findMany({
+        where: { remainingPoints: { gt: 0 }, expiresAt: { lte: new Date() } },
+        distinct: ["pointsAccountId"],
+        select: { pointsAccountId: true },
+        take: 500,
+      });
+      if (accountRows.length === 0) break;
+      for (const row of accountRows) {
+        await this.expirePointsForAccount(row.pointsAccountId);
+      }
     }
   }
 
