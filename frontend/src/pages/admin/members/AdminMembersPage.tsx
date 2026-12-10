@@ -28,6 +28,17 @@ import {
   type AdminWalletTransaction,
 } from "../../../services/api/admin-wallet.api";
 
+import {
+  getAdminComplaints,
+  type AdminComplaintListItem,
+} from "../../../services/api/admin-complaint.api";
+
+import {
+  getAdminReturns,
+  type AdminReturnListItem,
+  type ReturnStatus,
+} from "../../../services/api/admin-return.api";
+
 import { getAccessToken } from "../../../utils/auth";
 
 import "./AdminMembersPage.css";
@@ -146,6 +157,36 @@ function getPaymentStatusLabel(
     case "REFUNDED":
       return "Đã hoàn tiền";
 
+    default:
+      return status;
+  }
+}
+
+function getComplaintStatusLabel(status: AdminComplaintListItem["status"]) {
+  switch (status) {
+    case "PENDING":
+      return "Chờ tiếp nhận";
+    case "IN_PROGRESS":
+      return "Đang xử lý";
+    case "RESOLVED":
+      return "Đã giải quyết";
+    case "REJECTED":
+      return "Đã từ chối";
+    default:
+      return status;
+  }
+}
+
+function getReturnStatusLabel(status: ReturnStatus) {
+  switch (status) {
+    case "PENDING":
+      return "Chờ xử lý";
+    case "APPROVED":
+      return "Đã duyệt";
+    case "REJECTED":
+      return "Đã từ chối";
+    case "REFUNDED":
+      return "Đã hoàn tiền";
     default:
       return status;
   }
@@ -314,6 +355,26 @@ export default function AdminMembersPage() {
   const [recentWalletTransactionsError, setRecentWalletTransactionsError] =
     useState<string | null>(null);
 
+  const [memberComplaints, setMemberComplaints] =
+    useState<AdminComplaintListItem[]>([]);
+  const [memberComplaintsLoading, setMemberComplaintsLoading] =
+    useState(false);
+  const [memberComplaintsError, setMemberComplaintsError] =
+    useState<string | null>(null);
+
+  const [memberReturns, setMemberReturns] =
+    useState<AdminReturnListItem[]>([]);
+  const [memberReturnsLoading, setMemberReturnsLoading] =
+    useState(false);
+  const [memberReturnsError, setMemberReturnsError] =
+    useState<string | null>(null);
+
+  const [memberOrderSummary, setMemberOrderSummary] = useState({
+    total: 0,
+    delivered: 0,
+    inProgress: 0,
+  });
+
   const [actionLoading, setActionLoading] =
     useState(false);
 
@@ -415,6 +476,13 @@ export default function AdminMembersPage() {
     setRecentWalletTransactions([]);
     setRecentWalletTransactionsLoading(true);
     setRecentWalletTransactionsError(null);
+    setMemberComplaints([]);
+    setMemberComplaintsLoading(true);
+    setMemberComplaintsError(null);
+    setMemberReturns([]);
+    setMemberReturnsLoading(true);
+    setMemberReturnsError(null);
+    setMemberOrderSummary({ total: 0, delivered: 0, inProgress: 0 });
     setError(null);
 
     // -----------------------------------------------------
@@ -475,7 +543,7 @@ export default function AdminMembersPage() {
           return;
         }
 
-        const memberOrders = orders
+        const allMemberOrders = orders
           .filter(
             (order) =>
               order.accountId === id &&
@@ -485,10 +553,16 @@ export default function AdminMembersPage() {
             (a, b) =>
               new Date(b.createdAt).getTime() -
               new Date(a.createdAt).getTime(),
-          )
-          .slice(0, 5);
+          );
 
-        setRecentOrders(memberOrders);
+        setMemberOrderSummary({
+          total: allMemberOrders.length,
+          delivered: allMemberOrders.filter((order) => order.status === "DELIVERED").length,
+          inProgress: allMemberOrders.filter((order) =>
+            ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPING"].includes(order.status),
+          ).length,
+        });
+        setRecentOrders(allMemberOrders.slice(0, 5));
       } catch (err) {
         if (
           requestId !== detailRequestId.current
@@ -571,6 +645,85 @@ export default function AdminMembersPage() {
     void loadRecentWalletTransactions();
 
     // -----------------------------------------------------
+    // Load Member Complaints
+    // -----------------------------------------------------
+
+    async function loadMemberComplaints() {
+      try {
+        const firstPage = await getAdminComplaints(
+          validAccessToken,
+          { page: 1, pageSize: 50 },
+        );
+        let allItems = [...firstPage.items];
+
+        for (let page = 2; page <= firstPage.totalPages; page += 1) {
+          const result = await getAdminComplaints(
+            validAccessToken,
+            { page, pageSize: 50 },
+          );
+          allItems = allItems.concat(result.items);
+        }
+
+        if (requestId !== detailRequestId.current) return;
+
+        const filtered = allItems
+          .filter((complaint) => complaint.accountId === id)
+          .sort((a, b) =>
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+          )
+          .slice(0, 5);
+
+        setMemberComplaints(filtered);
+      } catch (err) {
+        if (requestId !== detailRequestId.current) return;
+        setMemberComplaintsError(
+          err instanceof Error ? err.message : "Không thể tải lịch sử hỗ trợ.",
+        );
+      } finally {
+        if (requestId === detailRequestId.current) {
+          setMemberComplaintsLoading(false);
+        }
+      }
+    }
+
+    void loadMemberComplaints();
+
+    // -----------------------------------------------------
+    // Load Member Returns
+    // -----------------------------------------------------
+
+    async function loadMemberReturns() {
+      try {
+        const returns = await getAdminReturns(validAccessToken);
+
+        if (requestId !== detailRequestId.current) return;
+
+        const filtered = returns
+          .filter((item) =>
+            item.order.account.id === id &&
+            item.order.account.platform === "MEMBER",
+          )
+          .sort((a, b) =>
+            new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime(),
+          )
+          .slice(0, 5);
+
+        setMemberReturns(filtered);
+      } catch (err) {
+        if (requestId !== detailRequestId.current) return;
+        setMemberReturnsError(
+          err instanceof Error ? err.message : "Không thể tải lịch sử đổi trả.",
+        );
+      } finally {
+        if (requestId === detailRequestId.current) {
+          setMemberReturnsLoading(false);
+        }
+      }
+    }
+
+    void loadMemberReturns();
+
+    // -----------------------------------------------------
     // Load Member Detail
     // -----------------------------------------------------
 
@@ -612,6 +765,13 @@ export default function AdminMembersPage() {
       setRecentWalletTransactions([]);
       setRecentWalletTransactionsError(null);
       setRecentWalletTransactionsLoading(false);
+      setMemberComplaints([]);
+      setMemberComplaintsError(null);
+      setMemberComplaintsLoading(false);
+      setMemberReturns([]);
+      setMemberReturnsError(null);
+      setMemberReturnsLoading(false);
+      setMemberOrderSummary({ total: 0, delivered: 0, inProgress: 0 });
     } finally {
       if (
         requestId === detailRequestId.current
@@ -644,6 +804,13 @@ export default function AdminMembersPage() {
     setRecentWalletTransactions([]);
     setRecentWalletTransactionsError(null);
     setRecentWalletTransactionsLoading(false);
+    setMemberComplaints([]);
+    setMemberComplaintsError(null);
+    setMemberComplaintsLoading(false);
+    setMemberReturns([]);
+    setMemberReturnsError(null);
+    setMemberReturnsLoading(false);
+    setMemberOrderSummary({ total: 0, delivered: 0, inProgress: 0 });
     setDetailLoading(false);
   }
 
@@ -1300,6 +1467,21 @@ export default function AdminMembersPage() {
 
                     <div className="admin-member-tree-stats">
                       <div className="admin-member-tree-stat">
+                        <span>Tổng đơn hàng</span>
+                        <strong>{memberOrderSummary.total}</strong>
+                        <small>Đơn đã ghi nhận</small>
+                      </div>
+                      <div className="admin-member-tree-stat">
+                        <span>Đã giao thành công</span>
+                        <strong>{memberOrderSummary.delivered}</strong>
+                        <small>Đơn có trạng thái đã giao</small>
+                      </div>
+                      <div className="admin-member-tree-stat is-total">
+                        <span>Đang xử lý</span>
+                        <strong>{memberOrderSummary.inProgress}</strong>
+                        <small>Chờ xử lý đến đang giao</small>
+                      </div>
+                      <div className="admin-member-tree-stat">
                         <span>Cấp dưới trực tiếp</span>
 
                         <strong>
@@ -1711,6 +1893,90 @@ export default function AdminMembersPage() {
                               <p className="admin-member-transaction-description">
                                 {transaction.description}
                               </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+
+                  {/* =================================================
+                    Support History
+                  ================================================= */}
+
+                  <section className="admin-member-detail-section">
+                    <div className="admin-member-detail-heading">
+                      <h3>Lịch sử hỗ trợ & khiếu nại</h3>
+                      <span>Tối đa 5 yêu cầu gần nhất</span>
+                    </div>
+
+                    {memberComplaintsLoading ? (
+                      <div className="admin-member-activity-state">Đang tải lịch sử hỗ trợ...</div>
+                    ) : memberComplaintsError ? (
+                      <div className="admin-member-tree-error">
+                        Không thể tải lịch sử hỗ trợ. {memberComplaintsError}
+                      </div>
+                    ) : memberComplaints.length === 0 ? (
+                      <div className="admin-member-activity-empty">
+                        <strong>Chưa có yêu cầu hỗ trợ</strong>
+                        <span>Các yêu cầu CSKH của thành viên sẽ hiển thị tại đây.</span>
+                      </div>
+                    ) : (
+                      <div className="admin-member-activity-list">
+                        {memberComplaints.map((complaint) => (
+                          <div className="admin-member-order-card" key={complaint.id}>
+                            <div className="admin-member-activity-top">
+                              <strong>{complaint.ticketCode}</strong>
+                              <strong>{getComplaintStatusLabel(complaint.status)}</strong>
+                            </div>
+                            <div className="admin-member-activity-meta">
+                              <span>{complaint.subject}</span>
+                              <span>Cập nhật: {formatDate(complaint.updatedAt)}</span>
+                            </div>
+                            <div className="admin-member-order-payment">
+                              {complaint._count.messages} tin nhắn · Tạo lúc {formatDate(complaint.createdAt)}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+
+                  {/* =================================================
+                    Return History
+                  ================================================= */}
+
+                  <section className="admin-member-detail-section">
+                    <div className="admin-member-detail-heading">
+                      <h3>Lịch sử đổi trả & hoàn tiền</h3>
+                      <span>Tối đa 5 yêu cầu gần nhất</span>
+                    </div>
+
+                    {memberReturnsLoading ? (
+                      <div className="admin-member-activity-state">Đang tải lịch sử đổi trả...</div>
+                    ) : memberReturnsError ? (
+                      <div className="admin-member-tree-error">
+                        Không thể tải lịch sử đổi trả. {memberReturnsError}
+                      </div>
+                    ) : memberReturns.length === 0 ? (
+                      <div className="admin-member-activity-empty">
+                        <strong>Chưa có yêu cầu đổi trả</strong>
+                        <span>Các yêu cầu đổi trả và hoàn tiền sẽ hiển thị tại đây.</span>
+                      </div>
+                    ) : (
+                      <div className="admin-member-activity-list">
+                        {memberReturns.map((item) => (
+                          <div className="admin-member-order-card" key={item.id}>
+                            <div className="admin-member-activity-top">
+                              <strong>{item.order.orderNumber}</strong>
+                              <strong>{getReturnStatusLabel(item.status)}</strong>
+                            </div>
+                            <div className="admin-member-activity-meta">
+                              <span>Yêu cầu: {formatDate(item.requestedAt)}</span>
+                              <span>Giá trị đơn: {formatCurrency(item.order.totalAmount)}</span>
+                            </div>
+                            {item.note && (
+                              <div className="admin-member-order-payment">{item.note}</div>
                             )}
                           </div>
                         ))}
