@@ -200,11 +200,11 @@ export class CheckoutService {
       let pointsBalanceBefore = 0;
       if (redeemPoints > 0) {
         const pointsAccount = await tx.pointsAccount.findUnique({ where: { accountId } });
-        if (!pointsAccount || pointsAccount.balance < redeemPoints) {
-          throw new Error("INSUFFICIENT_LOYALTY_POINTS");
-        }
+        if (!pointsAccount) throw new Error("INSUFFICIENT_LOYALTY_POINTS");
+        const lockedRows = await tx.$queryRaw<Array<{ balance: number | bigint }>>`SELECT balance FROM points_accounts WHERE id = ${pointsAccount.id} FOR UPDATE`;
+        pointsBalanceBefore = Number(lockedRows[0]?.balance ?? 0);
+        if (pointsBalanceBefore < redeemPoints) throw new Error("INSUFFICIENT_LOYALTY_POINTS");
         pointsAccountId = pointsAccount.id;
-        pointsBalanceBefore = pointsAccount.balance;
       }
 
       const discount = baseDiscount.add(pointsDiscount);
