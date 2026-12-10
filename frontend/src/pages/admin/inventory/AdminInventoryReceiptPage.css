@@ -892,3 +892,18 @@
 @media(max-width:850px){.admin-inventory-receipt-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.admin-inventory-receipt-header{align-items:stretch}.admin-inventory-receipt-header>.admin-button{width:100%}.admin-inventory-receipt-toolbar{grid-template-columns:1fr}.admin-inventory-receipt-create-modal .admin-modal-body{padding:17px}.admin-inventory-receipt-create-modal .admin-modal-header,.admin-inventory-receipt-create-modal .admin-modal-footer{padding:16px}.admin-inventory-receipt-drawer .admin-drawer-body{padding:18px 16px}}
 @media(max-width:420px){.admin-inventory-receipt-stats{gap:9px}.admin-inventory-receipt-stat-card{min-height:100px;padding:15px}.admin-inventory-receipt-stat-card strong{font-size:23px}}
+
+
+.admin-inventory-receipt-confirm-backdrop{z-index:1400}
+.admin-inventory-receipt-confirm-modal{width:min(520px,calc(100vw - 32px));border:1px solid #e5e5dd;border-radius:15px;box-shadow:0 24px 70px rgb(20 28 23 / 24%)}
+.admin-inventory-receipt-confirm-modal .admin-modal-header{padding:21px 23px;border-bottom:1px solid #e8e7e1}
+.admin-inventory-receipt-confirm-modal .admin-modal-header h2{margin:0;color:#202624;font-size:20px;font-weight:650;letter-spacing:-.03em}
+.admin-inventory-receipt-confirm-modal .admin-modal-body{padding:21px 23px}
+.admin-inventory-receipt-confirm-message{margin:0 0 17px;color:#6e766e;font-size:12px;line-height:1.7}
+.admin-inventory-receipt-confirm-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.admin-inventory-receipt-confirm-summary>div{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;border:1px solid #e8e8e1;border-radius:9px;background:#f8f8f4}
+.admin-inventory-receipt-confirm-summary span{color:#858c83;font-size:10px}
+.admin-inventory-receipt-confirm-summary strong{overflow-wrap:anywhere;color:#303a32;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.admin-inventory-receipt-confirm-modal .admin-modal-footer{padding:14px 23px;border-top:1px solid #e8e7e1;background:#fbfbf8}
+.admin-inventory-receipt-confirm-modal .admin-modal-footer .admin-button{min-height:39px;border-radius:8px;font-size:11px}
+@media(max-width:480px){.admin-inventory-receipt-confirm-modal .admin-modal-header,.admin-inventory-receipt-confirm-modal .admin-modal-body,.admin-inventory-receipt-confirm-modal .admin-modal-footer{padding:15px}.admin-inventory-receipt-confirm-summary{grid-template-columns:1fr}.admin-inventory-receipt-confirm-modal .admin-modal-footer{flex-direction:column-reverse}.admin-inventory-receipt-confirm-modal .admin-modal-footer .admin-button{width:100%}}
