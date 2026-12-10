@@ -104,7 +104,7 @@ export class ComplaintService {
                 orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, type: true, status: true, expectedAmount: true, receivedAmount: true, transferContent: true, createdAt: true, order: { select: { orderNumber: true } } },
             });
-            return rows.map((row) => { const amount = row.receivedAmount ?? row.expectedAmount; const label = row.order ? `Thanh toán đơn hàng ${row.order.orderNumber}` : "Lệnh nạp tiền"; return { value: row.id.toString(), label: `${label} · ${money(amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: amount.toString(), occurredAt: row.createdAt.toISOString(), transferContent: row.transferContent }; });
+            return rows.map((row) => { const amount = row.receivedAmount && row.receivedAmount.greaterThan(0) ? row.receivedAmount : row.expectedAmount; const label = row.order ? `Thanh toán đơn hàng ${row.order.orderNumber}` : "Lệnh nạp tiền"; return { value: row.id.toString(), label: `${label} · ${money(amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: amount.toString(), occurredAt: row.createdAt.toISOString(), transferContent: row.transferContent }; });
         }
         if (category === "RETURN") {
             const rows = await prisma.returnRequest.findMany({
