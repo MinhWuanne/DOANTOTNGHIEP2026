@@ -424,9 +424,9 @@ function AdminOrderProcessingPage() {
                 <table className="admin-table admin-order-processing-table">
                   <thead>
                     <tr>
-                      <th>Order Number</th>
+                      <th>Mã đơn hàng</th>
                       <th>Khách hàng</th>
-                      <th>Platform</th>
+                      <th>Kênh bán</th>
                       <th>Tổng tiền</th>
                       <th>Thanh toán</th>
                       <th>Trạng thái</th>
