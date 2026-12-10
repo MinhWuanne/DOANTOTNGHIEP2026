@@ -1284,3 +1284,8 @@
     transition: none;
   }
 }
+
+
+.member-complaint-context-card { display:grid; gap:11px; padding:14px; border:1px solid #e3e9ef; border-radius:12px; background:#f8fafc; }
+.member-complaint-context-card > strong { color:#26394d; font-size:12px; }
+.member-complaint-context-card > p { margin:-5px 0 0; color:#788797; font-size:11px; line-height:1.5; }
