@@ -3595,3 +3595,16 @@
 .member-referral-stat-card strong{font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:500}
 @media(max-width:900px){.member-referral-page{grid-template-columns:1fr}.member-referral-heading,.member-referral-stats{grid-column:1/-1}.member-referral-code-card,.member-referral-link-card{min-height:0}}
 @media(max-width:600px){.member-referral-code-card,.member-referral-link-card,.member-referral-stat-card{padding:19px}.member-referral-link-field{flex-direction:column}.member-referral-secondary-button{width:100%}.member-referral-stats-grid{grid-template-columns:1fr}.member-referral-stat-card{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;column-gap:13px;row-gap:5px}.member-referral-stat-icon{grid-row:span 2}.member-referral-stat-card p{min-height:0}}
+
+
+/* FINAL POLISH — referral typography aligned with member account */
+.member-page .member-referral-page,
+.member-page .member-referral-page button,
+.member-page .member-referral-page input{
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+.member-page .member-referral-page h2,
+.member-page .member-referral-page h3,
+.member-page .member-referral-page strong{
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
