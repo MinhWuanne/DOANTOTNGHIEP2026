@@ -21,6 +21,57 @@ export async function runComplaintLifecycleScheduler() {
 
   try {
     const now = new Date();
+
+    // Repair legacy unassigned open tickets before enforcing assigned-only access.
+    const unassigned = await prisma.complaint.findMany({
+      where: {
+        status: { in: [ComplaintStatus.PENDING, ComplaintStatus.IN_PROGRESS] },
+        assignments: { none: {} },
+      },
+      select: { id: true },
+      orderBy: { createdAt: "asc" },
+      take: BATCH_SIZE,
+    });
+    if (unassigned.length > 0) {
+      const activeAdmins = await prisma.adminAccount.findMany({
+        where: { role: "ADMIN", status: "ACTIVE" },
+        select: { id: true },
+        orderBy: { id: "asc" },
+      });
+      if (activeAdmins.length > 0) {
+        const workload = await prisma.complaintAssignment.groupBy({
+          by: ["adminId"],
+          where: {
+            adminId: { in: activeAdmins.map((admin) => admin.id) },
+            complaint: { status: { in: [ComplaintStatus.PENDING, ComplaintStatus.IN_PROGRESS] } },
+          },
+          _count: { _all: true },
+        });
+        const counts = new Map(workload.map((item) => [item.adminId.toString(), item._count._all]));
+        for (const ticket of unassigned) {
+          const target = [...activeAdmins].sort((a, b) =>
+            (counts.get(a.id.toString()) ?? 0) - (counts.get(b.id.toString()) ?? 0) ||
+            (a.id < b.id ? -1 : 1),
+          )[0];
+          await prisma.complaintAssignment.createMany({
+            data: [{ complaintId: ticket.id, adminId: target.id }],
+            skipDuplicates: true,
+          });
+          counts.set(target.id.toString(), (counts.get(target.id.toString()) ?? 0) + 1);
+          await prisma.complaintHistory.create({
+            data: {
+              complaintId: ticket.id,
+              actorType: ComplaintActorType.ADMIN,
+              actorAdminId: target.id,
+              action: "AUTO_ASSIGNED",
+              oldValue: null,
+              newValue: JSON.stringify({ adminId: target.id.toString(), reason: "Legacy unassigned ticket" }),
+            },
+          });
+        }
+      }
+    }
+
     const idleCutoff = new Date(now.getTime() - IDLE_CLOSE_MS);
     const idleComplaints = await prisma.complaint.findMany({
       where: {
