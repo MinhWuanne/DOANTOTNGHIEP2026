@@ -2,14 +2,17 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
 } from "react";
 
 import {
+  getAdminFranchiseAnalytics,
   getAdminFranchiseById,
   getAdminFranchiseNetwork,
   getAdminFranchises,
+  type AdminFranchiseAnalytics,
   lockAdminFranchise,
   unlockAdminFranchise,
   updateAdminFranchiseStatus,
@@ -17,6 +20,26 @@ import {
   type AdminFranchiseNetwork,
   type AdminFranchiseStatus,
 } from "../../../services/api/admin-franchise.api";
+
+import {
+  getAdminCommissions,
+  type AdminCommission,
+} from "../../../services/api/admin-commission.api";
+
+import {
+  getAdminWithdrawals,
+  type AdminWithdrawal,
+} from "../../../services/api/admin-withdrawal.api";
+
+import {
+  getAdminOrders,
+  type AdminOrderListItem,
+} from "../../../services/api/admin-order.api";
+
+import {
+  getAdminComplaints,
+  type AdminComplaintListItem,
+} from "../../../services/api/admin-complaint.api";
 
 import { getAccessToken } from "../../../utils/auth";
 
@@ -32,7 +55,12 @@ type FranchiseStatusFilter =
     AdminFranchise["franchiseProfile"]
   >["status"];
 
-type FranchiseDetailTab = "NETWORK" | "ACCOUNT";
+type FranchiseDetailTab =
+  | "NETWORK"
+  | "PERFORMANCE"
+  | "FINANCE"
+  | "SUPPORT"
+  | "ACCOUNT";
 
 function getAccountStatusLabel(
   status: AdminFranchise["status"],
@@ -117,7 +145,81 @@ function formatNumber(value: number) {
 }
 
 function getDetailTabLabel(tab: FranchiseDetailTab) {
-  return tab === "NETWORK" ? "Mạng lưới" : "Tài khoản";
+  const labels: Record<FranchiseDetailTab, string> = {
+    NETWORK: "Mạng lưới",
+    PERFORMANCE: "Hiệu suất",
+    FINANCE: "Hoa hồng & rút tiền",
+    SUPPORT: "CSKH",
+    ACCOUNT: "Tài khoản",
+  };
+  return labels[tab];
+}
+
+function formatCurrency(value: number | string) {
+  const amount = Number(value);
+  return new Intl.NumberFormat("vi-VN").format(
+    Number.isFinite(amount) ? amount : 0,
+  ) + " ₫";
+}
+
+function getLast30DaysRange() {
+  const today = new Date();
+  const from = new Date(today);
+  from.setDate(from.getDate() - 29);
+  const toDateString = (date: Date) =>
+    [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+  return { from: toDateString(from), to: toDateString(today) };
+}
+
+function getComplaintStatusLabel(status: AdminComplaintListItem["status"]) {
+  const labels: Record<AdminComplaintListItem["status"], string> = {
+    PENDING: "Chờ tiếp nhận",
+    IN_PROGRESS: "Đang xử lý",
+    RESOLVED: "Đã giải quyết",
+    REJECTED: "Đã từ chối",
+  };
+  return labels[status];
+}
+
+function getCommissionStatusLabel(status: AdminCommission["status"]) {
+  const labels: Record<AdminCommission["status"], string> = {
+    PENDING: "Chờ duyệt",
+    APPROVED: "Đã duyệt",
+    PAID: "Đã thanh toán",
+  };
+  return labels[status];
+}
+
+function getWithdrawalStatusLabel(status: AdminWithdrawal["status"]) {
+  const labels: Record<AdminWithdrawal["status"], string> = {
+    PENDING: "Chờ xử lý",
+    APPROVED: "Đã duyệt",
+    REJECTED: "Từ chối",
+    COMPLETED: "Hoàn tất",
+  };
+  return labels[status];
+}
+
+async function getAllAdminComplaints(accessToken: string) {
+  const firstPage = await getAdminComplaints(accessToken, {
+    page: 1,
+    pageSize: 50,
+  });
+  const items = [...firstPage.items];
+
+  for (let page = 2; page <= firstPage.totalPages; page += 1) {
+    const result = await getAdminComplaints(accessToken, {
+      page,
+      pageSize: 50,
+    });
+    items.push(...result.items);
+  }
+
+  return items;
 }
 
 type PaginationItem = number | "ellipsis-start" | "ellipsis-end";
@@ -189,6 +291,22 @@ function AdminFranchisesPage() {
   const [detailTab, setDetailTab] =
     useState<FranchiseDetailTab>("NETWORK");
 
+  const detailRequestId = useRef(0);
+  const [franchiseAnalytics, setFranchiseAnalytics] =
+    useState<AdminFranchiseAnalytics | null>(null);
+  const [franchiseOrders, setFranchiseOrders] =
+    useState<AdminOrderListItem[]>([]);
+  const [franchiseCommissions, setFranchiseCommissions] =
+    useState<AdminCommission[]>([]);
+  const [franchiseWithdrawals, setFranchiseWithdrawals] =
+    useState<AdminWithdrawal[]>([]);
+  const [franchiseComplaints, setFranchiseComplaints] =
+    useState<AdminComplaintListItem[]>([]);
+  const [activityLoading, setActivityLoading] = useState(false);
+  const [performanceError, setPerformanceError] = useState("");
+  const [financeError, setFinanceError] = useState("");
+  const [supportError, setSupportError] = useState("");
+
   const [search, setSearch] = useState("");
 
   const [accountStatusFilter, setAccountStatusFilter] =
@@ -257,10 +375,21 @@ function AdminFranchisesPage() {
       return;
     }
 
+    const requestId = detailRequestId.current + 1;
+    detailRequestId.current = requestId;
     setLoadingFranchiseId(id);
     setLoadingNetwork(true);
+    setActivityLoading(true);
     setError("");
     setSuccess("");
+    setFranchiseAnalytics(null);
+    setFranchiseOrders([]);
+    setFranchiseCommissions([]);
+    setFranchiseWithdrawals([]);
+    setFranchiseComplaints([]);
+    setPerformanceError("");
+    setFinanceError("");
+    setSupportError("");
 
     try {
       const [franchise, networkData] = await Promise.all([
@@ -268,18 +397,110 @@ function AdminFranchisesPage() {
         getAdminFranchiseNetwork(token, id),
       ]);
 
+      if (requestId !== detailRequestId.current) return;
+
       setSelectedFranchise(franchise);
       setNetwork(networkData);
       setDetailTab("NETWORK");
+      setLoadingNetwork(false);
+
+      const period = getLast30DaysRange();
+      const results = await Promise.allSettled([
+        getAdminFranchiseAnalytics(token, {
+          franchiseId: id,
+          from: period.from,
+          to: period.to,
+          groupBy: "day",
+        }),
+        getAdminOrders(token),
+        getAdminCommissions(token),
+        getAdminWithdrawals(token),
+        getAllAdminComplaints(token),
+      ]);
+
+      if (requestId !== detailRequestId.current) return;
+
+      const [analyticsResult, ordersResult, commissionsResult, withdrawalsResult, complaintsResult] = results;
+
+      if (analyticsResult.status === "fulfilled") {
+        setFranchiseAnalytics(analyticsResult.value);
+      } else {
+        setPerformanceError(
+          analyticsResult.reason instanceof Error
+            ? analyticsResult.reason.message
+            : "Không thể tải hiệu suất Franchise.",
+        );
+      }
+
+      if (ordersResult.status === "fulfilled") {
+        setFranchiseOrders(
+          ordersResult.value
+            .filter((order) => order.accountId === id && order.account.platform === "FRANCHISE")
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+            .slice(0, 5),
+        );
+      } else {
+        setPerformanceError((current) =>
+          [current, ordersResult.reason instanceof Error ? ordersResult.reason.message : "Không thể tải đơn hàng."]
+            .filter(Boolean).join(" · "),
+        );
+      }
+
+      if (commissionsResult.status === "fulfilled") {
+        setFranchiseCommissions(
+          commissionsResult.value
+            .filter((item) => item.accountId === id && item.platform === "FRANCHISE")
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+            .slice(0, 10),
+        );
+      } else {
+        setFinanceError((current) =>
+          [current, commissionsResult.reason instanceof Error ? commissionsResult.reason.message : "Không thể tải hoa hồng."]
+            .filter(Boolean).join(" · "),
+        );
+      }
+
+      if (withdrawalsResult.status === "fulfilled") {
+        setFranchiseWithdrawals(
+          withdrawalsResult.value
+            .filter((item) => item.wallet.account.id === id && item.wallet.account.platform === "FRANCHISE")
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+            .slice(0, 10),
+        );
+      } else {
+        setFinanceError((current) =>
+          [current, withdrawalsResult.reason instanceof Error ? withdrawalsResult.reason.message : "Không thể tải yêu cầu rút tiền."]
+            .filter(Boolean).join(" · "),
+        );
+      }
+
+      if (complaintsResult.status === "fulfilled") {
+        setFranchiseComplaints(
+          complaintsResult.value
+            .filter((item) => item.accountId === id)
+            .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+            .slice(0, 10),
+        );
+      } else {
+        setSupportError(
+          complaintsResult.reason instanceof Error
+            ? complaintsResult.reason.message
+            : "Không thể tải lịch sử hỗ trợ.",
+        );
+      }
     } catch (err) {
+      if (requestId !== detailRequestId.current) return;
       setError(
         err instanceof Error
           ? err.message
           : "Không thể tải thông tin Franchise.",
       );
     } finally {
-      setLoadingFranchiseId(null);
-      setLoadingNetwork(false);
+      if (requestId === detailRequestId.current) {
+        setLoadingFranchiseId(null);
+        setLoadingNetwork(false);
+        setActivityLoading(false);
+      }
     }
   }
 
@@ -288,8 +509,18 @@ function AdminFranchisesPage() {
       return;
     }
 
+    detailRequestId.current += 1;
     setSelectedFranchise(null);
     setNetwork(null);
+    setFranchiseAnalytics(null);
+    setFranchiseOrders([]);
+    setFranchiseCommissions([]);
+    setFranchiseWithdrawals([]);
+    setFranchiseComplaints([]);
+    setActivityLoading(false);
+    setPerformanceError("");
+    setFinanceError("");
+    setSupportError("");
     setDetailTab("NETWORK");
     setError("");
     setSuccess("");
