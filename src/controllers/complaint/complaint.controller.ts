@@ -19,6 +19,10 @@ export interface CreateComplaintRequest {
 }
 
 export class ComplaintController {
+    async listMemberReferences(accountId: string, platform: AccountPlatform, category: string) {
+        return complaintService.listMemberReferences(accountId, platform, category);
+    }
+
     async create(
         accountId: string,
         platform: AccountPlatform,
