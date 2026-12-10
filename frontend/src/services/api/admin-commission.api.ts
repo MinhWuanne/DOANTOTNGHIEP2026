@@ -10,6 +10,7 @@ export interface AdminCommission {
   percentage: string;
   amount: string;
   status: "PENDING" | "APPROVED" | "PAID";
+  reviewCompletedAt: string | null;
   createdAt: string;
   updatedAt: string;
 
