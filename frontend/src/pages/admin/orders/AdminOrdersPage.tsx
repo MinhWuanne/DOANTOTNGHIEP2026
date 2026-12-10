@@ -464,9 +464,10 @@ function AdminOrdersPage() {
       : getDatePresetLabel(datePreset);
 
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-orders-page">
       <div className="admin-page-header">
         <div>
+          <span className="admin-orders-eyebrow">COMMERCE / ORDER MANAGEMENT</span>
           <h1>Quản lý đơn hàng</h1>
           <p>Tra cứu, lọc và theo dõi các đơn hàng trong hệ thống.</p>
         </div>
@@ -812,6 +813,7 @@ function AdminOrdersPage() {
                     <tr>
                       <th>Order Number</th>
                       <th>Khách hàng</th>
+                      <th>Kênh bán</th>
                       <th>Tổng tiền</th>
                       <th>Thanh toán</th>
                       <th>Payment Status</th>
@@ -831,6 +833,9 @@ function AdminOrdersPage() {
                             <strong>{order.account.person.fullName}</strong>
                             <span>{order.account.person.email}</span>
                           </div>
+                        </td>
+                        <td>
+                          <span className="admin-platform-badge">{getPlatformLabel(order.account.platform)}</span>
                         </td>
                         <td>
                           <strong>{formatMoney(order.totalAmount)}</strong>
