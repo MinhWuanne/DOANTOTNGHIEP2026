@@ -130,6 +130,7 @@ export class AdminService {
         email,
         passwordHash,
         role: AdminRole.ADMIN,
+        permissions: [],
         status: AdminStatus.ACTIVE,
         createdById: input.createdById ?? null,
       },
