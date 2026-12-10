@@ -2292,3 +2292,542 @@
     width: 100%;
   }
 }
+
+
+/* =========================================================
+   22. ICONDENIM PREMIUM DASHBOARD REFINEMENT
+   Presentation-only overrides. No component or business logic changes.
+========================================================= */
+
+.member-page {
+  --member-ink: #20211e;
+  --member-ink-soft: #393a35;
+  --member-muted: #777870;
+  --member-muted-light: #999a92;
+  --member-bg: #f7f6f2;
+  --member-surface: #fff;
+  --member-surface-soft: #f1f0eb;
+  --member-border: #e6e4dc;
+  --member-border-strong: #d3d0c6;
+  --member-accent: #354a50;
+  --member-radius: 3px;
+  background: var(--member-bg);
+}
+
+.member-main {
+  width: min(1320px, calc(100% - 72px));
+  padding-top: 54px;
+  padding-bottom: 88px;
+}
+
+.member-page-heading {
+  margin-bottom: 34px;
+}
+
+.member-page-heading h1 {
+  font-size: clamp(34px, 3.4vw, 46px);
+  letter-spacing: -1.9px;
+}
+
+.member-eyebrow {
+  font-size: 9px;
+  letter-spacing: 1.8px;
+}
+
+.member-page-description {
+  margin-top: 13px;
+  font-size: 13px;
+}
+
+.member-layout {
+  grid-template-columns: 258px minmax(0, 1fr);
+  gap: 28px;
+}
+
+.member-sidebar {
+  position: sticky;
+  top: 24px;
+  padding: 23px 16px 17px;
+  border-color: #e5e3db;
+  box-shadow: 0 8px 26px rgba(32, 33, 30, 0.025);
+}
+
+.member-sidebar-heading {
+  gap: 12px;
+  padding: 0 5px 20px;
+}
+
+.member-avatar {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+  background: #eeede7;
+  border-color: #e5e3db;
+}
+
+.member-sidebar-title {
+  font-size: 11px;
+  letter-spacing: 0.01em;
+}
+
+.member-sidebar-subtitle {
+  font-size: 11px;
+}
+
+.member-menu {
+  gap: 3px;
+  padding-top: 19px;
+}
+
+.member-menu-label {
+  margin-bottom: 9px;
+  font-size: 8px;
+  letter-spacing: 1.45px;
+}
+
+.member-menu-item {
+  min-height: 43px;
+  padding: 9px 10px;
+  border-radius: 2px;
+  font-size: 11px;
+}
+
+.member-menu-item:hover {
+  background: #f7f6f2;
+}
+
+.member-menu-item-active {
+  color: #fff;
+  background: #263c43;
+  border-color: #263c43;
+}
+
+.member-menu-item-active:hover {
+  color: #fff;
+  background: #314b53;
+  border-color: #314b53;
+}
+
+.member-menu-item-active .member-menu-icon,
+.member-menu-item-active .member-menu-arrow {
+  color: #fff;
+}
+
+.member-menu-separator {
+  margin-top: 11px;
+  margin-bottom: 8px;
+}
+
+.member-content {
+  min-width: 0;
+}
+
+.member-content-heading {
+  margin-bottom: 23px;
+}
+
+.member-content-heading h2 {
+  font-size: clamp(25px, 2.5vw, 30px);
+  letter-spacing: -0.9px;
+}
+
+.member-content-heading > div > p:last-child {
+  font-size: 12px;
+}
+
+.member-overview-grid {
+  gap: 13px;
+}
+
+.member-overview-card {
+  position: relative;
+  min-height: 190px;
+  padding: 21px;
+  border-color: #e5e3db;
+  border-radius: 3px;
+  box-shadow: 0 5px 18px rgba(32, 33, 30, 0.018);
+}
+
+.member-overview-card:hover {
+  border-color: #c8c5ba;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(32, 33, 30, 0.045);
+  transform: translateY(-2px);
+}
+
+.member-overview-icon {
+  width: 38px;
+  height: 38px;
+  margin-bottom: 17px;
+  background: #f1f0eb;
+  border-color: #e8e6de;
+  border-radius: 2px;
+}
+
+.member-overview-card-title {
+  font-size: 14px;
+  letter-spacing: -0.15px;
+}
+
+.member-overview-card-description {
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.member-overview-card-link {
+  padding-top: 14px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+.member-welcome-panel {
+  min-height: 245px;
+  margin-top: 18px;
+  padding: 34px;
+  background: #263c43;
+  border-radius: 3px;
+}
+
+.member-welcome-panel h3 {
+  max-width: 430px;
+  font-size: clamp(25px, 2.8vw, 34px);
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.member-welcome-panel > div:first-child > p:not(.member-eyebrow) {
+  max-width: 370px;
+  font-size: 12px;
+}
+
+.member-welcome-decoration {
+  right: 34px;
+  color: rgba(255, 255, 255, 0.075);
+  font-size: clamp(120px, 15vw, 190px);
+  letter-spacing: -13px;
+}
+
+.member-primary-button,
+.member-secondary-button {
+  min-height: 42px;
+  border-radius: 2px;
+  font-size: 11px;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.member-primary-button {
+  background: #f7f6f2;
+  border-color: #f7f6f2;
+  color: #263c43;
+}
+
+.member-primary-button:hover:not(:disabled) {
+  background: #e7e5dc;
+  border-color: #e7e5dc;
+}
+
+.member-secondary-button {
+  border-color: #d8d6cd;
+  background: #fff;
+}
+
+.member-secondary-button:hover:not(:disabled) {
+  border-color: #263c43;
+  color: #263c43;
+}
+
+.member-profile-card,
+.member-address-form-card,
+.member-address-card,
+.member-order-card,
+.member-orders-feedback,
+.member-orders-empty,
+.member-empty-section {
+  border-radius: 3px;
+  border-color: #e5e3db;
+  box-shadow: 0 5px 18px rgba(32, 33, 30, 0.018);
+}
+
+.member-profile-card,
+.member-address-form-card {
+  padding: 26px;
+}
+
+.member-profile-card-heading h3,
+.member-address-heading h3 {
+  letter-spacing: -0.25px;
+}
+
+.member-profile-field label,
+.member-address-field label {
+  color: #66675f;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+}
+
+.member-profile-field input,
+.member-address-field input,
+.member-address-field select {
+  min-height: 43px;
+  border-radius: 2px;
+  border-color: #dedcd3;
+  background: #fff;
+  font-size: 12px;
+}
+
+.member-profile-field input:focus,
+.member-address-field input:focus,
+.member-address-field select:focus {
+  border-color: #52666a;
+  box-shadow: 0 0 0 3px rgba(53, 74, 80, 0.07);
+}
+
+.member-address-card {
+  padding: 21px;
+}
+
+.member-address-default-badge,
+.member-order-badge {
+  border-radius: 2px;
+}
+
+.member-orders-section {
+  gap: 19px;
+}
+
+.member-orders-heading h2 {
+  letter-spacing: -0.8px;
+}
+
+.member-order-card {
+  padding: 22px;
+}
+
+.member-order-identity h3 {
+  font-size: 16px;
+  letter-spacing: -0.25px;
+}
+
+.member-order-product {
+  gap: 14px;
+}
+
+.member-order-product-mark {
+  border-radius: 2px;
+  background: #f1f0eb;
+}
+
+.member-order-payment-button {
+  min-height: 42px;
+  border-radius: 2px;
+  background: #263c43;
+  border-color: #263c43;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.member-order-payment-button:hover:not(:disabled) {
+  background: #354f56;
+  border-color: #354f56;
+}
+
+.member-payment-instruction {
+  border-radius: 3px;
+  background: #f2f1ec;
+}
+
+.member-referral-code-card,
+.member-referral-link-card,
+.member-referral-stat-card {
+  padding: 23px;
+  border-radius: 3px;
+  border-color: #e5e3db;
+  box-shadow: 0 5px 18px rgba(32, 33, 30, 0.018);
+}
+
+.member-referral-code-card {
+  background: #263c43;
+  border-color: #263c43;
+}
+
+.member-referral-code-icon,
+.member-referral-stat-icon {
+  border-radius: 2px;
+}
+
+.member-referral-primary-button,
+.member-referral-secondary-button {
+  min-height: 42px;
+  border-radius: 2px;
+  font-size: 11px;
+  letter-spacing: 0.025em;
+}
+
+.member-referral-link-field input {
+  min-height: 44px;
+  border-radius: 2px;
+  border-color: #dedcd3;
+  background: #f9f8f5;
+  font-size: 12px;
+}
+
+.member-referral-stat-card p {
+  font-size: 12px;
+}
+
+/* Keyboard focus and motion remain restrained and accessible. */
+.member-overview-card:focus-visible,
+.member-menu-item:focus-visible,
+.member-primary-button:focus-visible,
+.member-secondary-button:focus-visible {
+  outline: 2px solid #52666a;
+  outline-offset: 3px;
+}
+
+/* TABLET */
+@media (max-width: 1080px) {
+  .member-main {
+    width: calc(100% - 48px);
+  }
+
+  .member-layout {
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .member-sidebar {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .member-overview-card {
+    min-height: 180px;
+    padding: 18px;
+  }
+
+  .member-welcome-panel {
+    padding: 27px;
+  }
+}
+
+/* MOBILE / NARROW TABLET */
+@media (max-width: 760px) {
+  .member-main {
+    width: calc(100% - 36px);
+    padding-top: 30px;
+    padding-bottom: 52px;
+  }
+
+  .member-page-heading {
+    margin-bottom: 23px;
+  }
+
+  .member-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .member-sidebar {
+    position: static;
+    padding: 16px;
+  }
+
+  .member-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .member-menu-item-active {
+    background: #263c43;
+  }
+
+  .member-overview-card {
+    min-height: 175px;
+  }
+
+  .member-welcome-panel {
+    min-height: 225px;
+    padding: 25px;
+  }
+
+  .member-profile-card,
+  .member-address-form-card {
+    padding: 20px;
+  }
+
+  .member-order-card {
+    padding: 18px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 460px) {
+  .member-main {
+    width: calc(100% - 28px);
+    padding-top: 24px;
+  }
+
+  .member-page-heading h1 {
+    font-size: 30px;
+    letter-spacing: -1.2px;
+  }
+
+  .member-content-heading h2 {
+    font-size: 24px;
+  }
+
+  .member-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .member-menu-item {
+    min-height: 42px;
+  }
+
+  .member-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .member-overview-card {
+    min-height: 0;
+    padding: 17px;
+  }
+
+  .member-overview-icon {
+    margin-bottom: 12px;
+  }
+
+  .member-welcome-panel {
+    min-height: 225px;
+    padding: 22px 18px;
+  }
+
+  .member-welcome-panel h3 {
+    max-width: 270px;
+    font-size: 24px;
+  }
+
+  .member-welcome-decoration {
+    right: 4px;
+    font-size: 86px;
+    letter-spacing: -7px;
+  }
+
+  .member-profile-card,
+  .member-address-form-card,
+  .member-referral-code-card,
+  .member-referral-link-card,
+  .member-referral-stat-card {
+    padding: 17px;
+  }
+
+  .member-referral-link-field {
+    flex-direction: column;
+  }
+
+  .member-referral-secondary-button {
+    width: 100%;
+  }
+}
