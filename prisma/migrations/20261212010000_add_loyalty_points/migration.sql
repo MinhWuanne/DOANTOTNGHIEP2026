@@ -1,0 +1,31 @@
+CREATE TABLE `points_accounts` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `accountId` BIGINT NOT NULL,
+  `balance` INT NOT NULL DEFAULT 0,
+  `lifetimeEarned` INT NOT NULL DEFAULT 0,
+  `lifetimeSpent` INT NOT NULL DEFAULT 0,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  UNIQUE INDEX `points_accounts_accountId_key`(`accountId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `points_accounts_accountId_fkey` FOREIGN KEY (`accountId`) REFERENCES `user_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `points_transactions` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `pointsAccountId` BIGINT NOT NULL,
+  `type` ENUM('EARN','REDEEM','EXPIRE','REFUND_REVERSAL','ADJUSTMENT') NOT NULL,
+  `pointsDelta` INT NOT NULL,
+  `balanceBefore` INT NOT NULL,
+  `balanceAfter` INT NOT NULL,
+  `referenceOrderId` BIGINT NULL,
+  `expiresAt` DATETIME(3) NULL,
+  `description` VARCHAR(255) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `points_transactions_referenceOrderId_type_key`(`referenceOrderId`, `type`),
+  INDEX `points_transactions_pointsAccountId_createdAt_idx`(`pointsAccountId`, `createdAt`),
+  INDEX `points_transactions_expiresAt_idx`(`expiresAt`),
+  INDEX `points_transactions_type_createdAt_idx`(`type`, `createdAt`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `points_transactions_pointsAccountId_fkey` FOREIGN KEY (`pointsAccountId`) REFERENCES `points_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
