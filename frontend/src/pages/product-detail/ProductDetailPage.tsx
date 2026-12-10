@@ -203,19 +203,15 @@ export default function ProductDetailPage() {
     return product?.variants.find((variant) => variant.id === selectedVariantId) ?? match?.variant ?? null;
   }, [parsedVariants, colorOptions.length, sizeOptions.length, selectedColor, selectedSize, product, selectedVariantId]);
 
+  // Luôn hiển thị toàn bộ ảnh; chọn màu chỉ điều hướng tới ảnh đầu tiên
+  // được gán cho màu đó, không lọc hoặc ẩn các ảnh màu khác.
   const images = useMemo(() => {
     if (!product) return [];
-    const sorted = [...product.images].sort((a, b) => {
+    return [...product.images].sort((a, b) => {
       if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
       return a.sortOrder - b.sortOrder;
     });
-    const sharedImages = sorted.filter((image) => !getImageColor(image.url));
-    const colorImages = selectedColor ? sorted.filter((image) => getImageColor(image.url) === selectedColor) : [];
-    const hasColorTaggedImages = sorted.some((image) => Boolean(getImageColor(image.url)));
-    if (colorImages.length) return [...sharedImages, ...colorImages];
-    if (sharedImages.length) return sharedImages;
-    return hasColorTaggedImages && selectedColor ? [] : sorted;
-  }, [product, selectedColor]);
+  }, [product]);
 
   const availableQuantity = selectedVariant
     ? getAvailableQuantity(selectedVariant)
@@ -489,7 +485,8 @@ export default function ProductDetailPage() {
                                 const next = parsedVariants.find((item) => item.color === color && item.size === selectedSize && getAvailableQuantity(item.variant) > 0) ?? parsedVariants.find((item) => item.color === color && getAvailableQuantity(item.variant) > 0) ?? parsedVariants.find((item) => item.color === color && item.size === selectedSize) ?? parsedVariants.find((item) => item.color === color);
                                 setSelectedColor(color);
                                 if (next) { setSelectedSize(next.size); setSelectedVariantId(next.variant.id); }
-                                setSelectedImageIndex(0);
+                                const matchingImageIndex = images.findIndex((image) => getImageColor(image.url) === color);
+                                if (matchingImageIndex >= 0) setSelectedImageIndex(matchingImageIndex);
                                 setCartMessage("");
                               }} aria-label={`${color}${colorHasStock ? "" : " - hết hàng"}`} aria-pressed={selectedColor === color} title={color}>
                               <span className="product-detail-color-dot" style={{ background: getColorSwatchBackground(color) }} />
