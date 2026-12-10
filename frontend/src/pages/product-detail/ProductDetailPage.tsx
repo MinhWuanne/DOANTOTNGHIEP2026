@@ -528,10 +528,17 @@ export default function ProductDetailPage() {
                       </div>
                       {showSizeGuide && (
                         <div className="product-detail-size-guide">
-                          <strong>Bảng kích cỡ đang áp dụng</strong>
-                          <p>Chọn một trong các size có sẵn bên dưới. Số đo chi tiết theo từng mẫu sẽ được cửa hàng cập nhật riêng để tránh sai lệch giữa các dòng sản phẩm.</p>
-                          <div className="product-detail-size-guide-list">
-                            {sizeOptions.map((size) => <span key={size}>{size}</span>)}
+                          <strong>Bảng kích cỡ của sản phẩm</strong>
+                          <p>Trạng thái từng kích cỡ theo màu đang chọn. Số đo cơ thể cần được cửa hàng cung cấp theo từng mẫu để bảo đảm chính xác.</p>
+                          <div className="product-detail-size-table-wrap">
+                            <table className="product-detail-size-table">
+                              <thead><tr><th>Kích cỡ</th><th>Tình trạng</th><th>Có thể bán</th></tr></thead>
+                              <tbody>{sizeOptions.map((size) => {
+                                const item = parsedVariants.find((entry) => entry.size === size && (!colorOptions.length || entry.color === selectedColor));
+                                const quantity = item ? getAvailableQuantity(item.variant) : 0;
+                                return <tr key={size}><td>{size}</td><td>{item && quantity > 0 ? "Còn hàng" : "Hết hàng"}</td><td>{quantity}</td></tr>;
+                              })}</tbody>
+                            </table>
                           </div>
                         </div>
                       )}
