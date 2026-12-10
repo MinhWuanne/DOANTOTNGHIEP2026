@@ -12,9 +12,11 @@ import {
   getAdminMembers,
   lockAdminMember,
   unlockAdminMember,
+  updateAdminMember,
   type AdminMember,
   type AdminMemberReferralTree,
   type MemberStatus,
+  type UpdateAdminMemberInput,
 } from "../../../services/api/admin-member.api";
 
 import {
@@ -377,6 +379,15 @@ export default function AdminMembersPage() {
 
   const [actionLoading, setActionLoading] =
     useState(false);
+
+  const [editMemberOpen, setEditMemberOpen] = useState(false);
+  const [editMemberSaving, setEditMemberSaving] = useState(false);
+  const [editMemberError, setEditMemberError] = useState<string | null>(null);
+  const [editMemberForm, setEditMemberForm] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+  });
 
   const detailRequestId = useRef(0);
 
@@ -866,6 +877,59 @@ export default function AdminMembersPage() {
     }
   }
 
+
+  function openEditMember() {
+    if (!selectedMember) return;
+
+    setEditMemberForm({
+      fullName: selectedMember.person.fullName ?? "",
+      email: selectedMember.email ?? "",
+      phone: selectedMember.phone ?? "",
+    });
+    setEditMemberError(null);
+    setEditMemberOpen(true);
+  }
+
+  async function handleSaveMember() {
+    if (!selectedMember || editMemberSaving) return;
+
+    const accessToken = getAccessToken("ADMIN");
+    if (typeof accessToken !== "string" || accessToken.length === 0) {
+      setEditMemberError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+      return;
+    }
+
+    const input: UpdateAdminMemberInput = {
+      fullName: editMemberForm.fullName.trim(),
+      email: editMemberForm.email.trim(),
+      phone: editMemberForm.phone.trim(),
+    };
+
+    if (!input.fullName || !input.email || !input.phone) {
+      setEditMemberError("Vui lòng nhập đầy đủ họ tên, email và số điện thoại.");
+      return;
+    }
+
+    try {
+      setEditMemberSaving(true);
+      setEditMemberError(null);
+
+      const updated = await updateAdminMember(accessToken, selectedMember.id, input);
+
+      setSelectedMember(updated);
+      setMembers((current) =>
+        current.map((member) => member.id === updated.id ? updated : member),
+      );
+      setEditMemberOpen(false);
+    } catch (err) {
+      setEditMemberError(
+        err instanceof Error ? err.message : "Không thể cập nhật thông tin thành viên.",
+      );
+    } finally {
+      setEditMemberSaving(false);
+    }
+  }
+
   // =====================================================
   // Clear Filters
   // =====================================================
@@ -1311,6 +1375,17 @@ export default function AdminMembersPage() {
                           {selectedMember.phone || "Chưa có số điện thoại"}
                         </strong>
                       </div>
+                    </div>
+
+                    <div className="admin-member-profile-actions">
+                      <span>Thông tin liên hệ</span>
+                      <button
+                        type="button"
+                        className="admin-button admin-button-secondary"
+                        onClick={openEditMember}
+                      >
+                        Chỉnh sửa hồ sơ
+                      </button>
                     </div>
 
                     <div className="admin-member-order-stats">
@@ -1869,6 +1944,67 @@ export default function AdminMembersPage() {
                     </div>
                   </section>
                 </div>
+
+
+                {editMemberOpen && (
+                  <div className="admin-member-edit-overlay" onMouseDown={() => !editMemberSaving && setEditMemberOpen(false)}>
+                    <form
+                      className="admin-member-edit-modal"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void handleSaveMember();
+                      }}
+                      onMouseDown={(event) => event.stopPropagation()}
+                    >
+                      <div className="admin-member-edit-heading">
+                        <div>
+                          <span>MEMBER PROFILE</span>
+                          <h3>Chỉnh sửa thông tin</h3>
+                          <p>Cập nhật thông tin liên hệ của thành viên.</p>
+                        </div>
+                        <button type="button" onClick={() => setEditMemberOpen(false)} disabled={editMemberSaving} aria-label="Đóng">×</button>
+                      </div>
+
+                      <label>
+                        Họ và tên
+                        <input
+                          value={editMemberForm.fullName}
+                          onChange={(event) => setEditMemberForm((current) => ({ ...current, fullName: event.target.value }))}
+                          autoComplete="name"
+                          required
+                        />
+                      </label>
+                      <label>
+                        Email
+                        <input
+                          type="email"
+                          value={editMemberForm.email}
+                          onChange={(event) => setEditMemberForm((current) => ({ ...current, email: event.target.value }))}
+                          autoComplete="email"
+                          required
+                        />
+                      </label>
+                      <label>
+                        Số điện thoại
+                        <input
+                          value={editMemberForm.phone}
+                          onChange={(event) => setEditMemberForm((current) => ({ ...current, phone: event.target.value }))}
+                          autoComplete="tel"
+                          required
+                        />
+                      </label>
+
+                      {editMemberError && <div className="admin-member-edit-error">{editMemberError}</div>}
+
+                      <div className="admin-member-edit-actions">
+                        <button type="button" className="admin-button admin-button-secondary" onClick={() => setEditMemberOpen(false)} disabled={editMemberSaving}>Hủy</button>
+                        <button type="submit" className="admin-button admin-button-primary" disabled={editMemberSaving}>
+                          {editMemberSaving ? "Đang lưu..." : "Lưu thay đổi"}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                )}
 
                 {/* =================================================
                   Drawer Footer
