@@ -566,22 +566,31 @@ export class OrderService {
 
       /*
        * BANK_TRANSFER:
+       * Payment is confirmed by bank reconciliation.
        * Commission hold = 72h after DELIVERED.
+       *
+       * WALLET:
+       * Payment is already PAID when the order is placed.
+       * Commission hold = 72h after DELIVERED,
+       * matching BANK_TRANSFER.
        *
        * COD:
        * Payment becomes PAID at DELIVERED.
        * Commission hold = 120h after DELIVERED.
-       *
-       * WALLET:
-       * Delivery is allowed.
-       * WALLET commission hold duration has not
-       * been finalized yet, so we intentionally do
-       * NOT invent a hold duration here.
        */
 
       if (
         order.paymentMethod ===
         PaymentMethod.BANK_TRANSFER
+      ) {
+        data.commissionEligibleAt =
+          new Date(
+            deliveredAt.getTime() +
+            72 * 60 * 60 * 1000,
+          );
+      } else if (
+        order.paymentMethod ===
+        PaymentMethod.WALLET
       ) {
         data.commissionEligibleAt =
           new Date(
@@ -600,12 +609,6 @@ export class OrderService {
             deliveredAt.getTime() +
             120 * 60 * 60 * 1000,
           );
-      } else if (
-        order.paymentMethod ===
-        PaymentMethod.WALLET
-      ) {
-        // Cho phép giao hàng.
-        // Chưa tự đặt commission hold time.
       } else {
         throw new Error(
           "ONLINE_PAYMENT_NOT_SUPPORTED",
