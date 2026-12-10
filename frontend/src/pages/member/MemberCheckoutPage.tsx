@@ -480,7 +480,7 @@ export default function MemberCheckoutPage() {
               <div className="member-checkout-loyalty-card">
                 <div><strong>{(loyalty?.balance ?? 0).toLocaleString("vi-VN")} điểm</strong><span>Số dư khả dụng</span></div>
                 <label htmlFor="checkout-redeem-points">Số điểm muốn sử dụng</label>
-                <input id="checkout-redeem-points" type="number" min="0" step="100" max={loyalty?.balance ?? 0} value={redeemPoints} onChange={event => setRedeemPoints(event.target.value)} disabled={!loyalty || submitting} />
+                <input id="checkout-redeem-points" type="number" min="0" step="1" max={loyalty?.balance ?? 0} value={redeemPoints} onChange={event => setRedeemPoints(event.target.value)} disabled={!loyalty || submitting} />
                 <p>100 điểm = 10.000đ giảm giá · Tối thiểu 500 điểm · Tối đa 20% giá trị hàng hóa mỗi đơn.</p>
                 {Number(redeemPoints) > 0 && <small>Dự kiến giảm: {(Number(redeemPoints) * 100).toLocaleString("vi-VN")} ₫ (hệ thống sẽ kiểm tra lại khi đặt hàng).</small>}
               </div>
