@@ -24,6 +24,8 @@ import {
 import { getAccessToken } from "../../../utils/auth";
 import "./AdminMemberSupportPage.css";
 
+const ORDER_CONFIRMATION_MESSAGE = "__ORDER_CONFIRMATION_CARD__";
+
 const pageConfig = {
   "/admin/member-support": {
     title: "Xử lý khiếu nại",
@@ -1443,7 +1445,9 @@ function AdminMemberSupportPage() {
                         </div>
 
                         <div className="admin-support-bubble">
-                          {message.content}
+                          {message.content === ORDER_CONFIRMATION_MESSAGE
+                            ? "Đã gửi thẻ xác nhận thông tin đơn hàng cho thành viên."
+                            : message.content}
                         </div>
 
                         {canRecallMessage && (
@@ -1548,6 +1552,29 @@ function AdminMemberSupportPage() {
                 {messageError}
               </p>
             )}
+
+            {selectedComplaint?.category === "ORDER" &&
+              selectedComplaint.subject === "Theo dõi tiến trình đơn hàng" &&
+              messageType === "MESSAGE" && (
+                <div className="admin-support-order-quick-replies">
+                  <span>PHẢN HỒI ĐƠN HÀNG</span>
+                  <div>
+                    <button type="button" onClick={() => setMessageContent(ORDER_CONFIRMATION_MESSAGE)} disabled={sendingMessage || Boolean(isComplaintClosed)}>
+                      Gửi thông tin để khách xác nhận
+                    </button>
+                    <button type="button" onClick={() => setMessageContent("Chúng tôi đang liên hệ đơn vị vận chuyển để xác minh lại thông tin giao nhận. Ngay khi có phản hồi, chúng tôi sẽ cập nhật cho bạn tại cuộc hội thoại này.")} disabled={sendingMessage || Boolean(isComplaintClosed)}>
+                      Đang liên hệ giao hàng
+                    </button>
+                    <button type="button" onClick={() => setMessageContent("Chúng tôi đang kiểm tra lại lịch sử vận chuyển và thông tin bàn giao đơn hàng. Bạn vui lòng chờ chúng tôi xác minh thêm.")} disabled={sendingMessage || Boolean(isComplaintClosed)}>
+                      Đang xác minh đơn hàng
+                    </button>
+                    <button type="button" onClick={() => setMessageContent("Theo cập nhật mới nhất từ đơn vị vận chuyển, đơn hàng dự kiến sẽ được giao vào [thời gian dự kiến]. Bạn vui lòng theo dõi điện thoại để nhận thông tin từ nhân viên giao hàng.")} disabled={sendingMessage || Boolean(isComplaintClosed)}>
+                      Dự kiến sắp giao
+                    </button>
+                  </div>
+                  <small>Chọn mẫu để đưa vào khung soạn thảo; Admin cần kiểm tra và chỉnh sửa thông tin thực tế trước khi gửi.</small>
+                </div>
+              )}
 
             <textarea
               placeholder={
@@ -1784,6 +1811,22 @@ function AdminMemberSupportPage() {
                 <div><span>TRẠNG THÁI PHIẾU</span><strong>{getComplaintStatusLabel(selectedComplaint.status)}</strong></div>
                 <div><span>NGÀY TẠO</span><strong>{formatComplaintTime(selectedComplaint.createdAt)}</strong></div>
               </section>
+              {selectedComplaint.category === "ORDER" && selectedComplaint.details?.orderNumber && (
+                <section className="admin-support-processing-data admin-support-order-data">
+                  <h3>Thông tin đơn hàng liên quan</h3>
+                  <dl>
+                    <div><dt>Mã đơn hàng</dt><dd>{selectedComplaint.details.orderNumber}</dd></div>
+                    <div><dt>Trạng thái đơn</dt><dd>{selectedComplaint.details.referenceStatus ?? selectedComplaint.details.orderStatusCode ?? "Đang cập nhật"}</dd></div>
+                    <div><dt>Thanh toán</dt><dd>{selectedComplaint.details.orderPaymentStatus ?? "—"} · {selectedComplaint.details.orderPaymentMethod ?? "—"}</dd></div>
+                    <div><dt>Giá trị đơn</dt><dd>{selectedComplaint.details.amount ? `${Number(selectedComplaint.details.amount).toLocaleString("vi-VN")} VNĐ` : "—"}</dd></div>
+                    <div><dt>Sản phẩm</dt><dd>{selectedComplaint.details.orderItemsSummary ?? "—"}</dd></div>
+                    <div><dt>Ngày đặt</dt><dd>{selectedComplaint.details.orderCreatedAt ? formatComplaintTime(selectedComplaint.details.orderCreatedAt) : "—"}</dd></div>
+                    {selectedComplaint.details.orderShippedAt && <div><dt>Bàn giao vận chuyển</dt><dd>{formatComplaintTime(selectedComplaint.details.orderShippedAt)}</dd></div>}
+                    {selectedComplaint.details.orderDeliveredAt && <div><dt>Hệ thống ghi nhận đã giao</dt><dd>{formatComplaintTime(selectedComplaint.details.orderDeliveredAt)}</dd></div>}
+                    {selectedComplaint.details.orderEstimatedDeliveryAt && <div><dt>Dự kiến giao</dt><dd>{formatComplaintTime(selectedComplaint.details.orderEstimatedDeliveryAt)}</dd></div>}
+                  </dl>
+                </section>
+              )}
               {selectedComplaint.details && Object.values(selectedComplaint.details).some(Boolean) ? (
                 <section className="admin-support-processing-data">
                   <h3>Thông tin Member cung cấp</h3>
