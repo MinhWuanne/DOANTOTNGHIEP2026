@@ -483,7 +483,7 @@ export default function ProductDetailPage() {
                             <button key={color} type="button"
                               className={`product-detail-color-swatch ${selectedColor === color ? "is-selected" : ""} ${!colorHasStock ? "is-unavailable" : ""}`}
                               onClick={() => {
-                                const next = parsedVariants.find((item) => item.color === color && item.size === selectedSize) ?? parsedVariants.find((item) => item.color === color && getAvailableQuantity(item.variant) > 0) ?? parsedVariants.find((item) => item.color === color);
+                                const next = parsedVariants.find((item) => item.color === color && item.size === selectedSize && getAvailableQuantity(item.variant) > 0) ?? parsedVariants.find((item) => item.color === color && getAvailableQuantity(item.variant) > 0) ?? parsedVariants.find((item) => item.color === color && item.size === selectedSize) ?? parsedVariants.find((item) => item.color === color);
                                 setSelectedColor(color);
                                 if (next) { setSelectedSize(next.size); setSelectedVariantId(next.variant.id); }
                                 setSelectedImageIndex(0);
