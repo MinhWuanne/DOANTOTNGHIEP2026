@@ -753,11 +753,13 @@ export default function MemberComplaintWidget() {
                                     <p>Thông tin này giúp Admin xác định đúng giao dịch hoặc yêu cầu. Chỉ nhập mã tham chiếu, không nhập mật khẩu hay OTP.</p>
                                     <div className="member-complaint-form-field">
                                         <label htmlFor="member-complaint-reference">
-                                            {category === "ORDER" || category === "RETURN" || category === "PAYMENT" ? "Mã đơn hàng (nếu có)" :
-                                             category === "WALLET" ? "Mã giao dịch ví (nếu có)" :
-                                             category === "WITHDRAWAL" ? "Mã yêu cầu rút tiền (nếu có)" :
-                                             category === "COMMISSION" ? "Mã đơn hàng / khoản hoa hồng (nếu có)" :
-                                             category === "REF" ? "Mã giới thiệu / tài khoản liên quan (nếu có)" : "Mã tham chiếu (nếu có)"}
+                                            {category === "ORDER" ? "Đơn hàng liên quan (nếu có)" :
+                                             category === "PAYMENT" ? "Lệnh thanh toán / nạp tiền (nếu có)" :
+                                             category === "RETURN" ? "Yêu cầu đổi trả (nếu có)" :
+                                             category === "WALLET" ? "Giao dịch ví (nếu có)" :
+                                             category === "WITHDRAWAL" ? "Yêu cầu rút tiền (nếu có)" :
+                                             category === "COMMISSION" ? "Khoản hoa hồng (nếu có)" :
+                                             category === "REF" ? "Hồ sơ giới thiệu (nếu có)" : "Mã tham chiếu (nếu có)"}
                                         </label>
                                         <select
                                             id="member-complaint-reference"
