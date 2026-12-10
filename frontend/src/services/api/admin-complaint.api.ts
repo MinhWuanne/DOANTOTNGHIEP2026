@@ -107,6 +107,9 @@ export interface AdminComplaintDetail {
   account: {
     platform: "MEMBER" | "FRANCHISE";
     status: "ACTIVE" | "LOCKED" | "INACTIVE";
+    email: string | null;
+    phone: string | null;
+    person: { fullName: string };
   };
   category: ComplaintCategory;
   subject: string;
@@ -491,6 +494,19 @@ export async function transferAdminComplaint(
   return parseResponse<unknown>(response, "COMPLAINT_TRANSFER_FAILED");
 }
 
+
+export async function updateAdminComplaintAccountProfile(
+  accessToken: string,
+  complaintId: string,
+  input: { fullName?: string; email?: string; phone?: string },
+): Promise<{ accountId: string; fullName: string; email: string | null; phone: string | null }> {
+  const response = await fetch(`${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/account-profile`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(input),
+  });
+  return parseResponse<{ accountId: string; fullName: string; email: string | null; phone: string | null }>(response, "COMPLAINT_ACCOUNT_PROFILE_UPDATE_FAILED");
+}
 
 export async function executeAdminComplaintAccountAction(
   accessToken: string,
