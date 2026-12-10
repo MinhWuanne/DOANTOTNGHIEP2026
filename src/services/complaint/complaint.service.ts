@@ -84,13 +84,55 @@ export class ComplaintService {
 
         if (category === "ORDER") {
             const where: any = { accountId: id, platform };
-            if (subject === "Theo dõi tiến trình đơn hàng") where.status = { not: "DELIVERED" };
+            // Tracking must include DELIVERED orders so the UI can route them
+            // into a verification conversation instead of hiding them.
             if (subject === "Vấn đề khi nhận hàng") where.status = "DELIVERED";
             const rows = await prisma.order.findMany({
-                where, orderBy: { createdAt: "desc" }, take: limit,
-                select: { id: true, orderNumber: true, status: true, paymentStatus: true, totalAmount: true, createdAt: true },
+                where,
+                orderBy: { createdAt: "desc" },
+                take: limit,
+                select: {
+                    id: true,
+                    orderNumber: true,
+                    status: true,
+                    paymentStatus: true,
+                    paymentMethod: true,
+                    totalAmount: true,
+                    createdAt: true,
+                    processingAt: true,
+                    shippingAt: true,
+                    shippedAt: true,
+                    deliveredAt: true,
+                    estimatedDeliveryAt: true,
+                    items: {
+                        select: {
+                            productName: true,
+                            sku: true,
+                            quantity: true,
+                            unitPrice: true,
+                            subtotal: true,
+                        },
+                    },
+                },
             });
-            return rows.map((row) => ({ value: row.id.toString(), label: `Đơn hàng ${row.orderNumber} · ${money(row.totalAmount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.totalAmount.toString(), occurredAt: row.createdAt.toISOString() }));
+            return rows.map((row) => ({
+                value: row.id.toString(),
+                label: `Đơn hàng ${row.orderNumber} · ${money(row.totalAmount)} VNĐ · ${dateTime(row.createdAt)}`,
+                status: statusLabel[row.status] ?? "Đang được cập nhật",
+                statusCode: row.status,
+                amount: row.totalAmount.toString(),
+                occurredAt: row.createdAt.toISOString(),
+                orderNumber: row.orderNumber,
+                paymentStatus: row.paymentStatus,
+                paymentMethod: row.paymentMethod,
+                totalAmount: row.totalAmount.toString(),
+                processingAt: row.processingAt?.toISOString() ?? "",
+                shippingAt: row.shippingAt?.toISOString() ?? "",
+                shippedAt: row.shippedAt?.toISOString() ?? "",
+                deliveredAt: row.deliveredAt?.toISOString() ?? "",
+                estimatedDeliveryAt: row.estimatedDeliveryAt?.toISOString() ?? "",
+                itemsSummary: row.items.map((item) => `${item.productName} × ${item.quantity}`).join(" · "),
+            }));
         }
         if (category === "PAYMENT") {
             const isTopUpFlow = subject === "Kiểm tra nạp tiền";
@@ -161,7 +203,9 @@ export class ComplaintService {
         if (category === "ORDER") {
             const order = await prisma.order.findFirst({ where: { id: recordId, accountId, platform }, select: { id: true, status: true } });
             exists = !!order;
-            if (order && subject === "Theo dõi tiến trình đơn hàng" && order.status === "DELIVERED") throw new Error("COMPLAINT_ORDER_ALREADY_DELIVERED");
+            // A tracking conversation is created only when the system says
+            // DELIVERED but the member reports not having received the parcel.
+            if (order && subject === "Theo dõi tiến trình đơn hàng" && order.status !== "DELIVERED") throw new Error("COMPLAINT_ORDER_NOT_DELIVERED");
             if (order && subject === "Vấn đề khi nhận hàng" && order.status !== "DELIVERED") throw new Error("COMPLAINT_ORDER_NOT_DELIVERED");
         } else if (category === "PAYMENT") {
             const instruction = await prisma.paymentInstruction.findFirst({ where: { id: recordId, accountId }, select: { id: true, type: true, status: true, createdAt: true } });
@@ -193,7 +237,13 @@ export class ComplaintService {
 
         const subject = input.subject?.trim();
         const content = input.content?.trim();
-        const allowedDetailKeys = ["reference", "referenceLabel", "referenceStatus", "referenceCode", "amount", "occurredAt", "description"];
+        const allowedDetailKeys = [
+            "reference", "referenceLabel", "referenceStatus", "referenceCode",
+            "amount", "occurredAt", "description",
+            "orderNumber", "orderStatusCode", "orderPaymentStatus", "orderPaymentMethod",
+            "orderCreatedAt", "orderProcessingAt", "orderShippingAt", "orderShippedAt",
+            "orderDeliveredAt", "orderEstimatedDeliveryAt", "orderItemsSummary",
+        ];
         const details = Object.fromEntries(
             Object.entries(input.details ?? {})
                 .filter(([key, value]) => allowedDetailKeys.includes(key) && typeof value === "string")
@@ -251,6 +301,30 @@ export class ComplaintService {
             if ("status" in selectedReference && selectedReference.status) details.referenceStatus = selectedReference.status;
             if (selectedReference.amount) details.amount = selectedReference.amount;
             if ("occurredAt" in selectedReference && selectedReference.occurredAt) details.occurredAt = selectedReference.occurredAt;
+            if (input.category === "ORDER") {
+                const order = await prisma.order.findFirst({
+                    where: { id: BigInt(details.reference), accountId, platform: input.platform },
+                    select: {
+                        orderNumber: true, status: true, paymentStatus: true, paymentMethod: true,
+                        createdAt: true, processingAt: true, shippingAt: true, shippedAt: true,
+                        deliveredAt: true, estimatedDeliveryAt: true,
+                        items: { select: { productName: true, quantity: true } },
+                    },
+                });
+                if (order) {
+                    details.orderNumber = order.orderNumber;
+                    details.orderStatusCode = order.status;
+                    details.orderPaymentStatus = order.paymentStatus;
+                    details.orderPaymentMethod = order.paymentMethod;
+                    details.orderCreatedAt = order.createdAt.toISOString();
+                    details.orderProcessingAt = order.processingAt?.toISOString() ?? "";
+                    details.orderShippingAt = order.shippingAt?.toISOString() ?? "";
+                    details.orderShippedAt = order.shippedAt?.toISOString() ?? "";
+                    details.orderDeliveredAt = order.deliveredAt?.toISOString() ?? "";
+                    details.orderEstimatedDeliveryAt = order.estimatedDeliveryAt?.toISOString() ?? "";
+                    details.orderItemsSummary = order.items.map((item) => `${item.productName} × ${item.quantity}`).join(" · ");
+                }
+            }
         }
         const now = new Date();
         const responseDueAt = new Date(
