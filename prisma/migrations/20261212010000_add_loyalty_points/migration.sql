@@ -38,3 +38,29 @@ CREATE TABLE `points_transactions` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 ALTER TABLE `orders` ADD COLUMN `pointsRedeemed` INT NOT NULL DEFAULT 0, ADD COLUMN `pointsDiscount` DECIMAL(15,2) NOT NULL DEFAULT 0.00;
+
+CREATE TABLE `points_lots` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `pointsAccountId` BIGINT NOT NULL,
+  `sourceTransactionId` BIGINT NOT NULL,
+  `originalPoints` INT NOT NULL,
+  `remainingPoints` INT NOT NULL,
+  `expiresAt` DATETIME(3) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `points_lots_sourceTransactionId_key`(`sourceTransactionId`),
+  INDEX `points_lots_pointsAccountId_expiresAt_remainingPoints_idx`(`pointsAccountId`, `expiresAt`, `remainingPoints`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `points_lots_pointsAccountId_fkey` FOREIGN KEY (`pointsAccountId`) REFERENCES `points_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `points_redemption_allocations` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `redemptionTransactionId` BIGINT NOT NULL,
+  `pointsLotId` BIGINT NOT NULL,
+  `pointsConsumed` INT NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `points_redemption_allocations_redemptionTransactionId_pointsLotId_key`(`redemptionTransactionId`, `pointsLotId`),
+  INDEX `points_redemption_allocations_redemptionTransactionId_idx`(`redemptionTransactionId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `points_redemption_allocations_pointsLotId_fkey` FOREIGN KEY (`pointsLotId`) REFERENCES `points_lots`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
