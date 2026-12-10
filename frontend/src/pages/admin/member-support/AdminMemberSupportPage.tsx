@@ -1296,71 +1296,15 @@ function AdminMemberSupportPage() {
           )}
 
           {selectedComplaint && !isComplaintClosed && (
-            <section className="admin-support-business-actions">
+            <section className="admin-support-business-actions admin-support-review-guidance">
               <div className="admin-support-business-actions-heading">
-                <span>THAO TÁC NGHIỆP VỤ</span>
-                <strong>Xử lý trực tiếp từ phiếu hỗ trợ</strong>
-                <small>Các thao tác gọi API của phân hệ gốc, có kiểm tra trạng thái và xác nhận trước khi thực hiện.</small>
+                <span>NGUYÊN TẮC XỬ LÝ</span>
+                <strong>Xác minh trước, chỉ can thiệp khi có sai lệch</strong>
+                <small>Chat hỗ trợ dùng để trao đổi, hướng dẫn và ghi nhận kết quả xác minh. Không thực hiện điều chỉnh số dư, hoàn tiền, duyệt giao dịch hoặc thay đổi trạng thái nghiệp vụ trực tiếp tại đây.</small>
               </div>
-
-              {selectedComplaint.category === "ORDER" && selectedComplaint.details?.reference && (
-                <div className="admin-support-business-action-row">
-                  <label htmlFor="complaint-order-status">Trạng thái đơn hàng</label>
-                  <select id="complaint-order-status" value={orderTargetStatus} onChange={(event) => setOrderTargetStatus(event.target.value as OrderStatus)} disabled={businessActionLoading}>
-                    {(["CONFIRMED", "PROCESSING", "SHIPPING", "DELIVERED", "CANCELLED"] as OrderStatus[]).map((status) => <option key={status} value={status}>{status}</option>)}
-                  </select>
-                  <button type="button" onClick={() => void handleComplaintBusinessAction("updateOrder")} disabled={businessActionLoading}>Cập nhật đơn hàng</button>
-                </div>
-              )}
-
-              {selectedComplaint.category === "RETURN" && selectedComplaint.details?.reference && (
-                <div className="admin-support-business-action-row">
-                  <button type="button" onClick={() => void handleComplaintBusinessAction("approveReturn")} disabled={businessActionLoading}>Duyệt & hoàn tiền</button>
-                  <button type="button" className="is-danger" onClick={() => void handleComplaintBusinessAction("rejectReturn")} disabled={businessActionLoading}>Từ chối yêu cầu</button>
-                </div>
-              )}
-
-              {selectedComplaint.category === "WITHDRAWAL" && selectedComplaint.details?.reference && (
-                <div className="admin-support-business-action-row">
-                  <button type="button" onClick={() => void handleComplaintBusinessAction("approveWithdrawal")} disabled={businessActionLoading}>Duyệt rút tiền</button>
-                  <button type="button" className="is-danger" onClick={() => void handleComplaintBusinessAction("rejectWithdrawal")} disabled={businessActionLoading}>Từ chối</button>
-                  <button type="button" onClick={() => void handleComplaintBusinessAction("completeWithdrawal")} disabled={businessActionLoading}>Xác nhận đã chi trả</button>
-                </div>
-              )}
-
-              {selectedComplaint.category === "COMMISSION" && selectedComplaint.details?.reference && (
-                <div className="admin-support-business-action-row">
-                  <button type="button" onClick={() => void handleComplaintBusinessAction("approveCommission")} disabled={businessActionLoading}>Duyệt hoa hồng</button>
-                  <button type="button" onClick={() => void handleComplaintBusinessAction("payCommission")} disabled={businessActionLoading}>Xác nhận thanh toán</button>
-                </div>
-              )}
-
-              {selectedComplaint.category === "ACCOUNT" && (
-                <div className="admin-support-business-action-row">
-                  <button type="button" onClick={() => void handleComplaintBusinessAction("lockMember")} disabled={businessActionLoading}>Khóa tài khoản</button>
-                  <button type="button" onClick={() => void handleComplaintBusinessAction("unlockMember")} disabled={businessActionLoading}>Mở khóa tài khoản</button>
-                </div>
-              )}
-
-              {["ORDER", "RETURN", "WITHDRAWAL", "COMMISSION"].includes(selectedComplaint.category) && !selectedComplaint.details?.reference && (
-                <p className="admin-support-business-action-note">Phiếu chưa liên kết bản ghi nghiệp vụ. Admin cần yêu cầu Member bổ sung thông tin tham chiếu trước khi thực hiện thao tác trực tiếp.</p>
-              )}
-
-              {selectedComplaint.category === "REF" && (
-                <p className="admin-support-business-action-note">Đối chiếu mã giới thiệu và quan hệ tuyến dưới trong hồ sơ thành viên. Phân hệ hiện tại chưa hỗ trợ chỉnh sửa trực tiếp quan hệ giới thiệu từ phiếu khiếu nại.</p>
-              )}
-
-              {selectedComplaint.category === "PAYMENT" && (
-                <p className="admin-support-business-action-note">Đối soát thanh toán cần xác minh giao dịch ngân hàng. Hãy dùng phân hệ thanh toán để xử lý; hệ thống không cho phép tự đánh dấu đã thanh toán khi chưa có giao dịch xác thực.</p>
-              )}
-
-              {selectedComplaint.category === "WALLET" && (
-                <p className="admin-support-business-action-note">Điều chỉnh số dư được thực hiện bằng phiếu tài chính riêng, yêu cầu mật khẩu xác nhận và có thời hạn hiệu lực ở phần bên dưới.</p>
-              )}
-
-              {businessActionError && <p role="alert" className="admin-support-business-action-error">{businessActionError}</p>}
-              {businessActionSuccess && <p role="status" className="admin-support-business-action-success">{businessActionSuccess}</p>}
-              {businessActionLoading && <p className="admin-support-business-action-note">Đang xử lý và đồng bộ dữ liệu...</p>}
+              <p className="admin-support-business-action-note">
+                Nếu Member có thể tự thao tác bằng chức năng hiện có, hãy hướng dẫn đến đúng phân hệ. Chỉ chuyển sang quy trình nghiệp vụ chuyên trách khi dữ liệu đối chiếu xác nhận có vấn đề cần Admin can thiệp.
+              </p>
             </section>
           )}
 
@@ -1371,11 +1315,10 @@ function AdminMemberSupportPage() {
                 <strong>Thông tin Member cung cấp</strong>
               </div>
               <dl>
-                {selectedComplaint.details.reference && <div><dt>Mã bản ghi</dt><dd>{selectedComplaint.details.referenceLabel || selectedComplaint.details.reference}</dd></div>}
-                {selectedComplaint.details.amount && <div><dt>Số tiền liên quan</dt><dd>{selectedComplaint.details.amount} VNĐ</dd></div>}
-                {selectedComplaint.details.occurredAt && <div><dt>Thời điểm phát sinh</dt><dd>{new Date(selectedComplaint.details.occurredAt).toLocaleString("vi-VN")}</dd></div>}
-                {selectedComplaint.details.requestedResolution && <div><dt>Mong muốn hỗ trợ</dt><dd>{selectedComplaint.details.requestedResolution}</dd></div>}
-                {selectedComplaint.details.description && <div><dt>Mô tả ban đầu</dt><dd>{selectedComplaint.details.description}</dd></div>}
+                {selectedComplaint.details.referenceLabel && <div><dt>Giao dịch / hồ sơ</dt><dd>{selectedComplaint.details.referenceLabel}</dd></div>}
+                {selectedComplaint.details.amount && <div><dt>Số tiền liên quan</dt><dd>{Number(selectedComplaint.details.amount).toLocaleString("vi-VN")} VNĐ</dd></div>}
+                {selectedComplaint.details.occurredAt && <div><dt>Thời gian phát sinh</dt><dd>{new Date(selectedComplaint.details.occurredAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</dd></div>}
+                {selectedComplaint.details.description && <div><dt>Nội dung ban đầu</dt><dd>{selectedComplaint.details.description}</dd></div>}
               </dl>
             </section>
           )}
