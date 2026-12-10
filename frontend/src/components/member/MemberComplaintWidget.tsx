@@ -109,6 +109,8 @@ function getErrorMessage(error: unknown): string {
         COMPLAINT_MESSAGE_SEND_FAILED: "Không thể gửi tin nhắn.",
         COMPLAINT_ATTACHMENT_SEND_FAILED: "Không thể gửi tin nhắn kèm tệp.",
         COMPLAINT_ATTACHMENT_DOWNLOAD_FAILED: "Không thể tải tệp đính kèm.",
+        COMPLAINT_REFERENCE_NOT_OWNED: "Bản ghi tham chiếu không thuộc tài khoản của bạn. Vui lòng chọn lại từ danh sách.",
+        COMPLAINT_CONTEXT_FETCH_FAILED: "Không thể tải dữ liệu nghiệp vụ liên quan.",
     };
 
     return messages[error.message] ?? error.message;
