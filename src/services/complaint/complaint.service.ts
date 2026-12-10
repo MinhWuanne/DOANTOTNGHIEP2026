@@ -619,6 +619,7 @@ export class ComplaintService {
                 ...complaint,
                 category: ComplaintCategory.OTHER,
                 subject: "Yêu cầu hỗ trợ tài khoản",
+                resolutionReason: null,
                 details: null,
                 messages: complaint.messages.filter((message) => message.senderType === ComplaintActorType.ACCOUNT),
                 histories: complaint.histories.filter((history) => history.action === "CUSTOMER_MESSAGE"),
