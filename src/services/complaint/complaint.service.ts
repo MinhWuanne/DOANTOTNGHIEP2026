@@ -2855,7 +2855,7 @@ export class ComplaintService {
                     }
                 }
 
-                if (complaint.category === "COMMISSION" && ["COMMISSION_ADJUSTED", "PAYOUT_REVIEW", "ELIGIBILITY_REVIEW"].includes(outcomeCode)) {
+                if (complaint.category === "COMMISSION" && ["COMMISSION_ADJUSTED", "PAYOUT_REVIEW", "ELIGIBILITY_REVIEW", "CALCULATION_REVIEW"].includes(outcomeCode)) {
                     throw new Error("COMPLAINT_COMMISSION_EXTERNAL_OPERATION_REQUIRED");
                 }
 
@@ -2879,7 +2879,7 @@ export class ComplaintService {
                 }
 
                 if (complaint.category === "PAYMENT") {
-                    const externalPaymentOutcomes = ["TOPUP_REFUNDED", "REFUND_INITIATED", "BANK_INVESTIGATION"];
+                    const externalPaymentOutcomes = ["TOPUP_REFUNDED", "REFUND_INITIATED", "BANK_INVESTIGATION", "SYNC_PENDING"];
                     if (externalPaymentOutcomes.includes(outcomeCode)) {
                         throw new Error("COMPLAINT_PAYMENT_EXTERNAL_OPERATION_REQUIRED");
                     }
@@ -2907,7 +2907,7 @@ export class ComplaintService {
                     const externalOrderOutcomes = [
                         "REDELIVERY", "MISDELIVERED", "LOST", "MISSING_ITEMS_SENT",
                         "REPLACEMENT", "REFUND", "CARRIER_CLAIM", "CARRIER_CHANGE_REQUESTED",
-                        "ORDER_CORRECTION", "CANCEL_REORDER",
+                        "ORDER_CORRECTION", "CANCEL_REORDER", "UPDATED",
                     ];
                     if (externalOrderOutcomes.includes(outcomeCode)) {
                         throw new Error("COMPLAINT_ORDER_EXTERNAL_OPERATION_REQUIRED");
