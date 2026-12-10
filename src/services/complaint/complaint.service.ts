@@ -874,9 +874,6 @@ export class ComplaintService {
             if (!complaint) {
                 throw new Error("COMPLAINT_NOT_FOUND");
             }
-            if (normalizedOrderResolution && complaint.category === "RETURN") {
-                throw new Error("COMPLAINT_RETURN_USES_DEDICATED_WORKFLOW");
-            }
 
             if (
                 complaint.status === ComplaintStatus.RESOLVED ||
@@ -2208,6 +2205,9 @@ export class ComplaintService {
 
             if (!complaint) {
                 throw new Error("COMPLAINT_NOT_FOUND");
+            }
+            if (normalizedOrderResolution && complaint.category === "RETURN") {
+                throw new Error("COMPLAINT_RETURN_USES_DEDICATED_WORKFLOW");
             }
 
             if (
