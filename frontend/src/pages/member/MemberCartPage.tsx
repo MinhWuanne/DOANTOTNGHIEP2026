@@ -362,6 +362,7 @@ export default function MemberCartPage() {
     );
     const estimatedDiscount = Math.round(subtotal * DEFAULT_DISCOUNT_RATE);
     const estimatedTotal = subtotal + DEFAULT_SHIPPING_FEE - estimatedDiscount;
+    const hasStockIssue = items.some((item) => getAvailableQuantity(item) < item.quantity);
 
     return (
         <main className="member-cart-page">
@@ -681,11 +682,17 @@ export default function MemberCartPage() {
                                 Ước tính theo phí vận chuyển và ưu đãi mặc định hiện tại.
                                 Chưa bao gồm điểm Loyalty; hệ thống sẽ xác nhận lại khi thanh toán.
                             </p>
+                            {hasStockIssue && (
+                                <div className="member-cart-stock-blocker" role="alert">
+                                    <strong>Chưa thể thanh toán</strong>
+                                    <p>Có sản phẩm vượt quá tồn kho khả dụng. Vui lòng giảm số lượng hoặc xóa sản phẩm hết hàng trước khi tiếp tục.</p>
+                                </div>
+                            )}
 
                             <button
                                 type="button"
                                 className="member-cart-checkout-button"
-                                disabled={isLoading || items.length === 0 || !accountId}
+                                disabled={isLoading || items.length === 0 || !accountId || hasStockIssue}
                                 onClick={() => navigate("/member/checkout")}
                             >
                                 TIẾP TỤC THANH TOÁN
