@@ -909,6 +909,14 @@ function AdminMemberSupportPage() {
     }
     if (
       selectedComplaint.category === "WITHDRAWAL" &&
+      orderResolutionExecution === "COMPLETED" &&
+      !["COMPLETED", "REJECTED"].includes(withdrawalActionStatus)
+    ) {
+      setOrderResolutionError("Lệnh rút tiền chưa được chi trả hoặc từ chối thực tế. Không thể đóng khiếu nại ở trạng thái này.");
+      return;
+    }
+    if (
+      selectedComplaint.category === "WITHDRAWAL" &&
       outcome.value === "WITHDRAWAL_COMPLETED" &&
       withdrawalActionStatus !== "COMPLETED"
     ) {
@@ -2367,7 +2375,7 @@ function AdminMemberSupportPage() {
                           )}
                           {commissionActionStatus === "PAID" && <p role="status">Hoa hồng đã được thanh toán vào ví người nhận.</p>}
                         </>
-                      ) : <p>Phiếu chưa liên kết giao dịch hoa hồng. Hãy kiểm tra dữ liệu trước khi ghi nhận kết quả.</p>}
+                      ) : <p>Chưa có giao dịch hoa hồng được ghi nhận để đối chiếu. Admin cần kiểm tra các đơn hàng và điều kiện phát sinh hoa hồng của tài khoản.</p>}
                       {commissionActionError && <p className="admin-support-error" role="alert">{commissionActionError}</p>}
                     </div>
                   )}
