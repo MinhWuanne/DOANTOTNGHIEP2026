@@ -525,6 +525,7 @@ export default function StorefrontHeader() {
                       return <article className="storefront-mini-cart-item" key={item.id}>
                         <div className="storefront-mini-cart-image">{image ? <img src={getApiAssetUrl(image.url.split("#")[0])} alt={item.variant.product.name} /> : <span>ICON</span>}</div>
                         <div className="storefront-mini-cart-item-info"><strong>{item.variant.product.name}</strong><span>{item.variant.name || item.variant.sku}</span><small>Số lượng: {item.quantity}</small><b>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(Number(item.variant.price) * item.quantity)}</b>
+                          {!item.variant.inventory && <em className="storefront-mini-cart-stock-warning">Chưa có dữ liệu tồn kho</em>}
                           {item.variant.inventory && (item.variant.inventory.quantity - item.variant.inventory.reservedQty) <= 0 && <em className="storefront-mini-cart-stock-warning">Tạm hết hàng khả dụng</em>}
                           {item.variant.inventory && (item.variant.inventory.quantity - item.variant.inventory.reservedQty) > 0 && item.quantity > (item.variant.inventory.quantity - item.variant.inventory.reservedQty) && <em className="storefront-mini-cart-stock-warning">Số lượng vượt tồn kho hiện tại</em>}
                         </div>
