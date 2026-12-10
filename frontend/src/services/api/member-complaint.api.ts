@@ -112,6 +112,25 @@ async function parseResponse<T>(
   return data.data as T;
 }
 
+/** Load records owned by the authenticated Member for complaint linking. */
+export async function getMemberComplaintReferences(
+  accessToken: string,
+  category: ComplaintCategory,
+): Promise<MemberComplaintReferenceOption[]> {
+  const query = new URLSearchParams({ category });
+  const response = await fetch(`${API_BASE_URL}/complaints/context?${query.toString()}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  return parseResponse<MemberComplaintReferenceOption[]>(
+    response,
+    "COMPLAINT_CONTEXT_FETCH_FAILED",
+  );
+}
+
 /** Láº¥y danh sÃ¡ch khiáº¿u náº¡i cá»§a tÃ i khoáº£n Ä‘ang Ä‘Äƒng nháº­p. */
 export async function getMemberComplaints(
   accessToken: string,
