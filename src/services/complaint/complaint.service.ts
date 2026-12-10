@@ -742,6 +742,9 @@ export class ComplaintService {
                     select: {
                         platform: true,
                         status: true,
+                        email: true,
+                        phone: true,
+                        person: { select: { fullName: true } },
                     },
                 },
                 category: true,
@@ -2229,6 +2232,78 @@ export class ComplaintService {
             },
         });
         return { orderId: order.id.toString(), orderNumber: order.orderNumber, status: updated.status };
+    }
+
+    async updateAccountProfileFromComplaint(
+        complaintId: string,
+        actorAdminId: string,
+        input: { fullName?: string; email?: string; phone?: string },
+    ) {
+        const { complaint } = await this.getAssignedOpenComplaint(complaintId, actorAdminId, "ACCOUNT");
+        const fullName = input.fullName?.trim();
+        const email = input.email?.trim();
+        const phone = input.phone?.trim();
+        if (!fullName && !email && !phone) throw new Error("COMPLAINT_ACCOUNT_PROFILE_FIELDS_REQUIRED");
+        if (input.fullName !== undefined && (!fullName || fullName.length > 150)) throw new Error("COMPLAINT_ACCOUNT_PROFILE_INVALID");
+        if (input.email !== undefined && (!email || email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new Error("COMPLAINT_ACCOUNT_PROFILE_INVALID");
+        if (input.phone !== undefined && (!phone || phone.length > 20 || !/^\+?[0-9\s().-]+$/.test(phone))) throw new Error("COMPLAINT_ACCOUNT_PROFILE_INVALID");
+
+        try {
+            return await prisma.$transaction(async (tx) => {
+                const account = await tx.userAccount.findUnique({
+                    where: { id: complaint.accountId },
+                    select: { id: true, personId: true, email: true, phone: true },
+                });
+                if (!account) throw new Error("ACCOUNT_NOT_FOUND");
+                if (fullName) {
+                    await tx.person.update({ where: { id: account.personId }, data: { fullName } });
+                }
+                const accountData: { email?: string; phone?: string } = {};
+                if (email) accountData.email = email;
+                if (phone) accountData.phone = phone;
+                if (Object.keys(accountData).length) {
+                    await tx.userAccount.update({ where: { id: account.id }, data: accountData });
+                }
+                await tx.complaintHistory.create({
+                    data: {
+                        complaintId: complaint.id,
+                        actorType: ComplaintActorType.ADMIN,
+                        actorAdminId: BigInt(actorAdminId),
+                        action: "ACCOUNT_PROFILE_UPDATED_FROM_COMPLAINT",
+                        oldValue: JSON.stringify({
+                            email: account.email,
+                            phone: account.phone,
+                        }),
+                        newValue: JSON.stringify({
+                            fullNameChanged: Boolean(fullName),
+                            emailChanged: Boolean(email),
+                            phoneChanged: Boolean(phone),
+                            updatedAt: new Date().toISOString(),
+                        }),
+                    },
+                });
+                const updated = await tx.userAccount.findUniqueOrThrow({
+                    where: { id: account.id },
+                    select: {
+                        id: true,
+                        email: true,
+                        phone: true,
+                        person: { select: { fullName: true } },
+                    },
+                });
+                return {
+                    accountId: updated.id.toString(),
+                    fullName: updated.person.fullName,
+                    email: updated.email,
+                    phone: updated.phone,
+                };
+            });
+        } catch (error) {
+            if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
+                throw new Error("COMPLAINT_ACCOUNT_CONTACT_DUPLICATE");
+            }
+            throw error;
+        }
     }
 
     async executeAccountStatusAction(
