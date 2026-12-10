@@ -369,20 +369,20 @@ function AdminDashboardPage() {
 
             <article className="admin-dashboard-v13__kpi">
               <div className="admin-dashboard-v13__kpi-top">
-                <span>THÀNH VIÊN HOẠT ĐỘNG</span>
+                <span>TÀI KHOẢN MEMBER ACTIVE</span>
                 <span className="admin-dashboard-v13__kpi-icon">♙</span>
               </div>
               <strong>{metrics.activeMembers.toLocaleString("vi-VN")}</strong>
-              <small>Trên {members.length.toLocaleString("vi-VN")} tài khoản thành viên</small>
+              <small>Đếm theo trạng thái tài khoản ACTIVE</small>
             </article>
 
             <article className="admin-dashboard-v13__kpi">
               <div className="admin-dashboard-v13__kpi-top">
-                <span>FRANCHISE HOẠT ĐỘNG</span>
+                <span>FRANCHISE ACTIVE</span>
                 <span className="admin-dashboard-v13__kpi-icon">⌂</span>
               </div>
               <strong>{metrics.activeFranchises.toLocaleString("vi-VN")}</strong>
-              <small>Trên {franchises.length.toLocaleString("vi-VN")} tài khoản franchise</small>
+              <small>Account và Franchise Profile đều ACTIVE</small>
             </article>
           </section>
 
