@@ -487,6 +487,26 @@ export async function complaintRoutes(
     },
   );
 
+  // POST /admin/complaints/:id/transfer
+  app.post(
+    "/admin/complaints/:id/transfer",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { adminId?: string };
+        if (!/^[1-9]\\d*$/.test(params.id) || typeof body?.adminId !== "string" || !/^[1-9]\\d*$/.test(body.adminId)) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_INVALID_ID" });
+        }
+        const auth = request.adminAuth!;
+        const result = await complaintController.transferAdmin(params.id, body.adminId, auth.adminId);
+        return reply.send({ success: true, data: result });
+      } catch (error) {
+        return handleComplaintError(reply, error);
+      }
+    },
+  );
+
   // DELETE /admin/complaints/:id/assignments/:adminId
   app.delete(
     "/admin/complaints/:id/assignments/:adminId",
