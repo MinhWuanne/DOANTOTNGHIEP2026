@@ -241,6 +241,64 @@ export class FinancialAdjustmentService {
 
     const ticketCode = `FA-${randomUUID().toUpperCase()}`;
     return prisma.$transaction(async (tx) => {
+      const expiredAdjustments = await tx.financialAdjustment.findMany({
+        where: {
+          recipientAccountId,
+          status: FinancialAdjustmentStatus.PENDING,
+          expiresAt: { lte: now },
+        },
+        select: { ticketCode: true, direction: true, amount: true },
+      });
+
+      for (const expiredAdjustment of expiredAdjustments) {
+        const changed = await tx.financialAdjustment.updateMany({
+          where: {
+            ticketCode: expiredAdjustment.ticketCode,
+            status: FinancialAdjustmentStatus.PENDING,
+          },
+          data: { status: FinancialAdjustmentStatus.EXPIRED },
+        });
+        if (changed.count === 1) {
+          const complaintLink = await tx.complaintHistory.findFirst({
+            where: {
+              action: "WALLET_ADJUSTMENT_CREATED",
+              newValue: { contains: expiredAdjustment.ticketCode },
+            },
+            select: { complaintId: true },
+          });
+          if (complaintLink) {
+            await tx.complaintHistory.create({
+              data: {
+                complaintId: complaintLink.complaintId,
+                actorType: ComplaintActorType.ADMIN,
+                actorAdminId: createdByAdminId,
+                action: "WALLET_ADJUSTMENT_EXPIRED",
+                oldValue: null,
+                newValue: JSON.stringify({
+                  ticketCode: expiredAdjustment.ticketCode,
+                  direction: expiredAdjustment.direction,
+                  amount: expiredAdjustment.amount.toString(),
+                  status: FinancialAdjustmentStatus.EXPIRED,
+                  expiredAt: now.toISOString(),
+                }),
+              },
+            });
+          }
+        }
+      }
+
+      const activePending = await tx.financialAdjustment.findFirst({
+        where: {
+          recipientAccountId,
+          status: FinancialAdjustmentStatus.PENDING,
+          expiresAt: { gt: now },
+        },
+        select: { ticketCode: true },
+      });
+      if (activePending) {
+        throw new Error("ADJUSTMENT_PENDING_EXISTS");
+      }
+
       const adjustment = await tx.financialAdjustment.create({
         data: {
           ticketCode,
