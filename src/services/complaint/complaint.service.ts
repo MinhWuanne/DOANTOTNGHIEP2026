@@ -86,7 +86,7 @@ export class ComplaintService {
                 orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, orderNumber: true, status: true, paymentStatus: true, totalAmount: true, createdAt: true },
             });
-            return rows.map((row) => ({ value: row.id.toString(), label: `Đơn hàng ${row.orderNumber} · ${money(row.totalAmount)} VNĐ · ${dateTime(row.createdAt)} · ${statusLabel[row.status] ?? "Đang được cập nhật"}`, amount: row.totalAmount.toString(), occurredAt: row.createdAt.toISOString() }));
+            return rows.map((row) => ({ value: row.id.toString(), label: `Đơn hàng ${row.orderNumber} · ${money(row.totalAmount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.totalAmount.toString(), occurredAt: row.createdAt.toISOString() }));
         }
         if (category === "PAYMENT") {
             const rows = await prisma.paymentInstruction.findMany({
@@ -94,7 +94,7 @@ export class ComplaintService {
                 orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, type: true, status: true, expectedAmount: true, receivedAmount: true, transferContent: true, createdAt: true, order: { select: { orderNumber: true } } },
             });
-            return rows.map((row) => { const amount = row.receivedAmount ?? row.expectedAmount; const label = row.order ? `Thanh toán đơn hàng ${row.order.orderNumber}` : "Lệnh nạp tiền"; return { value: row.id.toString(), label: `${label} · ${money(amount)} VNĐ · ${dateTime(row.createdAt)} · ${statusLabel[row.status] ?? "Đang được cập nhật"}`, amount: amount.toString(), occurredAt: row.createdAt.toISOString() }; });
+            return rows.map((row) => { const amount = row.receivedAmount ?? row.expectedAmount; const label = row.order ? `Thanh toán đơn hàng ${row.order.orderNumber}` : "Lệnh nạp tiền"; return { value: row.id.toString(), label: `${label} · ${money(amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: amount.toString(), occurredAt: row.createdAt.toISOString() }; });
         }
         if (category === "RETURN") {
             const rows = await prisma.returnRequest.findMany({
@@ -102,7 +102,7 @@ export class ComplaintService {
                 orderBy: { requestedAt: "desc" }, take: limit,
                 select: { id: true, status: true, requestedAt: true, order: { select: { orderNumber: true, totalAmount: true } } },
             });
-            return rows.map((row) => ({ value: row.id.toString(), label: `Yêu cầu đổi trả đơn ${row.order.orderNumber} · ${money(row.order.totalAmount)} VNĐ · ${dateTime(row.requestedAt)} · ${statusLabel[row.status] ?? "Đang được cập nhật"}`, amount: row.order.totalAmount.toString(), occurredAt: row.requestedAt.toISOString() }));
+            return rows.map((row) => ({ value: row.id.toString(), label: `Yêu cầu đổi trả đơn ${row.order.orderNumber} · ${money(row.order.totalAmount)} VNĐ · ${dateTime(row.requestedAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.order.totalAmount.toString(), occurredAt: row.requestedAt.toISOString() }));
         }
         if (category === "WALLET") {
             const rows = await prisma.walletTransaction.findMany({
@@ -118,7 +118,7 @@ export class ComplaintService {
                 orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, amount: true, status: true, createdAt: true },
             });
-            return rows.map((row) => ({ value: row.id.toString(), label: `Lệnh rút tiền · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)} · ${statusLabel[row.status] ?? "Đang được cập nhật"}`, amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
+            return rows.map((row) => ({ value: row.id.toString(), label: `Lệnh rút tiền · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
         }
         if (category === "COMMISSION") {
             const rows = await prisma.commissionTransaction.findMany({
@@ -126,7 +126,7 @@ export class ComplaintService {
                 orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, amount: true, status: true, createdAt: true, order: { select: { orderNumber: true } } },
             });
-            return rows.map((row) => ({ value: row.id.toString(), label: `Hoa hồng từ đơn ${row.order.orderNumber} · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)} · ${statusLabel[row.status] ?? "Đang được cập nhật"}`, amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
+            return rows.map((row) => ({ value: row.id.toString(), label: `Hoa hồng từ đơn ${row.order.orderNumber} · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
         }
         if (category === "REF") {
             const [profile, relationship] = await Promise.all([
@@ -171,7 +171,7 @@ export class ComplaintService {
 
         const subject = input.subject?.trim();
         const content = input.content?.trim();
-        const allowedDetailKeys = ["reference", "referenceLabel", "amount", "occurredAt", "description"];
+        const allowedDetailKeys = ["reference", "referenceLabel", "referenceStatus", "amount", "occurredAt", "description"];
         const details = Object.fromEntries(
             Object.entries(input.details ?? {})
                 .filter(([key, value]) => allowedDetailKeys.includes(key) && typeof value === "string")
@@ -219,6 +219,13 @@ export class ComplaintService {
         const accountId = BigInt(input.accountId);
         if (details.reference) {
             await this.validateMemberReference(accountId, input.platform, input.category, details.reference);
+            const ownedReferences = await this.listMemberReferences(accountId, input.platform, input.category);
+            const selectedReference = ownedReferences.find((item: { value: string }) => item.value === details.reference);
+            if (!selectedReference) throw new Error("COMPLAINT_REFERENCE_NOT_OWNED");
+            details.referenceLabel = selectedReference.label;
+            if (selectedReference.status) details.referenceStatus = selectedReference.status;
+            if (selectedReference.amount) details.amount = selectedReference.amount;
+            if (selectedReference.occurredAt) details.occurredAt = selectedReference.occurredAt;
         }
         const now = new Date();
         const responseDueAt = new Date(
