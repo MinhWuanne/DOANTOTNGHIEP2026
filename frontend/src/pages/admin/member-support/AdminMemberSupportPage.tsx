@@ -336,6 +336,29 @@ function AdminMemberSupportPage() {
     }
   }
 
+  async function publishTopUpResult(accessToken: string, content: string) {
+    const isAssigned = selectedComplaint?.assignments.some(
+      (assignment) => assignment.adminId === currentAdminId,
+    );
+    if (!selectedComplaint || !isAssigned) {
+      setMessageContent(content);
+      return;
+    }
+    try {
+      const message = await sendAdminComplaintMessage(
+        accessToken,
+        selectedComplaint.id,
+        { content, messageType: "MESSAGE" },
+      );
+      setSelectedComplaint((previous) => previous
+        ? { ...previous, messages: [...previous.messages, message] }
+        : previous);
+    } catch {
+      setMessageContent(content);
+      setMessageError("Giao dịch đã được xử lý, nhưng chưa gửi được phản hồi. Nội dung đã được đưa vào khung soạn tin.");
+    }
+  }
+
   async function handleApproveTopUp() {
     if (!selectedComplaint?.details?.reference || !selectedTopUpBankTransactionId) {
       setTopUpTransactionsError("Chọn giao dịch ngân hàng đã khớp nội dung chuyển khoản trước khi xác nhận.");
@@ -357,6 +380,7 @@ function AdminMemberSupportPage() {
       );
       setTopUpActionCompleted(true);
       setTopUpActionMessage("Đã xác nhận giao dịch và cộng tiền vào ví thành viên.");
+      await publishTopUpResult(accessToken, `Đã xác minh giao dịch nạp tiền ${selectedComplaint.details.referenceCode ?? ""} và cộng ${Number(selectedComplaint.details.amount ?? 0).toLocaleString("vi-VN")} VNĐ vào ví của bạn.`);
       await loadComplaints();
     } catch (err) {
       setTopUpTransactionsError(err instanceof Error ? err.message : "Không thể xác nhận giao dịch nạp tiền.");
@@ -383,6 +407,7 @@ function AdminMemberSupportPage() {
       await rejectWalletTopUp(accessToken, selectedComplaint.details.reference, reason);
       setTopUpActionCompleted(true);
       setTopUpActionMessage("Đã từ chối lệnh nạp tiền. Lý do đã được lưu vào lịch sử xử lý giao dịch.");
+      await publishTopUpResult(accessToken, `Lệnh nạp tiền của bạn chưa được chấp nhận. Lý do: ${reason}`);
       await loadComplaints();
     } catch (err) {
       setTopUpTransactionsError(err instanceof Error ? err.message : "Không thể từ chối lệnh nạp tiền.");
