@@ -1,81 +1,56 @@
-
 import { commissionService } from "./commission.service.js";
 
-const INTERVAL_MS = 60_000;
+const INTERVAL_MS = 5_000;
 
 let timer: ReturnType<typeof setInterval> | null = null;
 let isRunning = false;
 
 async function runCommissionApproval() {
-    if (isRunning) {
-        return;
+  if (isRunning) return;
+  isRunning = true;
+
+  try {
+    const reviewResult =
+      await commissionService.finalizePendingCommissionReviews();
+
+    if (
+      reviewResult.approved > 0 ||
+      reviewResult.held > 0 ||
+      reviewResult.failed > 0
+    ) {
+      console.log("[CommissionReviewScheduler]", reviewResult);
     }
 
-    isRunning = true;
+    // Payout remains a separate step and only runs for APPROVED commissions.
+    const paymentResult =
+      await commissionService.payEligibleCommissions();
 
-    try {
-        const approvalResult =
-            await commissionService.approveEligibleCommissions();
-
-        if (
-            approvalResult.approved > 0 ||
-            approvalResult.failed > 0
-        ) {
-            console.log(
-                "[CommissionApprovalScheduler]",
-                approvalResult,
-            );
-        }
-
-        const paymentResult =
-            await commissionService.payEligibleCommissions();
-
-        if (
-            paymentResult.paid > 0 ||
-            paymentResult.failed > 0
-        ) {
-            console.log(
-                "[CommissionPaymentScheduler]",
-                paymentResult,
-            );
-        }
-    } catch (error) {
-        console.error(
-            "[CommissionApprovalScheduler] Failed:",
-            error,
-        );
-    } finally {
-        isRunning = false;
+    if (paymentResult.paid > 0 || paymentResult.failed > 0) {
+      console.log("[CommissionPaymentScheduler]", paymentResult);
     }
+  } catch (error) {
+    console.error("[CommissionReviewScheduler] Failed:", error);
+  } finally {
+    isRunning = false;
+  }
 }
 
 export function startCommissionApprovalScheduler() {
-    if (timer) {
-        return;
-    }
+  if (timer) return;
 
-    timer = setInterval(() => {
-        void runCommissionApproval();
-    }, INTERVAL_MS);
-
-    timer.unref();
-
+  timer = setInterval(() => {
     void runCommissionApproval();
+  }, INTERVAL_MS);
 
-    console.log(
-        "[CommissionApprovalScheduler] Started",
-    );
+  timer.unref();
+  void runCommissionApproval();
+  console.log("[CommissionReviewScheduler] Started");
 }
 
 export function stopCommissionApprovalScheduler() {
-    if (!timer) {
-        return;
-    }
+  if (!timer) return;
 
-    clearInterval(timer);
-    timer = null;
-
-    console.log(
-        "[CommissionApprovalScheduler] Stopped",
-    );
+  clearInterval(timer);
+  timer = null;
+  console.log("[CommissionReviewScheduler] Stopped");
 }
