@@ -1371,7 +1371,7 @@ function AdminMemberSupportPage() {
                 <strong>Thông tin Member cung cấp</strong>
               </div>
               <dl>
-                {selectedComplaint.details.reference && <div><dt>Mã tham chiếu</dt><dd>{selectedComplaint.details.reference}</dd></div>}
+                {selectedComplaint.details.reference && <div><dt>Mã bản ghi</dt><dd>{selectedComplaint.details.referenceLabel || selectedComplaint.details.reference}</dd></div>}
                 {selectedComplaint.details.amount && <div><dt>Số tiền liên quan</dt><dd>{selectedComplaint.details.amount} VNĐ</dd></div>}
                 {selectedComplaint.details.occurredAt && <div><dt>Thời điểm phát sinh</dt><dd>{new Date(selectedComplaint.details.occurredAt).toLocaleString("vi-VN")}</dd></div>}
                 {selectedComplaint.details.requestedResolution && <div><dt>Mong muốn hỗ trợ</dt><dd>{selectedComplaint.details.requestedResolution}</dd></div>}
