@@ -21,6 +21,7 @@ import {
   type AdminPendingBankTransaction,
 } from "../../../services/api/admin-complaint.api";
 
+import { createAdminFinancialAdjustment, confirmAdminFinancialAdjustment } from "../../../services/api/admin-wallet.api";
 import { getAccessToken } from "../../../utils/auth";
 import "./AdminMemberSupportPage.css";
 
@@ -313,6 +314,16 @@ function AdminMemberSupportPage() {
   const [orderResolutionInternalNote, setOrderResolutionInternalNote] = useState("");
   const [orderResolutionError, setOrderResolutionError] = useState("");
   const [orderResolutionSaving, setOrderResolutionSaving] = useState(false);
+
+  const [walletAdjustmentDirection, setWalletAdjustmentDirection] = useState<"CREDIT" | "DEBIT">("CREDIT");
+  const [walletAdjustmentAmount, setWalletAdjustmentAmount] = useState("");
+  const [walletAdjustmentReason, setWalletAdjustmentReason] = useState<"MEMBER_COMPLAINT" | "TRANSACTION_CORRECTION" | "COMPENSATION" | "OTHER">("MEMBER_COMPLAINT");
+  const [walletAdjustmentNote, setWalletAdjustmentNote] = useState("");
+  const [walletAdjustmentTicketCode, setWalletAdjustmentTicketCode] = useState("");
+  const [walletAdjustmentStatus, setWalletAdjustmentStatus] = useState<"PENDING" | "COMPLETED" | "EXPIRED" | "">("");
+  const [walletAdjustmentPassword, setWalletAdjustmentPassword] = useState("");
+  const [walletAdjustmentError, setWalletAdjustmentError] = useState("");
+  const [walletAdjustmentLoading, setWalletAdjustmentLoading] = useState(false);
 
   const [pendingTopUpTransactions, setPendingTopUpTransactions] = useState<AdminPendingBankTransaction[]>([]);
   const [topUpTransactionsLoading, setTopUpTransactionsLoading] = useState(false);
@@ -639,6 +650,82 @@ function AdminMemberSupportPage() {
       setAssignmentError(err instanceof Error ? err.message : "Không thể gỡ phân công.");
     } finally {
       setAssignmentLoading(false);
+    }
+  }
+
+  async function handleCreateWalletAdjustment() {
+    if (!selectedComplaint || selectedComplaint.category !== "WALLET") return;
+    if (!/^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$/.test(walletAdjustmentAmount.trim()) || Number(walletAdjustmentAmount) <= 0) {
+      setWalletAdjustmentError("Vui lòng nhập số tiền hợp lệ, tối đa 2 chữ số thập phân.");
+      return;
+    }
+    if (walletAdjustmentReason === "OTHER" && !walletAdjustmentNote.trim()) {
+      setWalletAdjustmentError("Vui lòng ghi rõ lý do điều chỉnh.");
+      return;
+    }
+    if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
+      setWalletAdjustmentError("Chỉ Admin đang phụ trách mới được tạo điều chỉnh.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) {
+      setWalletAdjustmentError("Phiên đăng nhập đã hết hạn.");
+      return;
+    }
+    try {
+      setWalletAdjustmentLoading(true);
+      setWalletAdjustmentError("");
+      const adjustment = await createAdminFinancialAdjustment(accessToken, {
+        recipientAccountId: selectedComplaint.accountId,
+        complaintId: selectedComplaint.id,
+        direction: walletAdjustmentDirection,
+        amount: Number(walletAdjustmentAmount),
+        reason: walletAdjustmentReason,
+        note: walletAdjustmentNote.trim() || undefined,
+      });
+      setWalletAdjustmentTicketCode(adjustment.ticketCode);
+      setWalletAdjustmentStatus(adjustment.status);
+      setWalletAdjustmentPassword("");
+      setStatusSuccess("Đã tạo phiếu điều chỉnh ví. Số dư chưa thay đổi; cần xác nhận bằng mật khẩu Admin.");
+    } catch (err) {
+      setWalletAdjustmentError(err instanceof Error ? err.message : "Không thể tạo phiếu điều chỉnh ví.");
+    } finally {
+      setWalletAdjustmentLoading(false);
+    }
+  }
+
+  async function handleConfirmWalletAdjustment() {
+    if (!selectedComplaint || !walletAdjustmentTicketCode) return;
+    if (!walletAdjustmentPassword) {
+      setWalletAdjustmentError("Vui lòng nhập mật khẩu Admin để xác nhận giao dịch.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) {
+      setWalletAdjustmentError("Phiên đăng nhập đã hết hạn.");
+      return;
+    }
+    try {
+      setWalletAdjustmentLoading(true);
+      setWalletAdjustmentError("");
+      const adjustment = await confirmAdminFinancialAdjustment(
+        accessToken,
+        walletAdjustmentTicketCode,
+        walletAdjustmentPassword,
+      );
+      setWalletAdjustmentStatus(adjustment.status);
+      setWalletAdjustmentPassword("");
+      await loadComplaintDetail(selectedComplaint.id);
+      await loadComplaints();
+      setStatusSuccess(
+        adjustment.status === "COMPLETED"
+          ? `Đã ${adjustment.direction === "CREDIT" ? "cộng" : "trừ"} ${Number(adjustment.amount).toLocaleString("vi-VN")} VNĐ vào ví thành viên.`
+          : "Phiếu điều chỉnh chưa được hoàn tất.",
+      );
+    } catch (err) {
+      setWalletAdjustmentError(err instanceof Error ? err.message : "Không thể xác nhận điều chỉnh ví.");
+    } finally {
+      setWalletAdjustmentLoading(false);
     }
   }
 
@@ -2028,6 +2115,52 @@ function AdminMemberSupportPage() {
                     <strong>Ghi nhận phương án và kết quả thực tế</strong>
                     <small>Lưu kết quả tạm thời để tiếp tục theo dõi, hoặc xác nhận hoàn tất khi nghiệp vụ đã thực sự kết thúc.</small>
                   </div>
+                  {selectedComplaint.category === "WALLET" && (
+                    <div className="admin-support-wallet-adjustment">
+                      <h3>Điều chỉnh số dư ví thực tế</h3>
+                      <p>Thao tác này tạo phiếu điều chỉnh có thời hạn 15 phút. Số dư chỉ thay đổi sau khi Admin xác nhận lại bằng mật khẩu.</p>
+                      {walletAdjustmentStatus !== "COMPLETED" && (
+                        <>
+                          <label htmlFor="wallet-adjustment-direction">Loại điều chỉnh</label>
+                          <select id="wallet-adjustment-direction" value={walletAdjustmentDirection} onChange={(event) => setWalletAdjustmentDirection(event.target.value as "CREDIT" | "DEBIT")} disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"}>
+                            <option value="CREDIT">Cộng tiền vào ví</option>
+                            <option value="DEBIT">Trừ tiền khỏi ví</option>
+                          </select>
+                          <label htmlFor="wallet-adjustment-amount">Số tiền (VNĐ)</label>
+                          <input id="wallet-adjustment-amount" type="number" min="0.01" step="0.01" value={walletAdjustmentAmount} onChange={(event) => setWalletAdjustmentAmount(event.target.value)} placeholder="Nhập số tiền cần điều chỉnh" disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"} />
+                          <label htmlFor="wallet-adjustment-reason">Lý do điều chỉnh</label>
+                          <select id="wallet-adjustment-reason" value={walletAdjustmentReason} onChange={(event) => setWalletAdjustmentReason(event.target.value as typeof walletAdjustmentReason)} disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"}>
+                            <option value="MEMBER_COMPLAINT">Xử lý khiếu nại thành viên</option>
+                            <option value="TRANSACTION_CORRECTION">Điều chỉnh sai lệch giao dịch</option>
+                            <option value="COMPENSATION">Bồi hoàn / đền bù</option>
+                            <option value="OTHER">Lý do khác</option>
+                          </select>
+                          <label htmlFor="wallet-adjustment-note">Căn cứ / ghi chú điều chỉnh</label>
+                          <textarea id="wallet-adjustment-note" rows={2} value={walletAdjustmentNote} onChange={(event) => setWalletAdjustmentNote(event.target.value)} placeholder="Ghi rõ căn cứ đối soát, giao dịch liên quan và lý do cộng/trừ..." disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"} />
+                          {walletAdjustmentStatus !== "PENDING" && (
+                            <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleCreateWalletAdjustment()} disabled={walletAdjustmentLoading}>
+                              {walletAdjustmentLoading ? "Đang tạo phiếu..." : "Tạo phiếu điều chỉnh ví"}
+                            </button>
+                          )}
+                        </>
+                      )}
+                      {walletAdjustmentTicketCode && walletAdjustmentStatus === "PENDING" && (
+                        <div className="admin-support-wallet-adjustment-confirm">
+                          <strong>Phiếu {walletAdjustmentTicketCode} · Đang chờ xác nhận</strong>
+                          <p>{walletAdjustmentDirection === "CREDIT" ? "Cộng" : "Trừ"} {Number(walletAdjustmentAmount).toLocaleString("vi-VN")} VNĐ. Chưa có thay đổi số dư.</p>
+                          <label htmlFor="wallet-adjustment-password">Mật khẩu Admin xác nhận</label>
+                          <input id="wallet-adjustment-password" type="password" autoComplete="current-password" value={walletAdjustmentPassword} onChange={(event) => setWalletAdjustmentPassword(event.target.value)} disabled={walletAdjustmentLoading} />
+                          <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleConfirmWalletAdjustment()} disabled={walletAdjustmentLoading}>
+                            {walletAdjustmentLoading ? "Đang xác nhận..." : "Xác nhận thực hiện cộng / trừ tiền"}
+                          </button>
+                        </div>
+                      )}
+                      {walletAdjustmentStatus === "COMPLETED" && (
+                        <p role="status">Đã hoàn tất điều chỉnh ví. Mã phiếu: {walletAdjustmentTicketCode}</p>
+                      )}
+                      {walletAdjustmentError && <p className="admin-support-error" role="alert">{walletAdjustmentError}</p>}
+                    </div>
+                  )}
                   <label htmlFor="order-resolution-outcome">Kết quả / phương án xử lý</label>
                   <select id="order-resolution-outcome" value={orderResolutionOutcome} onChange={(event) => setOrderResolutionOutcome(event.target.value)} disabled={orderResolutionSaving}>
                     <option value="">Chọn kết quả xử lý</option>
