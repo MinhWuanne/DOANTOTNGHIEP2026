@@ -210,7 +210,7 @@ export default function MemberComplaintWidget() {
         setReferencesLoading(true);
         setReferenceOptions([]);
         void getMemberComplaintReferences(token, category)
-            .then((options) => {
+            .then((options: MemberComplaintReferenceOption[]) => {
                 if (!cancelled) setReferenceOptions(options);
             })
             .catch(() => {
