@@ -414,9 +414,7 @@ function AdminMemberSupportPage() {
       const walletAdjustmentHistory = [...detail.histories]
         .filter((history) => ["WALLET_ADJUSTMENT_CREATED", "WALLET_ADJUSTMENT_COMPLETED"].includes(history.action))
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-      const completedWalletAdjustment = walletAdjustmentHistory.find((history) => history.action === "WALLET_ADJUSTMENT_COMPLETED");
-      const latestWalletAdjustmentCreated = walletAdjustmentHistory.find((history) => history.action === "WALLET_ADJUSTMENT_CREATED");
-      const latestWalletAdjustment = completedWalletAdjustment ?? latestWalletAdjustmentCreated;
+      const latestWalletAdjustment = walletAdjustmentHistory[0];
       if (latestWalletAdjustment?.newValue) {
         try {
           const adjustment = JSON.parse(latestWalletAdjustment.newValue) as {
@@ -429,7 +427,7 @@ function AdminMemberSupportPage() {
           setWalletAdjustmentReason(adjustment.reason ?? "MEMBER_COMPLAINT");
           setWalletAdjustmentNote(adjustment.note ?? "");
           setWalletAdjustmentStatus(
-            completedWalletAdjustment
+            latestWalletAdjustment.action === "WALLET_ADJUSTMENT_COMPLETED"
               ? "COMPLETED"
               : adjustment.expiresAt && new Date(adjustment.expiresAt).getTime() <= Date.now()
                 ? "EXPIRED"
