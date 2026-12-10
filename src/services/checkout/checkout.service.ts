@@ -335,7 +335,7 @@ export class CheckoutService {
           },
         });
         if (updatedPoints.count !== 1) throw new Error("INSUFFICIENT_LOYALTY_POINTS");
-        await tx.pointsTransaction.create({
+        const redemption = await tx.pointsTransaction.create({
           data: {
             pointsAccountId,
             type: PointsTransactionType.REDEEM,
@@ -346,6 +346,34 @@ export class CheckoutService {
             description: `Đổi ${redeemPoints} điểm cho đơn hàng #${order.id.toString()}`,
           },
         });
+
+        let pointsToAllocate = redeemPoints;
+        const availableLots = await tx.pointsLot.findMany({
+          where: {
+            pointsAccountId,
+            remainingPoints: { gt: 0 },
+            expiresAt: { gt: new Date() },
+          },
+          orderBy: [{ expiresAt: "asc" }, { id: "asc" }],
+        });
+        for (const lot of availableLots) {
+          if (pointsToAllocate <= 0) break;
+          const consumed = Math.min(pointsToAllocate, lot.remainingPoints);
+          const updatedLot = await tx.pointsLot.updateMany({
+            where: { id: lot.id, remainingPoints: { gte: consumed } },
+            data: { remainingPoints: { decrement: consumed } },
+          });
+          if (updatedLot.count !== 1) throw new Error("INSUFFICIENT_LOYALTY_POINTS");
+          await tx.pointsRedemptionAllocation.create({
+            data: {
+              redemptionTransactionId: redemption.id,
+              pointsLotId: lot.id,
+              pointsConsumed: consumed,
+            },
+          });
+          pointsToAllocate -= consumed;
+        }
+        if (pointsToAllocate > 0) throw new Error("INSUFFICIENT_LOYALTY_POINTS");
       }
 
       /*
