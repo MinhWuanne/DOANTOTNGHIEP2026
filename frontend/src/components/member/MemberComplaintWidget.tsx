@@ -485,6 +485,7 @@ export default function MemberComplaintWidget() {
         : false;
     const selectedReference = referenceOptions.find((option) => option.value === reference);
     const orderCanUseMemberReturns = category === "ORDER" && selectedReference?.status === "Đã giao hàng";
+    const shouldUseReturnWorkflow = orderCanUseMemberReturns || (category === "RETURN" && !reference);
     const displayedMessages = selectedIsClosed
         ? (showClosedHistory ? conversationMessages : [])
         : (showEarlierMessages ? conversationMessages : recentMessages);
@@ -680,10 +681,12 @@ export default function MemberComplaintWidget() {
                         )}
 
                         {view === "create" && (
-                            orderCanUseMemberReturns ? (
+                            shouldUseReturnWorkflow ? (
                                 <div className="member-complaint-self-service-note">
-                                    <strong>Đơn hàng đã được giao thành công</strong>
-                                    <p>Nếu bạn muốn đổi hoặc trả sản phẩm, hãy sử dụng quy trình Đổi trả có sẵn trong tài khoản. Bạn không cần tạo yêu cầu hỗ trợ cho trường hợp này.</p>
+                                    {orderCanUseMemberReturns && <strong>Đơn hàng đã được giao thành công</strong>}
+                                    <p>{orderCanUseMemberReturns
+                                        ? "Nếu bạn muốn đổi hoặc trả sản phẩm, hãy sử dụng quy trình Đổi trả có sẵn trong tài khoản. Bạn không cần tạo yêu cầu hỗ trợ cho trường hợp này."
+                                        : "Để gửi yêu cầu đổi trả, vui lòng sử dụng quy trình có sẵn trong tài khoản thành viên."}</p>
                                     <a href="/member/returns">Đi đến mục Đổi trả →</a>
                                 </div>
                             ) : (
