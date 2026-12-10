@@ -473,6 +473,7 @@ model PointsTransaction {
   balanceBefore   Int
   balanceAfter    Int
   referenceOrderId BigInt?
+  sourceTransactionId BigInt? @unique
   expiresAt       DateTime?
   description     String?                @db.VarChar(255)
   createdAt       DateTime               @default(now())
