@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getMemberProfile } from "../../services/api/auth.api";
 import {
+    addMemberCartItem,
     clearMemberCart,
     getMemberCart,
     removeMemberCartItem,
@@ -11,10 +12,18 @@ import {
     type MemberCart,
     type MemberCartItem,
 } from "../../services/api/member-cart.api";
+import { getProducts, type StorefrontProduct, type ProductVariant } from "../../services/api/product.api";
 
 import "./MemberCartPage.css";
 
 const MAX_CART_QUANTITY = 99;
+const DEFAULT_SHIPPING_FEE = 30000;
+const DEFAULT_DISCOUNT_RATE = 0.10;
+
+function getProductAvailableQuantity(variant: ProductVariant) {
+    if (!variant.inventory) return 0;
+    return Math.max(0, variant.inventory.quantity - variant.inventory.reservedQty);
+}
 
 function formatCurrency(value: number) {
     return new Intl.NumberFormat("vi-VN", {
@@ -82,6 +91,9 @@ export default function MemberCartPage() {
     const [pageMessage, setPageMessage] = useState("");
     const [busyItemId, setBusyItemId] = useState<string | null>(null);
     const [isClearing, setIsClearing] = useState(false);
+    const [recommendations, setRecommendations] = useState<StorefrontProduct[]>([]);
+    const [addingRecommendationId, setAddingRecommendationId] = useState<string | null>(null);
+    const [isRefreshingStock, setIsRefreshingStock] = useState(false);
 
     useEffect(() => {
         let isMounted = true;
@@ -114,6 +126,7 @@ export default function MemberCartPage() {
 
                 setAccountId(memberAccount.id);
                 setCart(memberCart);
+                void loadRecommendations(memberCart);
             } catch (error) {
                 if (isMounted) {
                     setPageError(getCartErrorMessage(error));
@@ -131,6 +144,88 @@ export default function MemberCartPage() {
             isMounted = false;
         };
     }, []);
+
+    async function loadRecommendations(currentCart: MemberCart) {
+        try {
+            const products = await getProducts();
+            const cartProductIds = new Set(currentCart.items.map((item) => item.variant.product.id));
+            const cartCategoryIds = new Set(
+                currentCart.items
+                    .map((item) => String(item.variant.product.categoryId ?? ""))
+                    .filter(Boolean),
+            );
+
+            const candidates = products
+                .filter((product) => !cartProductIds.has(product.id))
+                .map((product) => ({
+                    product,
+                    availableVariants: product.variants.filter(
+                        (variant) => getProductAvailableQuantity(variant) > 0,
+                    ),
+                    sameCategory: cartCategoryIds.has(product.categoryId),
+                }))
+                .filter((candidate) => candidate.availableVariants.length > 0)
+                .sort((a, b) => {
+                    if (a.sameCategory !== b.sameCategory) return a.sameCategory ? -1 : 1;
+                    return b.availableVariants.length - a.availableVariants.length;
+                })
+                .slice(0, 4)
+                .map((candidate) => candidate.product);
+
+            setRecommendations(candidates);
+        } catch {
+            setRecommendations([]);
+        }
+    }
+
+    async function handleRefreshStock() {
+        if (!accountId || isRefreshingStock) return;
+        setIsRefreshingStock(true);
+        setPageError("");
+        try {
+            const latestCart = await getMemberCart(accountId);
+            const previousByVariant = new Map(
+                (cart?.items ?? []).map((item) => [item.variantId, getAvailableQuantity(item)]),
+            );
+            const changed = latestCart.items.some(
+                (item) => previousByVariant.has(item.variantId) &&
+                    previousByVariant.get(item.variantId) !== getAvailableQuantity(item),
+            );
+            setCart(latestCart);
+            setPageMessage(
+                changed
+                    ? "Tồn kho đã thay đổi. Giỏ hàng đã được cập nhật theo số lượng mới nhất."
+                    : "Đã kiểm tra. Tồn kho trong giỏ hàng đang ở trạng thái mới nhất.",
+            );
+        } catch (error) {
+            setPageError(getCartErrorMessage(error));
+        } finally {
+            setIsRefreshingStock(false);
+        }
+    }
+
+    async function handleAddRecommendation(product: StorefrontProduct) {
+        if (!accountId || addingRecommendationId) return;
+        const variant = product.variants.find(
+            (candidate) => getProductAvailableQuantity(candidate) > 0,
+        );
+        if (!variant) return;
+
+        setAddingRecommendationId(product.id);
+        setPageError("");
+        setPageMessage("");
+        try {
+            await addMemberCartItem(accountId, { variantId: variant.id, quantity: 1 });
+            const latestCart = await getMemberCart(accountId);
+            setCart(latestCart);
+            setRecommendations((current) => current.filter((item) => item.id !== product.id));
+            setPageMessage(`Đã thêm ${product.name} vào giỏ hàng.`);
+        } catch (error) {
+            setPageError(getCartErrorMessage(error));
+        } finally {
+            setAddingRecommendationId(null);
+        }
+    }
 
     async function handleUpdateQuantity(
         item: MemberCartItem,
@@ -289,6 +384,8 @@ export default function MemberCartPage() {
         (total, item) => total + item.quantity,
         0,
     );
+    const estimatedDiscount = Math.round(subtotal * DEFAULT_DISCOUNT_RATE);
+    const estimatedTotal = subtotal + DEFAULT_SHIPPING_FEE - estimatedDiscount;
 
     return (
         <main className="member-cart-page">
@@ -377,15 +474,24 @@ export default function MemberCartPage() {
                         <section className="member-cart-list" aria-label="Sản phẩm trong giỏ hàng">
                             <div className="member-cart-list-heading">
                                 <h2>Sản phẩm đã chọn</h2>
-
-                                <button
+                                <div className="member-cart-list-tools">
+                                    <button
+                                        type="button"
+                                        className="member-cart-text-button"
+                                        onClick={() => void handleRefreshStock()}
+                                        disabled={isRefreshingStock || busyItemId !== null || isClearing}
+                                    >
+                                        {isRefreshingStock ? "Đang kiểm tra..." : "Kiểm tra tồn kho"}
+                                    </button>
+                                    <button
                                     type="button"
                                     className="member-cart-text-button member-cart-remove-all"
                                     onClick={() => void handleClearCart()}
                                     disabled={isClearing || busyItemId !== null}
                                 >
                                     {isClearing ? "Đang xóa..." : "Xóa tất cả"}
-                                </button>
+                                    </button>
+                                </div>
                             </div>
 
                             {items.map((item) => {
@@ -523,6 +629,49 @@ export default function MemberCartPage() {
                             <div className="member-cart-continue">
                                 <Link to="/products">← Tiếp tục mua sắm</Link>
                             </div>
+
+                            {recommendations.length > 0 && (
+                                <section className="member-cart-recommendations" aria-label="Gợi ý sản phẩm mua kèm">
+                                    <div className="member-cart-recommendations-heading">
+                                        <div>
+                                            <span>CURATED FOR YOU</span>
+                                            <h3>Có thể bạn cũng thích</h3>
+                                            <p>Gợi ý dựa trên danh mục sản phẩm trong giỏ hàng.</p>
+                                        </div>
+                                    </div>
+                                    <div className="member-cart-recommendation-grid">
+                                        {recommendations.map((product) => {
+                                            const variant = product.variants.find(
+                                                (candidate) => getProductAvailableQuantity(candidate) > 0,
+                                            );
+                                            const image = product.images.find((entry) => entry.isPrimary) ?? product.images[0];
+                                            return (
+                                                <article className="member-cart-recommendation-card" key={product.id}>
+                                                    <Link to={`/products/${product.slug}`} className="member-cart-recommendation-image">
+                                                        {image?.url ? (
+                                                            <img
+                                                                src={image.url.startsWith("http") ? image.url : getApiAssetUrl(image.url)}
+                                                                alt={product.name}
+                                                            />
+                                                        ) : <span>ICON DENIM</span>}
+                                                    </Link>
+                                                    <div className="member-cart-recommendation-info">
+                                                        <Link to={`/products/${product.slug}`}>{product.name}</Link>
+                                                        {variant && <strong>{formatCurrency(Number(variant.price))}</strong>}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => void handleAddRecommendation(product)}
+                                                            disabled={!variant || addingRecommendationId !== null}
+                                                        >
+                                                            {addingRecommendationId === product.id ? "ĐANG THÊM..." : "THÊM VÀO GIỎ"}
+                                                        </button>
+                                                    </div>
+                                                </article>
+                                            );
+                                        })}
+                                    </div>
+                                </section>
+                            )}
                         </section>
 
                         <aside className="member-cart-summary">
@@ -540,17 +689,22 @@ export default function MemberCartPage() {
 
                             <div className="member-cart-summary-row member-cart-shipping-row">
                                 <span>Phí vận chuyển</span>
-                                <span>Tính khi thanh toán</span>
+                                <strong>{formatCurrency(DEFAULT_SHIPPING_FEE)}</strong>
+                            </div>
+
+                            <div className="member-cart-summary-row">
+                                <span>Ưu đãi hiện tại (10%)</span>
+                                <strong className="member-cart-discount-value">−{formatCurrency(estimatedDiscount)}</strong>
                             </div>
 
                             <div className="member-cart-summary-total">
-                                <span>Tổng tạm tính</span>
-                                <strong>{formatCurrency(subtotal)}</strong>
+                                <span>Tạm tính sau ưu đãi</span>
+                                <strong>{formatCurrency(estimatedTotal)}</strong>
                             </div>
 
                             <p className="member-cart-summary-note">
-                                Phí vận chuyển và các khoản giảm giá sẽ được xác định ở
-                                bước thanh toán.
+                                Ước tính theo phí vận chuyển và ưu đãi mặc định hiện tại.
+                                Chưa bao gồm điểm Loyalty; hệ thống sẽ xác nhận lại khi thanh toán.
                             </p>
 
                             <button
