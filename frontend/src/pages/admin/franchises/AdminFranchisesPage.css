@@ -2285,3 +2285,289 @@
     padding: 16px;
   }
 }
+
+/* =========================================================
+   FRANCHISE 360 — PERFORMANCE, FINANCE & SUPPORT
+========================================================= */
+
+.admin-franchise-detail-tabs {
+  gap: 5px;
+  padding: 5px;
+  scrollbar-width: thin;
+}
+
+.admin-franchise-detail-tab {
+  flex: 0 0 auto;
+  min-width: 112px;
+  padding: 0 16px;
+}
+
+.admin-franchise-360-section {
+  gap: 16px;
+}
+
+.admin-franchise-360-period {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border: 1px solid #e9edf4;
+  border-radius: 7px;
+  background: #f8fafd;
+  color: #778196;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.admin-franchise-360-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-franchise-360-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 9px;
+  padding: 19px;
+  border: 1px solid #e9edf4;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(25 42 70 / 3%);
+}
+
+.admin-franchise-360-stat > span {
+  color: #778196;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-franchise-360-stat > strong {
+  color: #172033;
+  font-size: 23px;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-franchise-360-stat > small {
+  color: #98a2b3;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.admin-franchise-360-panel {
+  padding: 20px;
+  border: 1px solid #e9edf4;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(25 42 70 / 3%);
+}
+
+.admin-franchise-360-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+
+.admin-franchise-360-panel-heading h4 {
+  margin: 0;
+  color: #172033;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.admin-franchise-360-panel-heading p {
+  margin: 5px 0 0;
+  color: #778196;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-franchise-360-panel-heading > span {
+  flex-shrink: 0;
+  color: #778196;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.admin-franchise-360-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-franchise-360-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-franchise-360-table th {
+  padding: 11px 12px;
+  background: #f8fafd;
+  color: #778196;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-franchise-360-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #edf0f4;
+  color: #344054;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.admin-franchise-360-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-franchise-360-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.admin-franchise-360-item {
+  min-width: 0;
+  padding: 14px 15px;
+  border: 1px solid #e9edf4;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color .16s ease, background .16s ease;
+}
+
+.admin-franchise-360-item:hover {
+  border-color: #d6deea;
+  background: #fbfcfe;
+}
+
+.admin-franchise-360-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-franchise-360-item-head strong {
+  min-width: 0;
+  color: #172033;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.admin-franchise-360-item-head strong:last-child {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.admin-franchise-360-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  color: #778196;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.admin-franchise-360-note {
+  display: block;
+  margin-top: 8px;
+  color: #98a2b3;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.admin-franchise-360-empty,
+.admin-franchise-360-state {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px;
+  color: #778196;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.admin-franchise-360-empty strong {
+  color: #344054;
+  font-size: 13px;
+}
+
+.admin-franchise-360-error {
+  padding: 12px 14px;
+  border: 1px solid #f2d5d5;
+  border-radius: 9px;
+  background: #fff8f8;
+  color: #a33a3a;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .admin-franchise-360-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-franchise-detail-tabs {
+    justify-content: flex-start;
+  }
+
+  .admin-franchise-detail-tab {
+    min-height: 40px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+
+  .admin-franchise-360-panel {
+    padding: 16px;
+  }
+
+  .admin-franchise-360-stat {
+    padding: 15px;
+  }
+
+  .admin-franchise-360-stat > strong {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-franchise-360-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-franchise-360-panel {
+    padding: 13px;
+  }
+
+  .admin-franchise-360-item {
+    padding: 12px;
+  }
+
+  .admin-franchise-360-item-head {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .admin-franchise-360-item-head strong:last-child {
+    text-align: left;
+  }
+
+  .admin-franchise-360-period {
+    align-self: flex-start;
+  }
+}
