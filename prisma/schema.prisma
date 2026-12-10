@@ -298,6 +298,8 @@ model Order {
   subtotal               Decimal                @db.Decimal(15, 2)
   shippingFee            Decimal                @default(0.00) @db.Decimal(15, 2)
   discount               Decimal                @default(0.00) @db.Decimal(15, 2)
+  pointsRedeemed         Int                    @default(0)
+  pointsDiscount         Decimal                @default(0.00) @db.Decimal(15, 2)
   totalAmount            Decimal                @db.Decimal(15, 2)
   createdAt              DateTime               @default(now())
   updatedAt              DateTime               @updatedAt
