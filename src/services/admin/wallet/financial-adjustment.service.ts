@@ -223,6 +223,12 @@ export class FinancialAdjustmentService {
     ) {
       throw new Error("INVALID_ADJUSTMENT_RECIPIENT");
     }
+    if (
+      (input.reason === FinancialAdjustmentReason.MEMBER_COMPLAINT && recipient.platform !== AccountPlatform.MEMBER) ||
+      (input.reason === FinancialAdjustmentReason.FRANCHISE_COMPLAINT && recipient.platform !== AccountPlatform.FRANCHISE)
+    ) {
+      throw new Error("ADJUSTMENT_REASON_PLATFORM_MISMATCH");
+    }
 
     if (!recipient.wallet) {
       throw new Error("WALLET_NOT_FOUND");
