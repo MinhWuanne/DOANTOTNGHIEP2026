@@ -1012,6 +1012,17 @@ function AdminMemberSupportPage() {
 
 
   useEffect(() => {
+    setWalletAdjustmentDirection("CREDIT");
+    setWalletAdjustmentAmount("");
+    setWalletAdjustmentReason("MEMBER_COMPLAINT");
+    setWalletAdjustmentNote("");
+    setWalletAdjustmentTicketCode("");
+    setWalletAdjustmentStatus("");
+    setWalletAdjustmentPassword("");
+    setWalletAdjustmentError("");
+  }, [selectedComplaintId]);
+
+  useEffect(() => {
     if (!selectedComplaintId) {
       return;
     }
@@ -2088,6 +2099,34 @@ function AdminMemberSupportPage() {
                 <div><span>TRẠNG THÁI PHIẾU</span><strong>{getComplaintStatusLabel(selectedComplaint.status)}</strong></div>
                 <div><span>NGÀY TẠO</span><strong>{formatComplaintTime(selectedComplaint.createdAt)}</strong></div>
               </section>
+              {selectedComplaint.histories.some((history) => ["WALLET_ADJUSTMENT_CREATED", "WALLET_ADJUSTMENT_COMPLETED"].includes(history.action)) && (
+                <section className="admin-support-processing-data admin-support-order-resolution-history">
+                  <h3>Lịch sử điều chỉnh ví</h3>
+                  {[...selectedComplaint.histories].filter((history) => ["WALLET_ADJUSTMENT_CREATED", "WALLET_ADJUSTMENT_COMPLETED"].includes(history.action)).reverse().map((history, index) => {
+                    if (!history.newValue) return null;
+                    try {
+                      const adjustment = JSON.parse(history.newValue) as {
+                        ticketCode?: string; direction?: string; amount?: string; reason?: string;
+                        note?: string | null; status?: string; balanceBefore?: string; balanceAfter?: string;
+                      };
+                      return (
+                        <article className="admin-support-order-resolution-record" key={history.createdAt + "-" + index}>
+                          <div className="admin-support-order-resolution-record-top">
+                            <strong>{history.action === "WALLET_ADJUSTMENT_COMPLETED" ? "Đã thực hiện điều chỉnh ví" : "Đã tạo phiếu điều chỉnh ví"}</strong>
+                            <span>{adjustment.status === "COMPLETED" ? "Đã xác nhận" : "Chờ xác nhận"}</span>
+                          </div>
+                          <p>{adjustment.direction === "CREDIT" ? "Cộng" : "Trừ"} {Number(adjustment.amount ?? 0).toLocaleString("vi-VN")} VNĐ · Mã {adjustment.ticketCode ?? "—"}</p>
+                          {adjustment.balanceBefore !== undefined && adjustment.balanceAfter !== undefined && (
+                            <small>Số dư: {Number(adjustment.balanceBefore).toLocaleString("vi-VN")} → {Number(adjustment.balanceAfter).toLocaleString("vi-VN")} VNĐ</small>
+                          )}
+                          {adjustment.note && <small>Căn cứ nội bộ: {adjustment.note}</small>}
+                          <time>{formatComplaintTime(history.createdAt)}</time>
+                        </article>
+                      );
+                    } catch { return null; }
+                  })}
+                </section>
+              )}
               {selectedComplaint.category !== "RETURN" && selectedComplaint.histories.some((history) => ["ORDER_RESOLUTION_RECORDED", "BUSINESS_RESOLUTION_RECORDED"].includes(history.action)) && (
                 <section className="admin-support-processing-data admin-support-order-resolution-history">
                   <h3>Kết quả xử lý đã ghi nhận</h3>
