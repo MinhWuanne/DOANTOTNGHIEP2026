@@ -1469,6 +1469,7 @@ function AdminMemberSupportPage() {
             )}
           </div>
 
+          {selectedComplaint && selectedComplaint.assignments.some((assignment) => assignment.adminId === currentAdminId) ? (
           <div className="admin-support-composer">
             <div className="admin-support-composer-toolbar">
               <span>
@@ -1615,6 +1616,11 @@ function AdminMemberSupportPage() {
               </button>
             </div>
           </div>
+          ) : selectedComplaint ? (
+            <div className="admin-support-composer-locked">
+              Bạn đã rời cuộc hội thoại này. Phiếu vẫn được lưu trong hệ thống. Chọn “Tham gia lại” ở phần Người phụ trách để tiếp tục hỗ trợ.
+            </div>
+          ) : null}
         </section>
 
         <aside className="admin-support-details">
