@@ -1163,7 +1163,7 @@ export default function MemberComplaintWidget() {
                                             </div>
                                             <b>{resolution.outcomeLabel}</b>
                                             <p>{resolution.resultSummary}</p>
-                                            {resolution.memberMessage && <div className="member-complaint-order-resolution-message">{resolution.memberMessage}</div>}
+                                            {resolution.memberMessage && !conversationMessages.some((message) => message.content === resolution.memberMessage) && <div className="member-complaint-order-resolution-message">{resolution.memberMessage}</div>}
                                             <small>Cập nhật {formatDate(history.createdAt)}</small>
                                         </div>
                                     );
