@@ -2352,6 +2352,23 @@ export class ComplaintService {
             ? CommissionSourceType.MEMBER_ORDER
             : CommissionSourceType.FRANCHISE_ORDER;
         const commission = await commissionService.createCommission({ orderId: order.id, sourceType });
+        const existingComplaint = await prisma.complaint.findUnique({
+            where: { id: complaint.id },
+            select: { details: true },
+        });
+        const existingDetails = existingComplaint?.details && typeof existingComplaint.details === "object" && !Array.isArray(existingComplaint.details)
+            ? existingComplaint.details as Record<string, string>
+            : {};
+        await prisma.complaint.update({
+            where: { id: complaint.id },
+            data: {
+                details: {
+                    ...existingDetails,
+                    reference: commission.id.toString(),
+                    referenceLabel: "Hoa hồng vừa được ghi nhận",
+                },
+            },
+        });
         await prisma.complaintHistory.create({
             data: {
                 complaintId: complaint.id,
