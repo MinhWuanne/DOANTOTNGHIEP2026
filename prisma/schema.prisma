@@ -389,6 +389,7 @@ model CommissionTransaction {
   percentage     Decimal              @db.Decimal(5, 2)
   amount         Decimal              @db.Decimal(15, 2)
   status         CommissionStatus     @default(PENDING)
+  reviewCompletedAt DateTime?
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
   account        UserAccount          @relation(fields: [accountId], references: [id])
@@ -399,6 +400,7 @@ model CommissionTransaction {
   @@index([accountId])
   @@index([platform])
   @@index([status])
+  @@index([reviewCompletedAt])
   @@index([createdAt])
   @@index([ruleId], map: "commission_transactions_ruleId_fkey")
   @@map("commission_transactions")
