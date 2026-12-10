@@ -2296,15 +2296,22 @@ export class ComplaintService {
             throw new Error("COMPLAINT_COMMISSION_CREATION_NOT_ALLOWED");
         }
         if (!/^[1-9]\d*$/.test(orderId)) throw new Error("COMPLAINT_COMMISSION_ORDER_REQUIRED");
-        const referral = await prisma.referralRelationship.findFirst({
-            where: { sourceAccountId: complaint.accountId, targetAccount: { orders: { some: { id: BigInt(orderId) } } } },
-            select: { targetAccountId: true },
+        const candidateOrder = await prisma.order.findUnique({
+            where: { id: BigInt(orderId) },
+            select: { accountId: true },
         });
-        if (!referral) throw new Error("COMPLAINT_COMMISSION_ORDER_NOT_OWNED");
+        if (!candidateOrder) throw new Error("COMPLAINT_COMMISSION_ORDER_NOT_OWNED");
+        const referral = await prisma.referralRelationship.findUnique({
+            where: { targetAccountId: candidateOrder.accountId },
+            select: { sourceAccountId: true },
+        });
+        if (!referral || referral.sourceAccountId !== complaint.accountId) {
+            throw new Error("COMPLAINT_COMMISSION_ORDER_NOT_OWNED");
+        }
         const order = await prisma.order.findFirst({
             where: {
                 id: BigInt(orderId),
-                accountId: referral.targetAccountId,
+                accountId: candidateOrder.accountId,
                 status: "DELIVERED",
                 paymentStatus: "PAID",
                 commissionEligibleAt: { lte: new Date() },
@@ -2335,6 +2342,58 @@ export class ComplaintService {
             },
         });
         return commission;
+    }
+
+    async approveCommissionFromComplaint(
+        complaintId: string,
+        actorAdminId: string,
+        commissionId: string,
+    ) {
+        const { complaint } = await this.getAssignedOpenComplaint(complaintId, actorAdminId, "COMMISSION");
+        if (!/^[1-9]\d*$/.test(commissionId)) throw new Error("COMPLAINT_COMMISSION_NOT_FOUND");
+        const commission = await prisma.commissionTransaction.findFirst({
+            where: { id: BigInt(commissionId), accountId: complaint.accountId },
+            select: { id: true, status: true },
+        });
+        if (!commission) throw new Error("COMPLAINT_COMMISSION_NOT_FOUND");
+        const result = await commissionService.approveCommission(commission.id);
+        await prisma.complaintHistory.create({
+            data: {
+                complaintId: complaint.id,
+                actorType: ComplaintActorType.ADMIN,
+                actorAdminId: BigInt(actorAdminId),
+                action: "COMMISSION_APPROVED_FROM_COMPLAINT",
+                oldValue: JSON.stringify({ status: commission.status }),
+                newValue: JSON.stringify({ commissionId, status: result.status, approvedAt: new Date().toISOString() }),
+            },
+        });
+        return result;
+    }
+
+    async payCommissionFromComplaint(
+        complaintId: string,
+        actorAdminId: string,
+        commissionId: string,
+    ) {
+        const { complaint } = await this.getAssignedOpenComplaint(complaintId, actorAdminId, "COMMISSION");
+        if (!/^[1-9]\d*$/.test(commissionId)) throw new Error("COMPLAINT_COMMISSION_NOT_FOUND");
+        const commission = await prisma.commissionTransaction.findFirst({
+            where: { id: BigInt(commissionId), accountId: complaint.accountId },
+            select: { id: true, status: true },
+        });
+        if (!commission) throw new Error("COMPLAINT_COMMISSION_NOT_FOUND");
+        const result = await commissionService.payCommission(commission.id);
+        await prisma.complaintHistory.create({
+            data: {
+                complaintId: complaint.id,
+                actorType: ComplaintActorType.ADMIN,
+                actorAdminId: BigInt(actorAdminId),
+                action: "COMMISSION_PAID_FROM_COMPLAINT",
+                oldValue: JSON.stringify({ status: commission.status }),
+                newValue: JSON.stringify({ commissionId, status: result.status, paidAt: new Date().toISOString() }),
+            },
+        });
+        return result;
     }
 
     async updateAccountProfileFromComplaint(
