@@ -24,15 +24,20 @@ export class AdminAuthService {
       throw new Error("USERNAME_OR_EMAIL_REQUIRED");
     }
 
-    const admin = input.username
+    // Frontend login form sends the identifier as "username".
+    // Detect email-shaped identifiers so both username and email work.
+    const identifier = (input.username || input.email || "").trim();
+    const isEmail = identifier.includes("@");
+
+    const admin = isEmail
       ? await prisma.adminAccount.findUnique({
           where: {
-            username: input.username.trim(),
+            email: identifier.toLowerCase(),
           },
         })
       : await prisma.adminAccount.findUnique({
           where: {
-            email: input.email!.trim().toLowerCase(),
+            username: identifier,
           },
         });
 
