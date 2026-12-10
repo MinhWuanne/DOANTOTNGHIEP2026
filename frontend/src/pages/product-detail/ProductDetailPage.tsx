@@ -634,12 +634,21 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              {product.description && (
-                <div className="product-detail-description">
-                  <h2>Mô tả sản phẩm</h2>
-                  <p>{product.description}</p>
-                </div>
-              )}
+              <div className="product-detail-accordions">
+                {product.description && (
+                  <details className="product-detail-accordion" open>
+                    <summary>Mô tả sản phẩm</summary>
+                    <div className="product-detail-accordion-content"><p>{product.description}</p></div>
+                  </details>
+                )}
+                <details className="product-detail-accordion">
+                  <summary>Giao hàng & đổi trả</summary>
+                  <div className="product-detail-accordion-content">
+                    <p>Thông tin phí và thời gian giao hàng được xác nhận trong quá trình đặt hàng. Điều kiện đổi trả áp dụng theo chính sách hiện hành của cửa hàng.</p>
+                    <p>Nếu cần hỗ trợ sau mua hàng, khách hàng có thể gửi yêu cầu đến bộ phận Chăm sóc khách hàng trên website.</p>
+                  </div>
+                </details>
+              </div>
             </section>
           </div>
         )}
