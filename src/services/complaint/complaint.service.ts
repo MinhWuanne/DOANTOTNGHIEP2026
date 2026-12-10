@@ -493,7 +493,7 @@ export class ComplaintService {
             throw new Error("COMPLAINT_ACCOUNT_NOT_ALLOWED");
         }
 
-        return prisma.complaint.findMany({
+        const complaints = await prisma.complaint.findMany({
             where: { accountId: id },
             orderBy: { createdAt: "desc" },
             take: 50,
@@ -520,6 +520,9 @@ export class ComplaintService {
                 },
             },
         });
+        return complaints.map((complaint) => complaint.category === "REF"
+            ? { ...complaint, category: ComplaintCategory.OTHER, subject: "Yêu cầu hỗ trợ tài khoản" }
+            : complaint);
     }
 
     async getOwn(
@@ -609,6 +612,17 @@ export class ComplaintService {
 
         if (!complaint) {
             throw new Error("COMPLAINT_NOT_FOUND");
+        }
+
+        if (complaint.category === "REF") {
+            return {
+                ...complaint,
+                category: ComplaintCategory.OTHER,
+                subject: "Yêu cầu hỗ trợ tài khoản",
+                details: null,
+                messages: complaint.messages.filter((message) => message.senderType === ComplaintActorType.ACCOUNT),
+                histories: complaint.histories.filter((history) => history.action === "CUSTOMER_MESSAGE"),
+            };
         }
 
         return complaint;
