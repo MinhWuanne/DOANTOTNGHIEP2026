@@ -306,6 +306,7 @@ model Order {
   processingAt           DateTime?
   shippingAt             DateTime?
   commissionEligibleAt   DateTime?
+  commissionReviewUntil   DateTime?
   deliveredAt            DateTime?
   customerReceivedAt     DateTime?
   estimatedDeliveryAt    DateTime?
