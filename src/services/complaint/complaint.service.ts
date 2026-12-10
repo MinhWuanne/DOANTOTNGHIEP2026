@@ -738,6 +738,7 @@ export class ComplaintService {
                 account: {
                     select: {
                         platform: true,
+                        status: true,
                     },
                 },
                 category: true,
@@ -2185,6 +2186,7 @@ export class ComplaintService {
                     id: true,
                     status: true,
                     category: true,
+                    details: true,
                     resolutionReason: true,
                     firstResponseAt: true,
                     lastAdminReplyAt: true,
@@ -2234,6 +2236,111 @@ export class ComplaintService {
             const now = new Date();
             const isClosing =
                 status === "RESOLVED" || status === "REJECTED";
+
+            if (isClosing) {
+                const details = complaint.details && typeof complaint.details === "object" && !Array.isArray(complaint.details)
+                    ? complaint.details as Record<string, unknown>
+                    : {};
+                const reference = typeof details.reference === "string" && /^[1-9]\\d*$/.test(details.reference)
+                    ? BigInt(details.reference)
+                    : null;
+
+                if (complaint.category === "WALLET") {
+                    const createdHistory = await tx.complaintHistory.findFirst({
+                        where: { complaintId: ticketId, action: "WALLET_ADJUSTMENT_CREATED" },
+                        orderBy: { createdAt: "desc" },
+                        select: { newValue: true },
+                    });
+                    if (createdHistory?.newValue) {
+                        try {
+                            const adjustmentData = JSON.parse(createdHistory.newValue) as { ticketCode?: string };
+                            if (adjustmentData.ticketCode) {
+                                const adjustment = await tx.financialAdjustment.findUnique({
+                                    where: { ticketCode: adjustmentData.ticketCode },
+                                    select: { id: true, status: true, expiresAt: true, direction: true, amount: true },
+                                });
+                                if (adjustment?.status === "PENDING" && adjustment.expiresAt <= now) {
+                                    await tx.financialAdjustment.updateMany({
+                                        where: { id: adjustment.id, status: "PENDING" },
+                                        data: { status: "EXPIRED" },
+                                    });
+                                    await tx.complaintHistory.create({
+                                        data: {
+                                            complaintId: ticketId,
+                                            actorType: ComplaintActorType.ADMIN,
+                                            actorAdminId: actorId,
+                                            action: "WALLET_ADJUSTMENT_EXPIRED",
+                                            oldValue: null,
+                                            newValue: JSON.stringify({
+                                                ticketCode: adjustmentData.ticketCode,
+                                                direction: adjustment.direction,
+                                                amount: adjustment.amount.toString(),
+                                                status: "EXPIRED",
+                                                expiredAt: now.toISOString(),
+                                            }),
+                                        },
+                                    });
+                                } else if (adjustment?.status === "PENDING") {
+                                    throw new Error("COMPLAINT_WALLET_ADJUSTMENT_PENDING");
+                                }
+                            }
+                        } catch (error) {
+                            if (error instanceof Error && error.message === "COMPLAINT_WALLET_ADJUSTMENT_PENDING") throw error;
+                            throw new Error("COMPLAINT_WALLET_ADJUSTMENT_STATE_INVALID");
+                        }
+                    }
+                }
+
+                if (complaint.category === "COMMISSION" && reference) {
+                    const commission = await tx.commissionTransaction.findUnique({
+                        where: { id: reference },
+                        select: { status: true },
+                    });
+                    if (commission && (commission.status === "PENDING" || commission.status === "APPROVED")) {
+                        throw new Error("COMPLAINT_COMMISSION_PENDING");
+                    }
+                }
+
+                if (complaint.category === "WITHDRAWAL" && reference) {
+                    const withdrawal = await tx.withdrawalRequest.findUnique({
+                        where: { id: reference },
+                        select: { status: true },
+                    });
+                    if (withdrawal && (withdrawal.status === "PENDING" || withdrawal.status === "APPROVED")) {
+                        throw new Error("COMPLAINT_WITHDRAWAL_PENDING");
+                    }
+                }
+
+                if (complaint.category === "PAYMENT" && reference) {
+                    const instruction = await tx.paymentInstruction.findUnique({
+                        where: { id: reference },
+                        select: { status: true },
+                    });
+                    if (instruction && (instruction.status === "WAITING" || instruction.status === "PARTIALLY_PAID")) {
+                        throw new Error("COMPLAINT_PAYMENT_PENDING");
+                    }
+                }
+
+                if (complaint.category === "ORDER") {
+                    const latestResolution = await tx.complaintHistory.findFirst({
+                        where: { complaintId: ticketId, action: "ORDER_RESOLUTION_RECORDED" },
+                        orderBy: { createdAt: "desc" },
+                        select: { newValue: true },
+                    });
+                    if (!latestResolution?.newValue) {
+                        throw new Error("COMPLAINT_ORDER_RESOLUTION_REQUIRED");
+                    }
+                    try {
+                        const resolution = JSON.parse(latestResolution.newValue) as { executionStatus?: string };
+                        if (resolution.executionStatus !== "COMPLETED") {
+                            throw new Error("COMPLAINT_ORDER_OPERATION_PENDING");
+                        }
+                    } catch (error) {
+                        if (error instanceof Error && error.message.startsWith("COMPLAINT_ORDER_")) throw error;
+                        throw new Error("COMPLAINT_ORDER_RESOLUTION_INVALID");
+                    }
+                }
+            }
 
             const updated = await tx.complaint.update({
                 where: { id: ticketId },
