@@ -7,7 +7,13 @@ type Tx = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
 const POINTS_PER_SPEND = 10_000;
 const POINTS_EXPIRY_MONTHS = 12;
 
-async function getLockedBalance(tx: Tx, pointsAccountId: bigint): Promise<number> {\n  const rows = await tx.$queryRaw<Array<{ balance: number | bigint }>>`SELECT balance FROM points_accounts WHERE id = ${pointsAccountId} FOR UPDATE`;\n  if (!rows.length) throw new Error("POINTS_ACCOUNT_NOT_FOUND");\n  return Number(rows[0].balance);\n}\n\nfunction addMonths(date: Date, months: number) {
+async function getLockedBalance(tx: Tx, pointsAccountId: bigint): Promise<number> {
+  const rows = await tx.$queryRaw<Array<{ balance: number | bigint }>>`SELECT balance FROM points_accounts WHERE id = ${pointsAccountId} FOR UPDATE`;
+  if (!rows.length) throw new Error("POINTS_ACCOUNT_NOT_FOUND");
+  return Number(rows[0].balance);
+}
+
+function addMonths(date: Date, months: number) {
   const result = new Date(date);
   result.setMonth(result.getMonth() + months);
   return result;
@@ -90,7 +96,8 @@ export class LoyaltyService {
       create: { accountId: order.accountId },
       update: {},
     });
-    const balanceAfter = account.balance + earned;
+    const balanceBefore = await getLockedBalance(tx, account.id);
+    const balanceAfter = balanceBefore + earned;
     await tx.pointsAccount.update({
       where: { id: account.id },
       data: { balance: { increment: earned }, lifetimeEarned: { increment: earned } },
@@ -100,7 +107,7 @@ export class LoyaltyService {
         pointsAccountId: account.id,
         type: PointsTransactionType.EARN,
         pointsDelta: earned,
-        balanceBefore: account.balance,
+        balanceBefore,
         balanceAfter,
         referenceOrderId: order.id,
         expiresAt: addMonths(new Date(), POINTS_EXPIRY_MONTHS),
@@ -131,10 +138,11 @@ export class LoyaltyService {
     const account = await tx.pointsAccount.findUnique({ where: { id: pointsAccountId } });
     if (!account) return 0;
 
-    const earnedToRevoke = Math.min(account.balance, earned?.pointsDelta ?? 0);
+    const balanceBefore = await getLockedBalance(tx, account.id);
+    const earnedToRevoke = Math.min(balanceBefore, earned?.pointsDelta ?? 0);
     const redeemedToRestore = Math.abs(redeemed?.pointsDelta ?? 0);
     const netDelta = redeemedToRestore - earnedToRevoke;
-    const balanceAfter = account.balance + netDelta;
+    const balanceAfter = balanceBefore + netDelta;
     await tx.pointsAccount.update({
       where: { id: account.id },
       data: {
@@ -149,7 +157,7 @@ export class LoyaltyService {
         pointsAccountId: account.id,
         type: PointsTransactionType.REFUND_REVERSAL,
         pointsDelta: netDelta,
-        balanceBefore: account.balance,
+        balanceBefore,
         balanceAfter,
         referenceOrderId: orderId,
         description: `Điều chỉnh điểm do hoàn đơn hàng #${orderId.toString()}`,
@@ -224,8 +232,9 @@ export class LoyaltyService {
         create: { accountId: id },
         update: {},
       });
-      if (account.balance + delta < 0) throw new Error("INSUFFICIENT_POINTS");
-      const after = account.balance + delta;
+      const balanceBefore = await getLockedBalance(tx, account.id);
+      if (balanceBefore + delta < 0) throw new Error("INSUFFICIENT_POINTS");
+      const after = balanceBefore + delta;
       await tx.pointsAccount.update({
         where: { id: account.id },
         data: {
@@ -238,7 +247,7 @@ export class LoyaltyService {
           pointsAccountId: account.id,
           type: PointsTransactionType.ADJUSTMENT,
           pointsDelta: delta,
-          balanceBefore: account.balance,
+          balanceBefore,
           balanceAfter: after,
           description: reason.trim().slice(0, 255),
         },
