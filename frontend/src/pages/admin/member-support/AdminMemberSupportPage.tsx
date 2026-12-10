@@ -1099,6 +1099,7 @@ function AdminMemberSupportPage() {
               </div>
               <dl>
                 {selectedComplaint.details.referenceLabel && <div><dt>Giao dịch / hồ sơ</dt><dd>{selectedComplaint.details.referenceLabel}</dd></div>}
+                {selectedComplaint.details.referenceStatus && <div><dt>Trạng thái hiện tại</dt><dd>{selectedComplaint.details.referenceStatus}</dd></div>}
                 {selectedComplaint.details.amount && <div><dt>Số tiền liên quan</dt><dd>{Number(selectedComplaint.details.amount).toLocaleString("vi-VN")} VNĐ</dd></div>}
                 {selectedComplaint.details.occurredAt && <div><dt>Thời gian phát sinh</dt><dd>{new Date(selectedComplaint.details.occurredAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</dd></div>}
                 {selectedComplaint.details.description && <div><dt>Nội dung ban đầu</dt><dd>{selectedComplaint.details.description}</dd></div>}
