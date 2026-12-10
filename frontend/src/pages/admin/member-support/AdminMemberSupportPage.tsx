@@ -486,7 +486,7 @@ function AdminMemberSupportPage() {
       setAssignmentError("Vui lòng chọn Admin tiếp nhận.");
       return;
     }
-    if (!window.confirm("Chuyển toàn bộ phiếu và lịch sử xử lý sang Admin đã chọn?")) return;
+    if (!window.confirm("Bàn giao ticket và toàn bộ lịch sử cho Admin đã chọn?")) return;
     try {
       setAssignmentLoading(true);
       setAssignmentError("");
@@ -495,7 +495,7 @@ function AdminMemberSupportPage() {
       await loadComplaintDetail(selectedComplaintId);
       await loadComplaints();
       setSelectedAdminId("");
-      setAssignmentSuccess("Đã chuyển người phụ trách. Lịch sử hội thoại được giữ nguyên.");
+      setAssignmentSuccess("Đã bàn giao cho Admin mới. Lịch sử hội thoại được giữ nguyên.");
     } catch (err) {
       setAssignmentError(err instanceof Error ? err.message : "Không thể chuyển người phụ trách.");
     } finally {
@@ -1407,7 +1407,7 @@ function AdminMemberSupportPage() {
                         onClick={() => void handleTransferAdmin()}
                         disabled={assignmentLoading || !selectedAdminId}
                       >
-                        Chuyển phụ trách
+                        Bàn giao Admin khác
                       </button>
                     )}
                   </div>
