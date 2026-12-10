@@ -50,6 +50,30 @@ export class AdminProductImageService {
     });
   }
 
+  async updateImageColor(
+    productId: bigint,
+    imageId: bigint,
+    color: string,
+  ) {
+    const image = await prisma.productImage.findFirst({
+      where: { id: imageId, productId },
+    });
+
+    if (!image) {
+      throw new Error("PRODUCT_IMAGE_NOT_FOUND");
+    }
+
+    const cleanUrl = image.url.split("#")[0];
+    const nextUrl = color.trim()
+      ? `${cleanUrl}#color=${encodeURIComponent(color.trim())}`
+      : cleanUrl;
+
+    return prisma.productImage.update({
+      where: { id: imageId },
+      data: { url: nextUrl },
+    });
+  }
+
   async setPrimaryImage(
     productId: bigint,
     imageId: bigint,
