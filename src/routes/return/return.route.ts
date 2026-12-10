@@ -143,6 +143,7 @@ function handleReturnError(reply: any, error: unknown) {
     RETURN_REQUIRES_PAID_ORDER: 400,
     RETURN_REQUEST_ALREADY_EXISTS: 400,
     RETURN_WINDOW_EXPIRED: 400,
+    ORDER_COMMISSION_REVIEW_LOCKED: 409,
   };
 
   return reply
