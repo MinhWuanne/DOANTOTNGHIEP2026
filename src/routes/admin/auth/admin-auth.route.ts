@@ -1,4 +1,5 @@
 import { FastifyInstance } from "fastify";
+import { prisma } from "../../../lib/prisma.js";
 import { adminAuthController } from "../../../controllers/admin/auth/admin-auth.controller.js";
 
 export async function adminAuthRoutes(app: FastifyInstance) {
@@ -12,6 +13,21 @@ export async function adminAuthRoutes(app: FastifyInstance) {
       };
 
       const result = await adminAuthController.login(body);
+      const admin = result.admin as { id: bigint | string; username: string; role: string };
+      await prisma.adminAuditLog.create({
+        data: {
+          adminId: BigInt(admin.id),
+          adminUsername: admin.username,
+          adminRole: admin.role,
+          action: "LOGIN",
+          module: "auth",
+          method: "POST",
+          path: "/admin/auth/login",
+          statusCode: 200,
+          ipAddress: (request.ip ?? "").slice(0, 64) || null,
+          userAgent: String(request.headers["user-agent"] ?? "").slice(0, 500) || null,
+        },
+      });
 
       return reply.send({
         success: true,
