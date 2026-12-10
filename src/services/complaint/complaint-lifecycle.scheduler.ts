@@ -53,6 +53,7 @@ export async function runComplaintLifecycleScheduler() {
             (counts.get(a.id.toString()) ?? 0) - (counts.get(b.id.toString()) ?? 0) ||
             (a.id < b.id ? -1 : 1),
           )[0];
+          if (!target) continue;
           await prisma.complaintAssignment.createMany({
             data: [{ complaintId: ticket.id, adminId: target.id }],
             skipDuplicates: true,
