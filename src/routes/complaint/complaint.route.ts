@@ -722,16 +722,20 @@ async function readComplaintMultipart(request: any): Promise<{
     }
   }
 
-  if (!content.trim() || content.trim().length > 10000) {
-    throw new Error("COMPLAINT_INVALID_CONTENT");
-  }
-
   if (!file || file.buffer.length === 0) {
     throw new Error("COMPLAINT_ATTACHMENT_EMPTY_FILE");
   }
 
+  const normalizedContent = content.trim();
+
+  if (normalizedContent.length > 10000) {
+    throw new Error("COMPLAINT_INVALID_CONTENT");
+  }
+
   return {
-    content: content.trim(),
+    // Empty content is valid when an attachment is present.
+    // The service supplies a default message for attachment-only replies.
+    content: normalizedContent,
     ...file,
   };
 }
