@@ -7,6 +7,7 @@ import {
 
 import {
   getAdminMemberById,
+  getAdminMember360Summary,
   getAdminMemberReferralTree,
   getAdminMembers,
   lockAdminMember,
@@ -17,24 +18,20 @@ import {
 } from "../../../services/api/admin-member.api";
 
 import {
-  getAdminOrders,
   type AdminOrderListItem,
   type OrderStatus,
   type PaymentStatus,
 } from "../../../services/api/admin-order.api";
 
 import {
-  getAdminWalletTransactions,
   type AdminWalletTransaction,
 } from "../../../services/api/admin-wallet.api";
 
 import {
-  getAdminComplaints,
   type AdminComplaintListItem,
 } from "../../../services/api/admin-complaint.api";
 
 import {
-  getAdminReturns,
   type AdminReturnListItem,
   type ReturnStatus,
 } from "../../../services/api/admin-return.api";
@@ -528,200 +525,45 @@ export default function AdminMembersPage() {
     void loadReferralTree();
 
     // -----------------------------------------------------
-    // Load Recent Orders
+    // Load Member 360 activity in one scoped API request
     // -----------------------------------------------------
 
-    async function loadRecentOrders() {
+    async function loadMember360Summary() {
       try {
-        const orders = await getAdminOrders(
+        const summary = await getAdminMember360Summary(
           validAccessToken,
+          id,
         );
 
-        if (
-          requestId !== detailRequestId.current
-        ) {
-          return;
-        }
+        if (requestId !== detailRequestId.current) return;
 
-        const allMemberOrders = orders
-          .filter(
-            (order) =>
-              order.accountId === id &&
-              order.account.platform === "MEMBER",
-          )
-          .sort(
-            (a, b) =>
-              new Date(b.createdAt).getTime() -
-              new Date(a.createdAt).getTime(),
-          );
-
-        setMemberOrderSummary({
-          total: allMemberOrders.length,
-          delivered: allMemberOrders.filter((order) => order.status === "DELIVERED").length,
-          inProgress: allMemberOrders.filter((order) =>
-            ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPING"].includes(order.status),
-          ).length,
-        });
-        setRecentOrders(allMemberOrders.slice(0, 5));
+        setMemberOrderSummary(summary.orderSummary);
+        setRecentOrders(summary.orders);
+        setRecentWalletTransactions(summary.walletTransactions);
+        setMemberComplaints(summary.complaints);
+        setMemberReturns(summary.returns);
       } catch (err) {
-        if (
-          requestId !== detailRequestId.current
-        ) {
-          return;
-        }
+        if (requestId !== detailRequestId.current) return;
 
-        setRecentOrdersError(
-          err instanceof Error
-            ? err.message
-            : "Không thể tải đơn hàng gần đây.",
-        );
+        const message = err instanceof Error
+          ? err.message
+          : "Không thể tải dữ liệu tổng quan Member.";
+
+        setRecentOrdersError(message);
+        setRecentWalletTransactionsError(message);
+        setMemberComplaintsError(message);
+        setMemberReturnsError(message);
       } finally {
-        if (
-          requestId === detailRequestId.current
-        ) {
+        if (requestId === detailRequestId.current) {
           setRecentOrdersLoading(false);
-        }
-      }
-    }
-
-    void loadRecentOrders();
-
-    // -----------------------------------------------------
-    // Load Recent Wallet Transactions
-    // -----------------------------------------------------
-
-    async function loadRecentWalletTransactions() {
-      try {
-        const transactions =
-          await getAdminWalletTransactions(
-            validAccessToken,
-            id,
-          );
-
-        if (
-          requestId !== detailRequestId.current
-        ) {
-          return;
-        }
-
-        const latestTransactions = [...transactions]
-          .sort(
-            (a, b) =>
-              new Date(b.createdAt).getTime() -
-              new Date(a.createdAt).getTime(),
-          )
-          .slice(0, 5);
-
-        setRecentWalletTransactions(
-          latestTransactions,
-        );
-      } catch (err) {
-        if (
-          requestId !== detailRequestId.current
-        ) {
-          return;
-        }
-
-        const message =
-          err instanceof Error
-            ? err.message
-            : "Không thể tải giao dịch ví.";
-
-        // Member chưa có ví không làm hỏng chi tiết Member.
-        if (message !== "WALLET_NOT_FOUND") {
-          setRecentWalletTransactionsError(
-            message,
-          );
-        }
-      } finally {
-        if (
-          requestId === detailRequestId.current
-        ) {
           setRecentWalletTransactionsLoading(false);
-        }
-      }
-    }
-
-    void loadRecentWalletTransactions();
-
-    // -----------------------------------------------------
-    // Load Member Complaints
-    // -----------------------------------------------------
-
-    async function loadMemberComplaints() {
-      try {
-        const firstPage = await getAdminComplaints(
-          validAccessToken,
-          { page: 1, pageSize: 50 },
-        );
-        let allItems = [...firstPage.items];
-
-        for (let page = 2; page <= firstPage.totalPages; page += 1) {
-          const result = await getAdminComplaints(
-            validAccessToken,
-            { page, pageSize: 50 },
-          );
-          allItems = allItems.concat(result.items);
-        }
-
-        if (requestId !== detailRequestId.current) return;
-
-        const filtered = allItems
-          .filter((complaint) => complaint.accountId === id)
-          .sort((a, b) =>
-            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-          )
-          .slice(0, 5);
-
-        setMemberComplaints(filtered);
-      } catch (err) {
-        if (requestId !== detailRequestId.current) return;
-        setMemberComplaintsError(
-          err instanceof Error ? err.message : "Không thể tải lịch sử hỗ trợ.",
-        );
-      } finally {
-        if (requestId === detailRequestId.current) {
           setMemberComplaintsLoading(false);
-        }
-      }
-    }
-
-    void loadMemberComplaints();
-
-    // -----------------------------------------------------
-    // Load Member Returns
-    // -----------------------------------------------------
-
-    async function loadMemberReturns() {
-      try {
-        const returns = await getAdminReturns(validAccessToken);
-
-        if (requestId !== detailRequestId.current) return;
-
-        const filtered = returns
-          .filter((item) =>
-            item.order.account.id === id &&
-            item.order.account.platform === "MEMBER",
-          )
-          .sort((a, b) =>
-            new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime(),
-          )
-          .slice(0, 5);
-
-        setMemberReturns(filtered);
-      } catch (err) {
-        if (requestId !== detailRequestId.current) return;
-        setMemberReturnsError(
-          err instanceof Error ? err.message : "Không thể tải lịch sử đổi trả.",
-        );
-      } finally {
-        if (requestId === detailRequestId.current) {
           setMemberReturnsLoading(false);
         }
       }
     }
 
-    void loadMemberReturns();
+    void loadMember360Summary();
 
     // -----------------------------------------------------
     // Load Member Detail
