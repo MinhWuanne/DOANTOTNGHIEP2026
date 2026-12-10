@@ -992,3 +992,19 @@
 .member-returns-empty{min-height:250px;background:#faf9f6}
 @media(max-width:900px){.member-returns-container{grid-template-columns:minmax(0,1fr)}.member-returns-panel:nth-of-type(1),.member-returns-panel:nth-of-type(2),.member-returns-detail{grid-column:1/-1}.member-returns-list{max-height:none}}
 @media(max-width:600px){.member-returns-page{padding:22px 15px 42px}.member-returns-container{gap:15px}.member-returns-header h1{font-size:32px}.member-returns-panel{padding:18px}.member-returns-section-heading h2{font-size:20px}.member-returns-list{gap:9px}}
+
+
+/* FINAL POLISH — unify type system with the member account */
+.member-returns-page,
+.member-returns-page button,
+.member-returns-page input,
+.member-returns-page select,
+.member-returns-page textarea{
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+.member-returns-page h1,
+.member-returns-page h2,
+.member-returns-page h3,
+.member-returns-page strong{
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
