@@ -599,7 +599,7 @@ export class ComplaintService {
                     where: {
                         OR: [
                             { actorType: ComplaintActorType.ACCOUNT, actorAccountId: id },
-                            { action: "ORDER_RESOLUTION_RECORDED", actorType: ComplaintActorType.ADMIN },
+                            { action: { in: ["ORDER_RESOLUTION_RECORDED", "BUSINESS_RESOLUTION_RECORDED"] }, actorType: ComplaintActorType.ADMIN },
                         ],
                     },
                     orderBy: { createdAt: "asc" },
@@ -2288,7 +2288,7 @@ export class ComplaintService {
                         complaintId: ticketId,
                         actorType: ComplaintActorType.ADMIN,
                         actorAdminId: actorId,
-                        action: "ORDER_RESOLUTION_RECORDED",
+                        action: complaint.category === "ORDER" ? "ORDER_RESOLUTION_RECORDED" : "BUSINESS_RESOLUTION_RECORDED",
                         oldValue: null,
                         newValue: JSON.stringify({
                             outcomeCode: normalizedOrderResolution.outcomeCode,
@@ -2307,7 +2307,7 @@ export class ComplaintService {
                             complaintId: ticketId,
                             actorType: ComplaintActorType.ADMIN,
                             actorAdminId: actorId,
-                            action: "ORDER_RESOLUTION_INTERNAL_NOTE",
+                            action: complaint.category === "ORDER" ? "ORDER_RESOLUTION_INTERNAL_NOTE" : "BUSINESS_RESOLUTION_INTERNAL_NOTE",
                             oldValue: null,
                             newValue: JSON.stringify({ note: normalizedOrderResolution.internalNote }),
                             createdAt: now,
