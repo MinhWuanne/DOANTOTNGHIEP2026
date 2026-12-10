@@ -597,8 +597,10 @@ export class ComplaintService {
                 },
                 histories: {
                     where: {
-                        actorType: ComplaintActorType.ACCOUNT,
-                        actorAccountId: id,
+                        OR: [
+                            { actorType: ComplaintActorType.ACCOUNT, actorAccountId: id },
+                            { action: "ORDER_RESOLUTION_RECORDED", actorType: ComplaintActorType.ADMIN },
+                        ],
                     },
                     orderBy: { createdAt: "asc" },
                     select: {
@@ -2287,11 +2289,27 @@ export class ComplaintService {
                         action: "ORDER_RESOLUTION_RECORDED",
                         oldValue: null,
                         newValue: JSON.stringify({
-                            ...normalizedOrderResolution,
+                            outcomeCode: normalizedOrderResolution.outcomeCode,
+                            outcomeLabel: normalizedOrderResolution.outcomeLabel,
+                            executionStatus: normalizedOrderResolution.executionStatus,
+                            resultSummary: normalizedOrderResolution.resultSummary,
+                            memberMessage: normalizedOrderResolution.memberMessage,
                             recordedAt: now.toISOString(),
                         }),
                     },
                 });
+                if (normalizedOrderResolution.internalNote) {
+                    await tx.complaintHistory.create({
+                        data: {
+                            complaintId: ticketId,
+                            actorType: ComplaintActorType.ADMIN,
+                            actorAdminId: actorId,
+                            action: "ORDER_RESOLUTION_INTERNAL_NOTE",
+                            oldValue: null,
+                            newValue: JSON.stringify({ note: normalizedOrderResolution.internalNote }),
+                        },
+                    });
+                }
             }
 
             return updated;
