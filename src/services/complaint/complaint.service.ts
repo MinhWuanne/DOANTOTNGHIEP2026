@@ -799,10 +799,12 @@ export class ComplaintService {
                 where: { complaintId: ticketId, actorAdminId: actorId, action: "ADMIN_LEFT" },
                 select: { id: true },
             }));
-            if (!actorCurrentlyAssigned && targetAdminId !== actorId) {
+            // Assignment is self-claim only. Handing a ticket to another Admin
+            // must go through transferAdmin so the previous owner is replaced atomically.
+            if (targetAdminId !== actorId || actorCurrentlyAssigned) {
                 throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
             }
-            if (!actorCurrentlyAssigned && complaint.assignments.length > 0 && !actorPreviouslyLeft) {
+            if (complaint.assignments.length > 0 && !actorPreviouslyLeft) {
                 throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
             }
 
