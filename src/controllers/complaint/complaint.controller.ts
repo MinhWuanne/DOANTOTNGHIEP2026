@@ -203,6 +203,10 @@ export class ComplaintController {
         );
     }
 
+    async transferAdmin(complaintId: string, targetAdminId: string, actorAdminId: string) {
+        return complaintService.transferAdmin(complaintId, targetAdminId, actorAdminId);
+    }
+
     async unassignAdmin(complaintId: string, targetAdminId: string, actorAdminId: string) {
         return complaintService.unassignAdmin(complaintId, targetAdminId, actorAdminId);
     }
