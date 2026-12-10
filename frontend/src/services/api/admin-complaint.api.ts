@@ -138,9 +138,19 @@ export interface SendAdminComplaintMessageInput {
   messageType?: ComplaintMessageType;
 }
 
+export interface OrderResolutionInput {
+  outcomeCode: string;
+  outcomeLabel: string;
+  executionStatus: "PENDING" | "COMPLETED";
+  resultSummary: string;
+  memberMessage: string;
+  internalNote?: string;
+}
+
 export interface UpdateAdminComplaintStatusInput {
   status: "IN_PROGRESS" | "RESOLVED" | "REJECTED";
   resolutionReason?: string;
+  resolutionDetails?: OrderResolutionInput;
 }
 
 async function getErrorMessage(
