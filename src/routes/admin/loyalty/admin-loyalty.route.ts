@@ -23,7 +23,7 @@ export async function adminLoyaltyRoutes(app: FastifyInstance) {
   app.get("/admin/loyalty/:accountId", adminAuth, async (request, reply) => {
     try {
       const { accountId } = request.params as { accountId: string };
-      if (!/^\\d+$/.test(accountId)) return reply.code(400).send({ success: false, error: "INVALID_ID" });
+      if (!/^\d+$/.test(accountId)) return reply.code(400).send({ success: false, error: "INVALID_ID" });
       const data = await loyaltyService.getAdminMemberDetail(accountId);
       return reply.send({ success: true, data });
     } catch (error) {
@@ -36,7 +36,7 @@ export async function adminLoyaltyRoutes(app: FastifyInstance) {
     try {
       const { accountId } = request.params as { accountId: string };
       const body = request.body as { delta?: number; reason?: string };
-      if (!/^\\d+$/.test(accountId)) return reply.code(400).send({ success: false, error: "INVALID_ID" });
+      if (!/^\d+$/.test(accountId)) return reply.code(400).send({ success: false, error: "INVALID_ID" });
       const data = await loyaltyService.adjustPoints(accountId, Number(body.delta), String(body.reason ?? ""));
       return reply.code(201).send({ success: true, data });
     } catch (error) {
