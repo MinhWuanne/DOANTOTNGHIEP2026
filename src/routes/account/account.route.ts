@@ -1,6 +1,8 @@
 import { FastifyInstance } from "fastify";
 import { AccountPlatform } from "../../generated/prisma/enums.js";
 import { accountController } from "../../controllers/account/account.controller.js";
+import { authMiddleware } from "../../middlewares/auth/auth.middleware.js";
+import { personOwnershipMiddleware } from "../../middlewares/auth/person-ownership.middleware.js";
 
 export async function accountRoutes(
   app: FastifyInstance,
@@ -30,11 +32,15 @@ export async function accountRoutes(
 
   app.get(
     "/accounts/:id",
+    { preHandler: [authMiddleware] },
     async (request, reply) => {
       try {
         const params = request.params as {
           id: string;
         };
+        if (params.id !== request.auth.accountId) {
+          return reply.code(403).send({ success: false, error: "ACCOUNT_ACCESS_FORBIDDEN" });
+        }
 
         const account =
           await accountController.getAccountById(
@@ -60,6 +66,12 @@ export async function accountRoutes(
 
   app.get(
     "/persons/:personId/accounts/:platform",
+    {
+      preHandler: [
+        authMiddleware,
+        personOwnershipMiddleware("personId"),
+      ],
+    },
     async (request, reply) => {
       try {
         const params = request.params as {
