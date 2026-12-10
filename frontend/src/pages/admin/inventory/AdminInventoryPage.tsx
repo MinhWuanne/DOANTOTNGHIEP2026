@@ -351,28 +351,26 @@ function AdminInventoryPage() {
 
   const statistics = useMemo(() => {
     const totalVariant = rows.length;
-
-    const hasInventory = rows.filter(
-      (row) => row.inventory !== null,
-    ).length;
-
-    const inStock = rows.filter(
-      (row) =>
-        row.inventory !== null &&
-        row.inventory.availableQty > 0,
-    ).length;
-
-    const outOfStock = rows.filter(
-      (row) =>
-        row.inventory !== null &&
-        row.inventory.availableQty <= 0,
-    ).length;
+    const notInitialized = rows.filter((row) => row.inventory === null).length;
+    const totalQuantity = rows.reduce(
+      (total, row) => total + (row.inventory?.quantity ?? 0),
+      0,
+    );
+    const reservedQuantity = rows.reduce(
+      (total, row) => total + (row.inventory?.reservedQty ?? 0),
+      0,
+    );
+    const availableQuantity = rows.reduce(
+      (total, row) => total + (row.inventory?.availableQty ?? 0),
+      0,
+    );
 
     return {
       totalVariant,
-      hasInventory,
-      inStock,
-      outOfStock,
+      notInitialized,
+      totalQuantity,
+      reservedQuantity,
+      availableQuantity,
     };
   }, [rows]);
 
@@ -499,7 +497,7 @@ function AdminInventoryPage() {
   // =====================================================
 
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-inventory-page">
       {/* Header */}
 
       <div className="admin-page-header">
@@ -532,57 +530,57 @@ function AdminInventoryPage() {
       <section className="admin-inventory-stats">
         <div className="admin-inventory-stat-card">
           <span className="admin-inventory-stat-label">
-            Tổng Variant
+            Tổng tồn kho
           </span>
 
           <strong className="admin-inventory-stat-value">
-            {statistics.totalVariant}
+            {statistics.totalQuantity.toLocaleString("vi-VN")}
           </strong>
 
           <span className="admin-inventory-stat-description">
-            Tổng số Variant sản phẩm
+            Tổng đơn vị hàng đang ghi nhận
           </span>
         </div>
 
         <div className="admin-inventory-stat-card">
           <span className="admin-inventory-stat-label">
-            Đã có Inventory
+            Đang giữ
           </span>
 
           <strong className="admin-inventory-stat-value">
-            {statistics.hasInventory}
+            {statistics.reservedQuantity.toLocaleString("vi-VN")}
           </strong>
 
           <span className="admin-inventory-stat-description">
-            Variant đã được khởi tạo tồn kho
+            Số lượng đã được giữ cho đơn hàng
           </span>
         </div>
 
         <div className="admin-inventory-stat-card">
           <span className="admin-inventory-stat-label">
-            Còn hàng
+            Có thể bán
           </span>
 
           <strong className="admin-inventory-stat-value">
-            {statistics.inStock}
+            {statistics.availableQuantity.toLocaleString("vi-VN")}
           </strong>
 
           <span className="admin-inventory-stat-description">
-            Available lớn hơn 0
+            Tồn kho sau khi trừ số lượng đang giữ
           </span>
         </div>
 
         <div className="admin-inventory-stat-card">
           <span className="admin-inventory-stat-label">
-            Hết hàng
+            Chưa khởi tạo
           </span>
 
           <strong className="admin-inventory-stat-value">
-            {statistics.outOfStock}
+            {statistics.notInitialized.toLocaleString("vi-VN")}
           </strong>
 
           <span className="admin-inventory-stat-description">
-            Available bằng 0
+            Variant chưa có bản ghi tồn kho
           </span>
         </div>
       </section>
