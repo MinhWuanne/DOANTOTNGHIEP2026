@@ -540,6 +540,7 @@ function AdminMemberSupportPage() {
         input,
       );
 
+      await loadComplaintDetail(selectedComplaint.id);
       await loadComplaints();
 
       setStatusAction(null);
