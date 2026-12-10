@@ -60,6 +60,108 @@ export class ComplaintService {
         }
     }
 
+    async listMemberReferences(
+        accountId: string | number | bigint,
+        platform: AccountPlatform,
+        category: string,
+    ) {
+        this.validateCustomerPlatform(platform);
+        const id = BigInt(accountId);
+        const account = await prisma.userAccount.findUnique({
+            where: { id },
+            select: { id: true, platform: true, status: true },
+        });
+        if (!account || account.platform !== platform || account.status !== "ACTIVE") {
+            throw new Error("COMPLAINT_ACCOUNT_NOT_ALLOWED");
+        }
+
+        const limit = 30;
+        if (category === "ORDER") {
+            const rows = await prisma.order.findMany({
+                where: { accountId: id, platform },
+                orderBy: { createdAt: "desc" }, take: limit,
+                select: { id: true, orderNumber: true, status: true, paymentStatus: true, totalAmount: true, createdAt: true },
+            });
+            return rows.map((row) => ({ value: row.id.toString(), label: `${row.orderNumber} · ${row.status} · ${row.totalAmount.toString()} VNĐ`, amount: row.totalAmount.toString(), occurredAt: row.createdAt.toISOString() }));
+        }
+        if (category === "PAYMENT") {
+            const rows = await prisma.paymentInstruction.findMany({
+                where: { accountId: id },
+                orderBy: { createdAt: "desc" }, take: limit,
+                select: { id: true, type: true, status: true, expectedAmount: true, receivedAmount: true, transferContent: true, createdAt: true, order: { select: { orderNumber: true } } },
+            });
+            return rows.map((row) => ({ value: row.id.toString(), label: `${row.transferContent} · ${row.type} · ${row.status} · ${row.order?.orderNumber ?? "Nạp ví"}`, amount: row.expectedAmount.toString(), occurredAt: row.createdAt.toISOString() }));
+        }
+        if (category === "RETURN") {
+            const rows = await prisma.returnRequest.findMany({
+                where: { order: { accountId: id, platform } },
+                orderBy: { requestedAt: "desc" }, take: limit,
+                select: { id: true, status: true, requestedAt: true, order: { select: { orderNumber: true, totalAmount: true } } },
+            });
+            return rows.map((row) => ({ value: row.id.toString(), label: `${row.order.orderNumber} · ${row.status}`, amount: row.order.totalAmount.toString(), occurredAt: row.requestedAt.toISOString() }));
+        }
+        if (category === "WALLET") {
+            const rows = await prisma.walletTransaction.findMany({
+                where: { wallet: { accountId: id } },
+                orderBy: { createdAt: "desc" }, take: limit,
+                select: { id: true, type: true, amount: true, description: true, createdAt: true },
+            });
+            return rows.map((row) => ({ value: row.id.toString(), label: `#${row.id.toString()} · ${row.type} · ${row.amount.toString()} VNĐ${row.description ? ` · ${row.description}` : ""}`, amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
+        }
+        if (category === "WITHDRAWAL") {
+            const rows = await prisma.withdrawalRequest.findMany({
+                where: { wallet: { accountId: id } },
+                orderBy: { createdAt: "desc" }, take: limit,
+                select: { id: true, amount: true, status: true, createdAt: true },
+            });
+            return rows.map((row) => ({ value: row.id.toString(), label: `Yêu cầu #${row.id.toString()} · ${row.status} · ${row.amount.toString()} VNĐ`, amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
+        }
+        if (category === "COMMISSION") {
+            const rows = await prisma.commissionTransaction.findMany({
+                where: { accountId: id, platform },
+                orderBy: { createdAt: "desc" }, take: limit,
+                select: { id: true, amount: true, status: true, createdAt: true, order: { select: { orderNumber: true } } },
+            });
+            return rows.map((row) => ({ value: row.id.toString(), label: `${row.order.orderNumber} · Hoa hồng ${row.amount.toString()} VNĐ · ${row.status}`, amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
+        }
+        if (category === "REF") {
+            const [profile, relationship] = await Promise.all([
+                prisma.memberProfile.findUnique({ where: { accountId: id }, select: { id: true, referralCode: true } }),
+                prisma.referralRelationship.findUnique({ where: { targetAccountId: id }, select: { id: true, sourceType: true, createdAt: true, sourceAccount: { select: { person: { select: { fullName: true } } } } } }),
+            ]);
+            return [
+                ...(profile ? [{ value: profile.id.toString(), label: `Mã giới thiệu của bạn: ${profile.referralCode}`, amount: "", occurredAt: profile ? undefined : undefined }] : []),
+                ...(relationship ? [{ value: relationship.id.toString(), label: `Liên kết giới thiệu · ${relationship.sourceType} · ${relationship.sourceAccount?.person.fullName ?? "Chưa có người giới thiệu"}`, amount: "", occurredAt: relationship.createdAt.toISOString() }] : []),
+            ];
+        }
+        return [];
+    }
+
+    private async validateMemberReference(
+        accountId: bigint,
+        platform: AccountPlatform,
+        category: string,
+        reference: string,
+    ) {
+        if (!/^[1-9]\\d*$/.test(reference)) throw new Error("COMPLAINT_REFERENCE_NOT_OWNED");
+        const recordId = BigInt(reference);
+        let exists = false;
+        if (category === "ORDER") exists = !!(await prisma.order.findFirst({ where: { id: recordId, accountId, platform }, select: { id: true } }));
+        else if (category === "PAYMENT") exists = !!(await prisma.paymentInstruction.findFirst({ where: { id: recordId, accountId }, select: { id: true } }));
+        else if (category === "RETURN") exists = !!(await prisma.returnRequest.findFirst({ where: { id: recordId, order: { accountId, platform } }, select: { id: true } }));
+        else if (category === "WALLET") exists = !!(await prisma.walletTransaction.findFirst({ where: { id: recordId, wallet: { accountId } }, select: { id: true } }));
+        else if (category === "WITHDRAWAL") exists = !!(await prisma.withdrawalRequest.findFirst({ where: { id: recordId, wallet: { accountId } }, select: { id: true } }));
+        else if (category === "COMMISSION") exists = !!(await prisma.commissionTransaction.findFirst({ where: { id: recordId, accountId, platform }, select: { id: true } }));
+        else if (category === "REF") {
+            const [profile, relationship] = await Promise.all([
+                prisma.memberProfile.findFirst({ where: { id: recordId, accountId }, select: { id: true } }),
+                prisma.referralRelationship.findFirst({ where: { id: recordId, targetAccountId: accountId }, select: { id: true } }),
+            ]);
+            exists = !!profile || !!relationship;
+        }
+        if (!exists) throw new Error("COMPLAINT_REFERENCE_NOT_OWNED");
+    }
+
     async create(input: CreateComplaintInput) {
         this.validateCustomerPlatform(input.platform);
 
@@ -99,6 +201,9 @@ export class ComplaintService {
         }
 
         const accountId = BigInt(input.accountId);
+        if (details.reference) {
+            await this.validateMemberReference(accountId, input.platform, input.category, details.reference);
+        }
         const now = new Date();
         const responseDueAt = new Date(
             now.getTime() + RESPONSE_SLA_HOURS * 60 * 60 * 1000,
