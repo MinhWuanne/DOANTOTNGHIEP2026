@@ -1289,3 +1289,60 @@
 .member-complaint-context-card { display:grid; gap:11px; padding:14px; border:1px solid #e3e9ef; border-radius:12px; background:#f8fafc; }
 .member-complaint-context-card > strong { color:#26394d; font-size:12px; }
 .member-complaint-context-card > p { margin:-5px 0 0; color:#788797; font-size:11px; line-height:1.5; }
+
+
+/* Member-friendly business context and self-service guidance */
+.member-complaint-reference-summary {
+    display: grid;
+    gap: 5px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--member-complaint-border, #dfe5ec);
+    border-radius: 12px;
+    background: var(--member-complaint-surface-soft, #f7f9fc);
+}
+
+.member-complaint-reference-summary > span,
+.member-complaint-self-service-note > strong {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+.member-complaint-reference-summary > strong {
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.member-complaint-reference-summary > small {
+    color: var(--member-complaint-muted, #687386);
+    font-size: 12px;
+}
+
+.member-complaint-self-service-note {
+    display: grid;
+    gap: 7px;
+    margin: 12px 0;
+    padding: 14px;
+    border: 1px solid #b8d8ca;
+    border-radius: 12px;
+    background: #f1faf5;
+    color: #174b36;
+}
+
+.member-complaint-self-service-note p {
+    margin: 0;
+    color: #365f4d;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.member-complaint-self-service-note a {
+    width: fit-content;
+    color: #126b49;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
