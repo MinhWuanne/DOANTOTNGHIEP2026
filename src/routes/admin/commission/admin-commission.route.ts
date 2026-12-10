@@ -54,6 +54,22 @@ export async function adminCommissionRoutes(
     },
   );
 
+  // PATCH /admin/commissions/:id/pay
+  app.patch(
+    "/admin/commissions/:id/pay",
+    adminAuth,
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const commission =
+          await adminCommissionController.payCommission(params.id);
+        return reply.send({ success: true, data: commission });
+      } catch (error) {
+        return handleAdminCommissionError(reply, error);
+      }
+    },
+  );
+
   // GET /admin/commissions/:id
   app.get(
     "/admin/commissions/:id",
@@ -87,6 +103,7 @@ function handleAdminCommissionError(
     : error.message === "COMMISSION_ORDER_NOT_PAID" ? 409
     : error.message === "COMMISSION_RETURN_REQUEST_PENDING" ? 409
     : error.message === "COMMISSION_REVIEW_LOCK_ACTIVE" ? 409
+    : error.message === "COMMISSION_RETURN_REQUEST_PENDING" ? 409
     : error.message === "INVALID_COMMISSION_STATUS_TRANSITION" ? 409
     : 500;
   return reply.code(statusCode).send({
