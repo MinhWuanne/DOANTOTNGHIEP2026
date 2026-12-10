@@ -59,6 +59,7 @@ export class ReturnService {
           paymentStatus: true,
           deliveredAt: true,
           totalAmount: true,
+          commissionReviewUntil: true,
           returnRequest: {
             select: {
               id: true,
@@ -90,6 +91,13 @@ export class ReturnService {
 
       if (order.paymentStatus !== PaymentStatus.PAID) {
         throw new Error("RETURN_REQUIRES_PAID_ORDER");
+      }
+
+      if (
+        order.commissionReviewUntil &&
+        order.commissionReviewUntil.getTime() > Date.now()
+      ) {
+        throw new Error("ORDER_COMMISSION_REVIEW_LOCKED");
       }
 
       if (order.returnRequest) {
@@ -453,6 +461,7 @@ export class ReturnService {
           status: true,
           paymentStatus: true,
           paymentMethod: true,
+          commissionReviewUntil: true,
           totalAmount: true,
           deliveredAt: true,
           items: {
@@ -482,6 +491,13 @@ export class ReturnService {
 
       if (order.paymentStatus !== PaymentStatus.PAID) {
         throw new Error("RETURN_REQUIRES_PAID_ORDER");
+      }
+
+      if (
+        order.commissionReviewUntil &&
+        order.commissionReviewUntil.getTime() > Date.now()
+      ) {
+        throw new Error("ORDER_COMMISSION_REVIEW_LOCKED");
       }
 
       // --------------------------------------------------------
