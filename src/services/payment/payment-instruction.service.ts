@@ -1112,6 +1112,13 @@ export class PaymentInstructionService {
       );
 
     return prisma.$transaction(async (tx) => {
+      const lockedInstruction = await tx.$queryRaw<Array<{ id: bigint }>>`
+        SELECT id FROM payment_instructions WHERE id = ${instructionId} FOR UPDATE
+      `;
+      if (lockedInstruction.length === 0) {
+        throw new Error("PAYMENT_INSTRUCTION_NOT_FOUND");
+      }
+
       // ========================================================
       // 1. LOAD PAYMENT INSTRUCTION
       // ========================================================
@@ -1509,6 +1516,76 @@ export class PaymentInstructionService {
       throw new Error(
         "PAYMENT_INSTRUCTION_TYPE_UNSUPPORTED",
       );
+    });
+  }
+
+  // ============================================================
+  // ADMIN REJECT WALLET TOP-UP
+  // ============================================================
+
+  async rejectWalletTopUp(
+    paymentInstructionId: bigint | number,
+    input: { adminId: bigint | number; note: string },
+  ) {
+    const instructionId = BigInt(paymentInstructionId);
+    const adminId = BigInt(input.adminId);
+    const note = input.note.trim();
+
+    if (!note || note.length > 500) {
+      throw new Error("PAYMENT_INSTRUCTION_REJECTION_REASON_REQUIRED");
+    }
+
+    return prisma.$transaction(async (tx) => {
+      const lockedInstruction = await tx.$queryRaw<Array<{ id: bigint }>>`
+        SELECT id FROM payment_instructions WHERE id = ${instructionId} FOR UPDATE
+      `;
+      if (lockedInstruction.length === 0) {
+        throw new Error("PAYMENT_INSTRUCTION_NOT_FOUND");
+      }
+
+      const [instruction, admin] = await Promise.all([
+        tx.paymentInstruction.findUnique({
+          where: { id: instructionId },
+          select: { id: true, type: true, status: true, createdAt: true },
+        }),
+        tx.adminAccount.findUnique({
+          where: { id: adminId },
+          select: { id: true },
+        }),
+      ]);
+
+      if (!admin) throw new Error("ADMIN_NOT_FOUND");
+      if (!instruction) throw new Error("PAYMENT_INSTRUCTION_NOT_FOUND");
+      if (instruction.type !== PaymentInstructionType.WALLET_TOP_UP) {
+        throw new Error("PAYMENT_INSTRUCTION_TYPE_UNSUPPORTED");
+      }
+      if (instruction.status !== PaymentInstructionStatus.WAITING) {
+        throw new Error("PAYMENT_INSTRUCTION_NOT_ACTIVE");
+      }
+      if (instruction.createdAt.getTime() < Date.now() - 24 * 60 * 60 * 1000) {
+        throw new Error("PAYMENT_INSTRUCTION_OUTSIDE_SUPPORT_WINDOW");
+      }
+
+      const updated = await tx.paymentInstruction.updateMany({
+        where: {
+          id: instructionId,
+          type: PaymentInstructionType.WALLET_TOP_UP,
+          status: PaymentInstructionStatus.WAITING,
+        },
+        data: {
+          status: PaymentInstructionStatus.CANCELLED,
+          completedAt: new Date(),
+          processedByAdminId: admin.id,
+          adminNote: note,
+        },
+      });
+      if (updated.count !== 1) {
+        throw new Error("PAYMENT_INSTRUCTION_NOT_ACTIVE");
+      }
+
+      return tx.paymentInstruction.findUniqueOrThrow({
+        where: { id: instructionId },
+      });
     });
   }
 
