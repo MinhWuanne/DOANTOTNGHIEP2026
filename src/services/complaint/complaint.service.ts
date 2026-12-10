@@ -2289,6 +2289,38 @@ export class ComplaintService {
             });
 
             if (normalizedOrderResolution) {
+                // Publish the member-facing resolution update as a real chat message.
+                // This is created for both pending and completed outcomes; private notes
+                // remain in complaint history only.
+                const memberChatMessage = await tx.complaintMessage.create({
+                    data: {
+                        complaintId: ticketId,
+                        senderType: ComplaintActorType.ADMIN,
+                        senderAdminId: actorId,
+                        messageType: ComplaintMessageType.MESSAGE,
+                        content: normalizedOrderResolution.memberMessage,
+                    },
+                    select: {
+                        id: true,
+                    },
+                });
+
+                await tx.complaintHistory.create({
+                    data: {
+                        complaintId: ticketId,
+                        actorType: ComplaintActorType.ADMIN,
+                        actorAdminId: actorId,
+                        action: "ADMIN_REPLIED",
+                        oldValue: null,
+                        newValue: JSON.stringify({
+                            messageId: memberChatMessage.id.toString(),
+                            messageType: ComplaintMessageType.MESSAGE,
+                            source: "BUSINESS_RESOLUTION",
+                        }),
+                        createdAt: now,
+                    },
+                });
+
                 await tx.complaintHistory.create({
                     data: {
                         complaintId: ticketId,
