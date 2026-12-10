@@ -15,6 +15,10 @@ import {
   getPendingAdminBankTransactions,
   manuallyApproveWalletTopUp,
   rejectWalletTopUp,
+  executeAdminComplaintAccountAction,
+  executeAdminComplaintOrderAction,
+  approveAdminComplaintPayment,
+  rejectAdminComplaintPayment,
   type ActiveAdminOption,
   type AdminComplaintDetail,
   type AdminComplaintListItem,
@@ -334,6 +338,11 @@ function AdminMemberSupportPage() {
   const [withdrawalActionLoading, setWithdrawalActionLoading] = useState(false);
   const [withdrawalActionError, setWithdrawalActionError] = useState("");
   const [withdrawalRejectNote, setWithdrawalRejectNote] = useState("");
+  const [accountActionLoading, setAccountActionLoading] = useState(false);
+  const [accountActionError, setAccountActionError] = useState("");
+  const [orderActionLoading, setOrderActionLoading] = useState(false);
+  const [orderActionError, setOrderActionError] = useState("");
+  const [orderActionStatus, setOrderActionStatus] = useState("");
 
   const [pendingTopUpTransactions, setPendingTopUpTransactions] = useState<AdminPendingBankTransaction[]>([]);
   const [topUpTransactionsLoading, setTopUpTransactionsLoading] = useState(false);
@@ -421,6 +430,9 @@ function AdminMemberSupportPage() {
       );
 
       setSelectedComplaint(detail);
+      setOrderActionStatus(detail.details?.orderStatusCode ?? "");
+      setAccountActionError("");
+      setOrderActionError("");
       const walletAdjustmentHistory = [...detail.histories]
         .filter((history) => ["WALLET_ADJUSTMENT_CREATED", "WALLET_ADJUSTMENT_COMPLETED", "WALLET_ADJUSTMENT_EXPIRED"].includes(history.action))
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -544,15 +556,15 @@ function AdminMemberSupportPage() {
     try {
       setTopUpActionLoading(true);
       setTopUpTransactionsError("");
-      await manuallyApproveWalletTopUp(
+      await approveAdminComplaintPayment(
         accessToken,
-        selectedComplaint.details.reference,
+        selectedComplaint.id,
         selectedTopUpBankTransactionId,
         topUpAdminNote.trim() || undefined,
       );
       setTopUpActionCompleted(true);
-      setTopUpActionMessage("Đã xác nhận giao dịch và cộng tiền vào ví thành viên.");
-      await publishTopUpResult(accessToken, `Đã xác minh giao dịch nạp tiền ${selectedComplaint.details.referenceCode ?? ""} và cộng ${Number(selectedComplaint.details.amount ?? 0).toLocaleString("vi-VN")} VNĐ vào ví của bạn.`);
+      setTopUpActionMessage(selectedComplaint.subject === "Kiểm tra nạp tiền" ? "Đã xác nhận giao dịch và cộng tiền vào ví thành viên." : "Đã đối soát giao dịch và cập nhật trạng thái thanh toán đơn hàng.");
+      await publishTopUpResult(accessToken, selectedComplaint.subject === "Kiểm tra nạp tiền" ? `Đã xác minh giao dịch nạp tiền ${selectedComplaint.details.referenceCode ?? ""} và cộng ${Number(selectedComplaint.details.amount ?? 0).toLocaleString("vi-VN")} VNĐ vào ví của bạn.` : "Đã đối soát giao dịch ngân hàng và cập nhật trạng thái thanh toán của đơn hàng.");
       await loadComplaints();
     } catch (err) {
       setTopUpTransactionsError(err instanceof Error ? err.message : "Không thể xác nhận giao dịch nạp tiền.");
@@ -576,7 +588,7 @@ function AdminMemberSupportPage() {
     try {
       setTopUpActionLoading(true);
       setTopUpTransactionsError("");
-      await rejectWalletTopUp(accessToken, selectedComplaint.details.reference, reason);
+      await rejectAdminComplaintPayment(accessToken, selectedComplaint.id, reason);
       setTopUpActionCompleted(true);
       setTopUpActionMessage("Đã từ chối lệnh nạp tiền. Lý do đã được lưu vào lịch sử xử lý giao dịch.");
       await publishTopUpResult(accessToken, `Lệnh nạp tiền của bạn chưa được chấp nhận. Lý do: ${reason}`);
@@ -726,6 +738,58 @@ function AdminMemberSupportPage() {
     } finally {
       setAssignmentLoading(false);
     }
+  }
+
+  async function handleAccountStatusAction(action: "LOCK" | "UNLOCK") {
+    if (!selectedComplaint || selectedComplaint.category !== "ACCOUNT") return;
+    if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
+      setAccountActionError("Chỉ Admin đang phụ trách mới được thay đổi trạng thái tài khoản.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) { setAccountActionError("Phiên đăng nhập đã hết hạn."); return; }
+    try {
+      setAccountActionLoading(true);
+      setAccountActionError("");
+      const result = await executeAdminComplaintAccountAction(accessToken, selectedComplaint.id, action);
+      setSelectedComplaint((previous) => previous ? { ...previous, account: { ...previous.account, status: result.status } } : previous);
+      await loadComplaints();
+      setStatusSuccess(action === "LOCK" ? "Đã khóa tài khoản thành viên." : "Đã mở khóa tài khoản thành viên.");
+    } catch (err) {
+      setAccountActionError(err instanceof Error ? err.message : "Không thể thay đổi trạng thái tài khoản.");
+    } finally { setAccountActionLoading(false); }
+  }
+
+  async function handleOrderStatusAction(status: "CONFIRMED" | "PROCESSING" | "SHIPPING" | "DELIVERED" | "CANCELLED") {
+    if (!selectedComplaint || selectedComplaint.category !== "ORDER" || !selectedComplaint.details?.reference) return;
+    if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
+      setOrderActionError("Chỉ Admin đang phụ trách mới được cập nhật đơn hàng.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) { setOrderActionError("Phiên đăng nhập đã hết hạn."); return; }
+    const confirmed = window.confirm(
+      status === "DELIVERED"
+        ? "Xác nhận đơn hàng đã được giao thực tế? Thao tác này sẽ chốt tồn kho và có thể kích hoạt ghi nhận hoa hồng."
+        : status === "CANCELLED"
+          ? "Xác nhận hủy đơn hàng? Hệ thống sẽ giải phóng tồn kho đã giữ và hủy hướng dẫn thanh toán còn hiệu lực."
+          : `Xác nhận cập nhật trạng thái đơn hàng sang ${status}?`,
+    );
+    if (!confirmed) return;
+    try {
+      setOrderActionLoading(true);
+      setOrderActionError("");
+      const result = await executeAdminComplaintOrderAction(accessToken, selectedComplaint.id, status);
+      setOrderActionStatus(result.status);
+      setSelectedComplaint((previous) => previous ? {
+        ...previous,
+        details: previous.details ? { ...previous.details, orderStatusCode: result.status, referenceStatus: result.status } : previous.details,
+      } : previous);
+      await loadComplaints();
+      setStatusSuccess(`Đã cập nhật đơn ${result.orderNumber} sang trạng thái ${result.status}.`);
+    } catch (err) {
+      setOrderActionError(err instanceof Error ? err.message : "Không thể cập nhật trạng thái đơn hàng.");
+    } finally { setOrderActionLoading(false); }
   }
 
   async function handleCommissionAction(action: "approve" | "pay") {
@@ -2388,6 +2452,25 @@ function AdminMemberSupportPage() {
                     <strong>Ghi nhận phương án và kết quả thực tế</strong>
                     <small>Lưu kết quả tạm thời để tiếp tục theo dõi, hoặc xác nhận hoàn tất khi nghiệp vụ đã thực sự kết thúc.</small>
                   </div>
+                  {selectedComplaint.category === "ACCOUNT" && (
+                    <div className="admin-support-wallet-adjustment">
+                      <h3>Thao tác trạng thái tài khoản</h3>
+                      <p>Trạng thái hiện tại: <strong>{selectedComplaint.account.status}</strong></p>
+                      {selectedComplaint.account.status === "ACTIVE" && (
+                        <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleAccountStatusAction("LOCK")} disabled={accountActionLoading}>
+                          {accountActionLoading ? "Đang xử lý..." : "Khóa tài khoản"}
+                        </button>
+                      )}
+                      {selectedComplaint.account.status === "LOCKED" && (
+                        <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleAccountStatusAction("UNLOCK")} disabled={accountActionLoading}>
+                          {accountActionLoading ? "Đang xử lý..." : "Mở khóa tài khoản"}
+                        </button>
+                      )}
+                      {selectedComplaint.account.status === "INACTIVE" && <p>Tài khoản đang ở trạng thái không hoạt động; không thể mở khóa bằng thao tác này.</p>}
+                      <small>Thao tác được ghi vào lịch sử phiếu. Chỉ sử dụng sau khi xác minh yêu cầu và danh tính thành viên.</small>
+                      {accountActionError && <p className="admin-support-error" role="alert">{accountActionError}</p>}
+                    </div>
+                  )}
                   {selectedComplaint.category === "COMMISSION" && (
                     <div className="admin-support-wallet-adjustment">
                       <h3>Thao tác hoa hồng</h3>
@@ -2519,6 +2602,33 @@ function AdminMemberSupportPage() {
                   </button>
                 </section>
               )}
+              {selectedComplaint.category === "ORDER" && selectedComplaint.details?.orderNumber && !isComplaintClosed && (
+                <section className="admin-support-processing-data admin-support-order-data">
+                  <h3>Thao tác trạng thái đơn hàng</h3>
+                  <p>Trạng thái hiện tại: <strong>{orderActionStatus || selectedComplaint.details.orderStatusCode || "Đang cập nhật"}</strong></p>
+                  <small>Chỉ cập nhật sau khi đã xác minh với dữ liệu đơn hàng. Hệ thống hiện chưa kết nối trực tiếp hãng vận chuyển; thao tác này chỉ cập nhật vòng đời đơn hàng nội bộ.</small>
+                  <div className="admin-support-wallet-adjustment-actions">
+                    {orderActionStatus === "PENDING" && <>
+                      <button type="button" onClick={() => void handleOrderStatusAction("CONFIRMED")} disabled={orderActionLoading}>Xác nhận đơn</button>
+                      <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>
+                    </>}
+                    {orderActionStatus === "CONFIRMED" && <>
+                      <button type="button" onClick={() => void handleOrderStatusAction("PROCESSING")} disabled={orderActionLoading}>Chuyển chuẩn bị hàng</button>
+                      <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>
+                    </>}
+                    {orderActionStatus === "PROCESSING" && <>
+                      <button type="button" onClick={() => void handleOrderStatusAction("SHIPPING")} disabled={orderActionLoading}>Xác nhận bàn giao vận chuyển</button>
+                      <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>
+                    </>}
+                    {orderActionStatus === "SHIPPING" && <>
+                      <button type="button" onClick={() => void handleOrderStatusAction("DELIVERED")} disabled={orderActionLoading}>Xác nhận đã giao hàng</button>
+                      <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>
+                    </>}
+                    {["DELIVERED", "CANCELLED", "RETURNED"].includes(orderActionStatus) && <p>Đơn hàng đã ở trạng thái kết thúc; không có thao tác chuyển trạng thái thông thường.</p>}
+                  </div>
+                  {orderActionError && <p className="admin-support-error" role="alert">{orderActionError}</p>}
+                </section>
+              )}
               {selectedComplaint.category === "ORDER" && selectedComplaint.details?.orderNumber && (
                 <section className="admin-support-processing-data admin-support-order-data">
                   <h3>Thông tin đơn hàng liên quan</h3>
@@ -2562,11 +2672,11 @@ function AdminMemberSupportPage() {
               ) : (
                 <div className="admin-support-processing-empty">Phiếu chưa có dữ liệu tham chiếu được đính kèm.</div>
               )}
-{selectedComplaint?.category === "PAYMENT" && selectedComplaint.subject === "Kiểm tra nạp tiền" && selectedComplaint.details?.reference && !isComplaintClosed && (
+{selectedComplaint?.category === "PAYMENT" && selectedComplaint.details?.reference && !isComplaintClosed && (
             <section className="admin-support-topup-review">
               <div className="admin-support-business-actions-heading">
-                <span>ĐỐI SOÁT NẠP TIỀN</span>
-                <strong>Xác minh giao dịch trước khi cộng tiền</strong>
+                <span>ĐỐI SOÁT THANH TOÁN</span>
+                <strong>{selectedComplaint.subject === "Kiểm tra nạp tiền" ? "Xác minh giao dịch trước khi cộng tiền" : "Xác minh giao dịch trước khi cập nhật thanh toán đơn hàng"}</strong>
                 <small>Chỉ chọn giao dịch ngân hàng có nội dung chuyển khoản trùng khớp. Hệ thống sẽ kiểm tra lại số tiền, tài khoản nhận, thời hạn và trạng thái để ngăn ghi nhận trùng.</small>
               </div>
               {topUpActionCompleted ? (
@@ -2600,7 +2710,7 @@ function AdminMemberSupportPage() {
                     placeholder="Ghi chú đối soát (không bắt buộc)"
                     disabled={topUpActionLoading}
                   />
-                  <div className="admin-support-topup-reject">
+                  {selectedComplaint.subject === "Kiểm tra nạp tiền" && <div className="admin-support-topup-reject">
                     <textarea
                       rows={2}
                       value={topUpRejectReason}
@@ -2608,7 +2718,7 @@ function AdminMemberSupportPage() {
                       placeholder="Lý do từ chối nếu giao dịch không hợp lệ..."
                       disabled={topUpActionLoading}
                     />
-                  </div>
+                  </div>}
                   {topUpTransactionsError && <p role="alert" className="admin-support-error">{topUpTransactionsError}</p>}
                   <div className="admin-support-topup-actions">
                     <button
@@ -2618,14 +2728,14 @@ function AdminMemberSupportPage() {
                     >
                       {topUpActionLoading ? "Đang xử lý..." : "Xác nhận và cộng tiền"}
                     </button>
-                    <button
+                    {selectedComplaint.subject === "Kiểm tra nạp tiền" && <button
                       type="button"
                       className="admin-support-topup-reject-button"
                       onClick={() => void handleRejectTopUp()}
                       disabled={topUpActionLoading}
                     >
                       Từ chối giao dịch
-                    </button>
+                    </button>}
                   </div>
                 </>
               )}
