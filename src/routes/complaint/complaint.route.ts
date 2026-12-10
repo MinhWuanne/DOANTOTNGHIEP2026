@@ -87,6 +87,26 @@ export async function complaintRoutes(
     },
   );
 
+  // GET /complaints/context?category=ORDER
+  // Return only records owned by the authenticated account.
+  app.get(
+    "/complaints/context",
+    { preHandler: [authMiddleware] },
+    async (request, reply) => {
+      try {
+        const auth = request.auth!;
+        const query = request.query as { category?: string };
+        if (!query.category || !["ORDER", "PAYMENT", "RETURN", "WALLET", "COMMISSION", "WITHDRAWAL", "REF", "ACCOUNT", "FEEDBACK", "OTHER"].includes(query.category)) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_INVALID_CATEGORY" });
+        }
+        const references = await complaintController.listMemberReferences(auth.accountId, auth.platform, query.category);
+        return reply.send({ success: true, data: references });
+      } catch (error) {
+        return handleComplaintError(reply, error);
+      }
+    },
+  );
+
   // GET /complaints/attachments/:attachmentId
   app.get(
     "/complaints/attachments/:attachmentId",
