@@ -465,6 +465,25 @@ export async function complaintRoutes(
     },
   );
 
+  // DELETE /admin/complaints/:id/assignments/:adminId
+  app.delete(
+    "/admin/complaints/:id/assignments/:adminId",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string; adminId: string };
+        if (!/^[1-9]\\d*$/.test(params.id) || !/^[1-9]\\d*$/.test(params.adminId)) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_INVALID_ID" });
+        }
+        const auth = request.adminAuth!;
+        const result = await complaintController.unassignAdmin(params.id, params.adminId, auth.adminId);
+        return reply.send({ success: true, data: result });
+      } catch (error) {
+        return handleComplaintError(reply, error);
+      }
+    },
+  );
+
   // POST /admin/complaints/:id/messages
   app.post(
     "/admin/complaints/:id/messages",
@@ -779,6 +798,7 @@ function handleComplaintError(
 
     COMPLAINT_INVALID_MESSAGE_TYPE: 400,
     COMPLAINT_ADMIN_NOT_ASSIGNED: 403,
+    COMPLAINT_LAST_ASSIGNEE_REQUIRED: 409,
 
     COMPLAINT_MESSAGE_NOT_FOUND: 404,
     COMPLAINT_MESSAGE_NOT_RECALLABLE: 400,
