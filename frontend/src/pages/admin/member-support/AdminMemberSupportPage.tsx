@@ -15,10 +15,11 @@ import {
   getPendingAdminBankTransactions,
   manuallyApproveWalletTopUp,
   rejectWalletTopUp,
-  type type ActiveAdminOption,
+  type ActiveAdminOption,
   type AdminComplaintDetail,
   type AdminComplaintListItem,
-  type AdminPendingBankTransaction } from "../../../services/api/admin-complaint.api";
+  type AdminPendingBankTransaction,
+} from "../../../services/api/admin-complaint.api";
 
 import { getAccessToken } from "../../../utils/auth";
 import "./AdminMemberSupportPage.css";
