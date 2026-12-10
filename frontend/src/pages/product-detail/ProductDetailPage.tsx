@@ -52,6 +52,17 @@ function getAvailableQuantity(
   );
 }
 
+
+const PRODUCT_SIZES = ["XXXS", "XXS", "XXXL", "3XL", "XXL", "2XL", "XL", "XS", "S", "M", "L", "4XL", "5XL"];
+
+function parseProductVariantName(variant: ProductVariant) {
+  const value = (variant.name ?? "").trim() || variant.sku;
+  const match = value.match(/^(.*?)\\s*[-–—]\\s*(XXXS|XXS|XXXL|3XL|XXL|2XL|XL|XS|S|M|L|4XL|5XL)$/i);
+  if (match) return { color: match[1].trim(), size: match[2].toUpperCase() };
+  if (PRODUCT_SIZES.includes(value.toUpperCase())) return { color: "", size: value.toUpperCase() };
+  return { color: value, size: "" };
+}
+
 function getVariantLabel(
   variant: ProductVariant,
 ): string {
@@ -64,8 +75,11 @@ export default function ProductDetailPage() {
 
   const [product, setProduct] =
     useState<StorefrontProduct | null>(null);
-  const [selectedVariantId, setSelectedVariantId] =
-    useState("");
+  const [selectedVariantId, setSelectedVariantId] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
+  const [selectedSize, setSelectedSize] = useState("");
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [zoomImage, setZoomImage] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] =
     useState(0);
   const [loading, setLoading] = useState(true);
@@ -108,9 +122,11 @@ export default function ProductDetailPage() {
             (variant) => getAvailableQuantity(variant) > 0,
           );
 
-        setSelectedVariantId(
-          (firstAvailableVariant ?? result.variants[0])?.id ?? "",
-        );
+        const initialVariant = firstAvailableVariant ?? result.variants[0];
+        setSelectedVariantId(initialVariant?.id ?? "");
+        const initialOptions = initialVariant ? parseProductVariantName(initialVariant) : { color: "", size: "" };
+        setSelectedColor(initialOptions.color);
+        setSelectedSize(initialOptions.size);
       } catch {
         if (!cancelled) {
           setError(
@@ -131,13 +147,32 @@ export default function ProductDetailPage() {
     };
   }, [slug]);
 
-  const selectedVariant = useMemo(
-    () =>
-      product?.variants.find(
-        (variant) => variant.id === selectedVariantId,
-      ) ?? null,
-    [product, selectedVariantId],
+  const parsedVariants = useMemo(
+    () => (product?.variants ?? []).map((variant) => ({
+      variant,
+      ...parseProductVariantName(variant),
+    })),
+    [product],
   );
+
+  const colorOptions = useMemo(
+    () => [...new Set(parsedVariants.map((item) => item.color).filter(Boolean))],
+    [parsedVariants],
+  );
+
+  const sizeOptions = useMemo(
+    () => [...new Set(parsedVariants.map((item) => item.size).filter(Boolean))]
+      .sort((a, b) => PRODUCT_SIZES.indexOf(a) - PRODUCT_SIZES.indexOf(b)),
+    [parsedVariants],
+  );
+
+  const selectedVariant = useMemo(() => {
+    const match = parsedVariants.find((item) =>
+      (!colorOptions.length || item.color === selectedColor) &&
+      (!sizeOptions.length || item.size === selectedSize)
+    );
+    return match?.variant ?? product?.variants.find((variant) => variant.id === selectedVariantId) ?? null;
+  }, [parsedVariants, colorOptions.length, sizeOptions.length, selectedColor, selectedSize, product, selectedVariantId]);
 
   const images = useMemo(() => {
     if (!product) {
@@ -322,17 +357,17 @@ export default function ProductDetailPage() {
             >
               <div className="product-detail-main-image">
                 {images.length > 0 ? (
-                  <img
-                    src={getImageUrl(
-                      images[
-                        Math.min(
-                          selectedImageIndex,
-                          images.length - 1,
-                        )
-                      ].url,
-                    )}
-                    alt={product.name}
-                  />
+                  <>
+                    <button type="button" className="product-detail-zoom-trigger"
+                      onClick={() => setZoomImage(true)} aria-label="Phóng to hình ảnh">
+                      <span>Phóng to</span>
+                    </button>
+                    <img
+                      src={getImageUrl(images[Math.min(selectedImageIndex, images.length - 1)].url)}
+                      alt={product.name}
+                      onClick={() => setZoomImage(true)}
+                    />
+                  </>
                 ) : (
                   <div className="product-detail-image-placeholder">
                     <span>ICON DENIM</span>
@@ -407,57 +442,85 @@ export default function ProductDetailPage() {
 
               <div className="product-detail-divider" />
 
-              <div className="product-detail-variant-section">
-                <div className="product-detail-section-heading">
-                  <h2>Phiên bản sản phẩm</h2>
+              {product.variants.length > 0 && (
+                <div className="product-detail-variant-section">
+                  {colorOptions.length > 0 && (
+                    <>
+                      <div className="product-detail-section-heading">
+                        <h2>Màu sắc</h2>
+                        <span>{selectedColor || "Chọn màu"}</span>
+                      </div>
+                      <div className="product-detail-variants">
+                        {colorOptions.map((color) => (
+                          <button key={color} type="button"
+                            className={`product-detail-variant ${selectedColor === color ? "is-selected" : ""}`}
+                            onClick={() => {
+                              const next = parsedVariants.find((item) => item.color === color &&
+                                (!sizeOptions.length || item.size === selectedSize)) ??
+                                parsedVariants.find((item) => item.color === color);
+                              setSelectedColor(color);
+                              if (next) {
+                                setSelectedSize(next.size);
+                                setSelectedVariantId(next.variant.id);
+                              }
+                              setSelectedImageIndex(0);
+                              setCartMessage("");
+                            }} aria-pressed={selectedColor === color}>
+                            <span>{color}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  {sizeOptions.length > 0 && (
+                    <>
+                      <div className="product-detail-section-heading product-detail-size-heading">
+                        <h2>Kích cỡ</h2>
+                        <button type="button" className="product-detail-size-guide-link"
+                          onClick={() => setShowSizeGuide((value) => !value)}>
+                          {showSizeGuide ? "Đóng hướng dẫn" : "Hướng dẫn chọn size"}
+                        </button>
+                      </div>
+                      <div className="product-detail-variants">
+                        {sizeOptions.map((size) => {
+                          const matching = parsedVariants.find((item) =>
+                            item.size === size && (!colorOptions.length || item.color === selectedColor));
+                          const disabled = !matching;
+                          return (
+                            <button key={size} type="button" disabled={disabled}
+                              className={`product-detail-variant ${selectedSize === size ? "is-selected" : ""} ${disabled ? "is-out-of-stock" : ""}`}
+                              onClick={() => {
+                                if (!matching) return;
+                                setSelectedSize(size);
+                                setSelectedVariantId(matching.variant.id);
+                                setCartMessage("");
+                              }} aria-pressed={selectedSize === size}>
+                              <span>{size}</span>
+                              {matching && getAvailableQuantity(matching.variant) <= 0 && <small>Hết hàng</small>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {showSizeGuide && (
+                        <div className="product-detail-size-guide">
+                          <strong>Bảng kích cỡ đang áp dụng</strong>
+                          <p>Chọn một trong các size có sẵn bên dưới. Số đo chi tiết theo từng mẫu sẽ được cửa hàng cập nhật riêng để tránh sai lệch giữa các dòng sản phẩm.</p>
+                          <div className="product-detail-size-guide-list">
+                            {sizeOptions.map((size) => <span key={size}>{size}</span>)}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
 
                   {selectedVariant && (
-                    <span>{getVariantLabel(selectedVariant)}</span>
+                    <p className="product-detail-selected-variant">
+                      Đang chọn: <strong>{getVariantLabel(selectedVariant)}</strong>
+                    </p>
                   )}
                 </div>
-
-                {product.variants.length > 0 ? (
-                  <div className="product-detail-variants">
-                    {product.variants.map((variant) => {
-                      const quantity =
-                        getAvailableQuantity(variant);
-                      const isSelected =
-                        variant.id === selectedVariantId;
-
-                      return (
-                        <button
-                          key={variant.id}
-                          type="button"
-                          className={`product-detail-variant ${isSelected ? "is-selected" : ""
-                            } ${quantity === 0
-                              ? "is-out-of-stock"
-                              : ""
-                            }`}
-                          onClick={() => {
-                            setSelectedVariantId(variant.id);
-                            setCartMessage("");
-                          }}
-                          aria-pressed={isSelected}
-                          title={
-                            quantity === 0
-                              ? `${getVariantLabel(variant)} - Hết hàng`
-                              : getVariantLabel(variant)
-                          }
-                        >
-                          <span>{getVariantLabel(variant)}</span>
-                          {quantity === 0 && (
-                            <small>Hết hàng</small>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="product-detail-no-variants">
-                    Sản phẩm hiện chưa có phiên bản khả dụng.
-                  </p>
-                )}
-              </div>
+              )}
 
               <div className="product-detail-stock">
                 <span
@@ -551,6 +614,14 @@ export default function ProductDetailPage() {
         )}
       </main>
 
+      {zoomImage && images.length > 0 && (
+        <div className="product-detail-image-zoom" role="dialog" aria-modal="true"
+          aria-label="Ảnh sản phẩm phóng to" onClick={() => setZoomImage(false)}>
+          <button type="button" aria-label="Đóng ảnh phóng to" onClick={() => setZoomImage(false)}>×</button>
+          <img src={getImageUrl(images[Math.min(selectedImageIndex, images.length - 1)].url)}
+            alt={product?.name ?? "Ảnh sản phẩm"} onClick={(event) => event.stopPropagation()} />
+        </div>
+      )}
 
     </div>
   );
