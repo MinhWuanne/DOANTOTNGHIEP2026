@@ -14,6 +14,7 @@ import {
   downloadAdminComplaintAttachment,
   getPendingAdminBankTransactions,
   executeAdminComplaintAccountAction,
+  updateAdminComplaintAccountProfile,
   executeAdminComplaintOrderAction,
   approveAdminComplaintPayment,
   rejectAdminComplaintPayment,
@@ -338,6 +339,9 @@ function AdminMemberSupportPage() {
   const [withdrawalRejectNote, setWithdrawalRejectNote] = useState("");
   const [accountActionLoading, setAccountActionLoading] = useState(false);
   const [accountActionError, setAccountActionError] = useState("");
+  const [accountFullName, setAccountFullName] = useState("");
+  const [accountEmail, setAccountEmail] = useState("");
+  const [accountPhone, setAccountPhone] = useState("");
   const [orderActionLoading, setOrderActionLoading] = useState(false);
   const [orderActionError, setOrderActionError] = useState("");
   const [orderActionStatus, setOrderActionStatus] = useState("");
@@ -430,6 +434,9 @@ function AdminMemberSupportPage() {
       setSelectedComplaint(detail);
       setOrderActionStatus(detail.details?.orderStatusCode ?? "");
       setAccountActionError("");
+      setAccountFullName(detail.account.person.fullName ?? "");
+      setAccountEmail(detail.account.email ?? "");
+      setAccountPhone(detail.account.phone ?? "");
       setOrderActionError("");
       const walletAdjustmentHistory = [...detail.histories]
         .filter((history) => ["WALLET_ADJUSTMENT_CREATED", "WALLET_ADJUSTMENT_COMPLETED", "WALLET_ADJUSTMENT_EXPIRED"].includes(history.action))
@@ -736,6 +743,42 @@ function AdminMemberSupportPage() {
     } finally {
       setAssignmentLoading(false);
     }
+  }
+
+  async function handleUpdateAccountProfile() {
+    if (!selectedComplaint || selectedComplaint.category !== "ACCOUNT") return;
+    if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
+      setAccountActionError("Chỉ Admin đang phụ trách mới được cập nhật hồ sơ tài khoản.");
+      return;
+    }
+    if (!accountFullName.trim() && !accountEmail.trim() && !accountPhone.trim()) {
+      setAccountActionError("Nhập ít nhất một thông tin cần cập nhật.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) { setAccountActionError("Phiên đăng nhập đã hết hạn."); return; }
+    try {
+      setAccountActionLoading(true);
+      setAccountActionError("");
+      const result = await updateAdminComplaintAccountProfile(accessToken, selectedComplaint.id, {
+        ...(accountFullName.trim() ? { fullName: accountFullName.trim() } : {}),
+        ...(accountEmail.trim() ? { email: accountEmail.trim() } : {}),
+        ...(accountPhone.trim() ? { phone: accountPhone.trim() } : {}),
+      });
+      setSelectedComplaint((previous) => previous ? {
+        ...previous,
+        account: {
+          ...previous.account,
+          email: result.email,
+          phone: result.phone,
+          person: { fullName: result.fullName },
+        },
+      } : previous);
+      setStatusSuccess("Đã cập nhật thông tin hồ sơ tài khoản và lưu lịch sử.");
+      await loadComplaints();
+    } catch (err) {
+      setAccountActionError(err instanceof Error ? err.message : "Không thể cập nhật hồ sơ tài khoản.");
+    } finally { setAccountActionLoading(false); }
   }
 
   async function handleAccountStatusAction(action: "LOCK" | "UNLOCK") {
@@ -2454,6 +2497,15 @@ function AdminMemberSupportPage() {
                     <div className="admin-support-wallet-adjustment">
                       <h3>Thao tác trạng thái tài khoản</h3>
                       <p>Trạng thái hiện tại: <strong>{selectedComplaint.account.status}</strong></p>
+                      <label htmlFor="support-account-full-name">Họ và tên</label>
+                      <input id="support-account-full-name" value={accountFullName} onChange={(event) => setAccountFullName(event.target.value)} disabled={accountActionLoading} />
+                      <label htmlFor="support-account-email">Email</label>
+                      <input id="support-account-email" type="email" value={accountEmail} onChange={(event) => setAccountEmail(event.target.value)} disabled={accountActionLoading} />
+                      <label htmlFor="support-account-phone">Số điện thoại</label>
+                      <input id="support-account-phone" value={accountPhone} onChange={(event) => setAccountPhone(event.target.value)} disabled={accountActionLoading} />
+                      <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleUpdateAccountProfile()} disabled={accountActionLoading}>
+                        {accountActionLoading ? "Đang cập nhật..." : "Lưu thay đổi hồ sơ"}
+                      </button>
                       {selectedComplaint.account.status === "ACTIVE" && (
                         <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleAccountStatusAction("LOCK")} disabled={accountActionLoading}>
                           {accountActionLoading ? "Đang xử lý..." : "Khóa tài khoản"}
