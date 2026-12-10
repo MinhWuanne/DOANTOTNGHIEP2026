@@ -25,6 +25,7 @@ import MemberCheckoutPage from "./pages/member/MemberCheckoutPage";
 import StorefrontLayout from "./layouts/StorefrontLayout";
 
 import ProductDetailPage from "./pages/product-detail/ProductDetailPage";
+import SupportArticlePage from "./pages/support/SupportArticlePage";
 
 import FranchiseHomePage from "./pages/franchise/FranchiseHomePage";
 import FranchiseNetworkPage from "./pages/franchise/FranchiseNetworkPage";
@@ -172,6 +173,15 @@ function App() {
             element={
               <StorefrontLayout>
                 <ProductsPage />
+              </StorefrontLayout>
+            }
+          />
+
+          <Route
+            path="/help/:slug"
+            element={
+              <StorefrontLayout>
+                <SupportArticlePage />
               </StorefrontLayout>
             }
           />
