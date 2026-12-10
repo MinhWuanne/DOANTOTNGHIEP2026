@@ -593,10 +593,16 @@ function AdminMemberSupportPage() {
         topUpAdminNote.trim() || undefined,
       );
       const successMessage = selectedComplaint.subject === "Kiểm tra nạp tiền" ? "Đã xác nhận giao dịch và cộng tiền vào ví thành viên." : "Đã đối soát giao dịch và cập nhật trạng thái thanh toán đơn hàng.";
-      await loadComplaintDetail(selectedComplaint.id);
       setTopUpActionCompleted(true);
       setTopUpActionMessage(successMessage);
       await loadComplaints();
+      try {
+        await loadComplaintDetail(selectedComplaint.id);
+        setTopUpActionCompleted(true);
+        setTopUpActionMessage(successMessage);
+      } catch {
+        setTopUpTransactionsError("Giao dịch đã được xác nhận thành công, nhưng không thể tải lại chi tiết phiếu. Hãy làm mới trang để đồng bộ.");
+      }
       try {
         await publishTopUpResult(accessToken, selectedComplaint.subject === "Kiểm tra nạp tiền" ? `Đã xác minh giao dịch nạp tiền ${selectedComplaint.details.referenceCode ?? ""} và cộng ${Number(selectedComplaint.details.amount ?? 0).toLocaleString("vi-VN")} VNĐ vào ví của bạn.` : "Đã đối soát giao dịch ngân hàng và cập nhật trạng thái thanh toán của đơn hàng.");
       } catch {
@@ -625,10 +631,16 @@ function AdminMemberSupportPage() {
       setTopUpActionLoading(true);
       setTopUpTransactionsError("");
       await rejectAdminComplaintPayment(accessToken, selectedComplaint.id, reason);
-      await loadComplaintDetail(selectedComplaint.id);
       setTopUpActionCompleted(true);
       setTopUpActionMessage("Đã từ chối lệnh nạp tiền. Lý do đã được lưu vào lịch sử xử lý giao dịch.");
       await loadComplaints();
+      try {
+        await loadComplaintDetail(selectedComplaint.id);
+        setTopUpActionCompleted(true);
+        setTopUpActionMessage("Đã từ chối lệnh nạp tiền. Lý do đã được lưu vào lịch sử xử lý giao dịch.");
+      } catch {
+        setTopUpTransactionsError("Lệnh nạp tiền đã bị từ chối thành công, nhưng không thể tải lại chi tiết phiếu. Hãy làm mới trang để đồng bộ.");
+      }
       try {
         await publishTopUpResult(accessToken, `Lệnh nạp tiền của bạn chưa được chấp nhận. Lý do: ${reason}`);
       } catch {
