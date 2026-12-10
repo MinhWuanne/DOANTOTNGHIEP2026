@@ -502,7 +502,7 @@ export async function executeAdminComplaintAccountAction(
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify({ action }),
   });
-  return parseResponse(response, "COMPLAINT_ACCOUNT_ACTION_FAILED");
+  return parseResponse<{ accountId: string; status: "ACTIVE" | "LOCKED" }>(response, "COMPLAINT_ACCOUNT_ACTION_FAILED");
 }
 
 export async function executeAdminComplaintOrderAction(
@@ -515,7 +515,7 @@ export async function executeAdminComplaintOrderAction(
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify({ status }),
   });
-  return parseResponse(response, "COMPLAINT_ORDER_ACTION_FAILED");
+  return parseResponse<{ orderId: string; orderNumber: string; status: string }>(response, "COMPLAINT_ORDER_ACTION_FAILED");
 }
 
 export async function approveAdminComplaintPayment(
@@ -529,7 +529,7 @@ export async function approveAdminComplaintPayment(
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify({ bankTransactionId, note }),
   });
-  return parseResponse(response, "COMPLAINT_PAYMENT_APPROVAL_FAILED");
+  return parseResponse<unknown>(response, "COMPLAINT_PAYMENT_APPROVAL_FAILED");
 }
 
 export async function rejectAdminComplaintPayment(
@@ -542,5 +542,5 @@ export async function rejectAdminComplaintPayment(
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify({ note }),
   });
-  return parseResponse(response, "COMPLAINT_PAYMENT_REJECTION_FAILED");
+  return parseResponse<unknown>(response, "COMPLAINT_PAYMENT_REJECTION_FAILED");
 }
