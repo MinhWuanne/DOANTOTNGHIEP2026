@@ -196,6 +196,8 @@ function AdminMemberSupportPage() {
   const [detailError, setDetailError] = useState("");
   const [showEarlierMessages, setShowEarlierMessages] = useState(false);
   const [showProcessingModal, setShowProcessingModal] = useState(false);
+  const [showTicketInfo, setShowTicketInfo] = useState(false);
+  const [showActivityHistory, setShowActivityHistory] = useState(false);
   const [showClosedHistory, setShowClosedHistory] = useState(false);
 
   const [activeAdmins, setActiveAdmins] = useState<ActiveAdminOption[]>([]);
