@@ -714,10 +714,6 @@ export class PaymentInstructionService {
         instruction.type ===
         PaymentInstructionType.WALLET_TOP_UP
       ) {
-        if (instruction.createdAt.getTime() < Date.now() - 24 * 60 * 60 * 1000) {
-          throw new Error("PAYMENT_INSTRUCTION_OUTSIDE_SUPPORT_WINDOW");
-        }
-
         const wallet =
           await tx.wallet.findUnique({
             where: {
@@ -1426,6 +1422,10 @@ export class PaymentInstructionService {
         instruction.type ===
         PaymentInstructionType.WALLET_TOP_UP
       ) {
+        if (instruction.createdAt.getTime() < Date.now() - 24 * 60 * 60 * 1000) {
+          throw new Error("PAYMENT_INSTRUCTION_OUTSIDE_SUPPORT_WINDOW");
+        }
+
         const wallet =
           await tx.wallet.findUnique({
             where: {
