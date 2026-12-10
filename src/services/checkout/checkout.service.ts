@@ -8,6 +8,7 @@ import {
   ProductStatus,
   UserStatus,
   WalletTransactionType,
+  PointsTransactionType,
 } from "../../generated/prisma/enums.js";
 import { inventoryService } from "../inventory/inventory.service.js";
 
@@ -29,6 +30,7 @@ export interface CheckoutInput {
   discount?: Prisma.Decimal | number | string;
 
   paymentMethod?: PaymentMethod;
+  redeemPoints?: number;
 }
 
 export class CheckoutService {
@@ -175,13 +177,34 @@ export class CheckoutService {
        */
       const shippingFee = DEFAULT_SHIPPING_FEE;
 
-      const discount = subtotal
+      const baseDiscount = subtotal
         .mul(DEFAULT_DISCOUNT_RATE)
         .toDecimalPlaces(2);
 
-      const totalAmount = subtotal
-        .add(shippingFee)
-        .sub(discount);
+      const redeemPoints = input.redeemPoints ?? 0;
+      if (!Number.isInteger(redeemPoints) || redeemPoints < 0 ||
+          (redeemPoints > 0 && (redeemPoints < 500 || redeemPoints % 100 !== 0))) {
+        throw new Error("INVALID_POINTS_REDEMPTION");
+      }
+      const pointsDiscount = new Prisma.Decimal(redeemPoints * 100);
+      const maxPointsDiscount = subtotal.mul(0.20).toDecimalPlaces(0, Prisma.Decimal.ROUND_DOWN);
+      if (pointsDiscount.greaterThan(maxPointsDiscount)) {
+        throw new Error("POINTS_REDEMPTION_LIMIT_EXCEEDED");
+      }
+
+      let pointsAccountId: bigint | null = null;
+      let pointsBalanceBefore = 0;
+      if (redeemPoints > 0) {
+        const pointsAccount = await tx.pointsAccount.findUnique({ where: { accountId } });
+        if (!pointsAccount || pointsAccount.balance < redeemPoints) {
+          throw new Error("INSUFFICIENT_LOYALTY_POINTS");
+        }
+        pointsAccountId = pointsAccount.id;
+        pointsBalanceBefore = pointsAccount.balance;
+      }
+
+      const discount = baseDiscount.add(pointsDiscount);
+      const totalAmount = subtotal.add(shippingFee).sub(discount);
 
       /*
        * WALLET PAYMENT
@@ -274,6 +297,8 @@ export class CheckoutService {
           subtotal,
           shippingFee,
           discount,
+          pointsRedeemed: redeemPoints,
+          pointsDiscount,
           totalAmount,
           items: {
             create: orderItemsData.map((item) => ({
@@ -296,6 +321,28 @@ export class CheckoutService {
           },
         },
       });
+
+      if (redeemPoints > 0 && pointsAccountId !== null) {
+        const updatedPoints = await tx.pointsAccount.updateMany({
+          where: { id: pointsAccountId, balance: { gte: redeemPoints } },
+          data: {
+            balance: { decrement: redeemPoints },
+            lifetimeSpent: { increment: redeemPoints },
+          },
+        });
+        if (updatedPoints.count !== 1) throw new Error("INSUFFICIENT_LOYALTY_POINTS");
+        await tx.pointsTransaction.create({
+          data: {
+            pointsAccountId,
+            type: PointsTransactionType.REDEEM,
+            pointsDelta: -redeemPoints,
+            balanceBefore: pointsBalanceBefore,
+            balanceAfter: pointsBalanceBefore - redeemPoints,
+            referenceOrderId: order.id,
+            description: `Đổi ${redeemPoints} điểm cho đơn hàng #${order.id.toString()}`,
+          },
+        });
+      }
 
       /*
        * Create WalletTransaction only after Order
