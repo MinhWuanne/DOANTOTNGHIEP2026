@@ -411,6 +411,38 @@ function AdminMemberSupportPage() {
       );
 
       setSelectedComplaint(detail);
+      const walletAdjustmentHistory = [...detail.histories]
+        .filter((history) => ["WALLET_ADJUSTMENT_CREATED", "WALLET_ADJUSTMENT_COMPLETED"].includes(history.action))
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      const completedWalletAdjustment = walletAdjustmentHistory.find((history) => history.action === "WALLET_ADJUSTMENT_COMPLETED");
+      const latestWalletAdjustmentCreated = walletAdjustmentHistory.find((history) => history.action === "WALLET_ADJUSTMENT_CREATED");
+      const latestWalletAdjustment = completedWalletAdjustment ?? latestWalletAdjustmentCreated;
+      if (latestWalletAdjustment?.newValue) {
+        try {
+          const adjustment = JSON.parse(latestWalletAdjustment.newValue) as {
+            ticketCode?: string; direction?: "CREDIT" | "DEBIT"; amount?: string;
+            reason?: typeof walletAdjustmentReason; note?: string | null; expiresAt?: string;
+          };
+          setWalletAdjustmentTicketCode(adjustment.ticketCode ?? "");
+          setWalletAdjustmentDirection(adjustment.direction ?? "CREDIT");
+          setWalletAdjustmentAmount(adjustment.amount ?? "");
+          setWalletAdjustmentReason(adjustment.reason ?? "MEMBER_COMPLAINT");
+          setWalletAdjustmentNote(adjustment.note ?? "");
+          setWalletAdjustmentStatus(
+            completedWalletAdjustment
+              ? "COMPLETED"
+              : adjustment.expiresAt && new Date(adjustment.expiresAt).getTime() <= Date.now()
+                ? "EXPIRED"
+                : "PENDING",
+          );
+        } catch {
+          setWalletAdjustmentTicketCode("");
+          setWalletAdjustmentStatus("");
+        }
+      } else {
+        setWalletAdjustmentTicketCode("");
+        setWalletAdjustmentStatus("");
+      }
       if (detail.category === "PAYMENT" && detail.subject === "Kiểm tra nạp tiền" && detail.details?.reference) {
         setTopUpTransactionsLoading(true);
         try {
@@ -734,6 +766,14 @@ function AdminMemberSupportPage() {
     const options = getBusinessResolutionOptions(selectedComplaint.category, selectedComplaint.subject);
     const outcome = options.find((option) => option.value === orderResolutionOutcome);
     if (!outcome) { setOrderResolutionError("Vui lòng chọn kết quả xử lý."); return; }
+    if (
+      selectedComplaint.category === "WALLET" &&
+      orderResolutionExecution === "COMPLETED" &&
+      walletAdjustmentStatus === "PENDING"
+    ) {
+      setOrderResolutionError("Phiếu điều chỉnh ví vẫn đang chờ xác nhận. Hãy xác nhận hoặc đợi phiếu hết hạn trước khi hoàn tất khiếu nại.");
+      return;
+    }
     if (
       selectedComplaint.category === "WALLET" &&
       ["ADJUSTMENT_MADE", "BALANCE_CORRECTED", "TRANSACTION_REVERSED"].includes(outcome.value) &&
