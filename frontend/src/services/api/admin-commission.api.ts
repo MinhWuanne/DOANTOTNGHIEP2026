@@ -126,7 +126,7 @@ async function runAdminCommissionAction(
   action: "approve" | "pay",
 ): Promise<AdminCommission> {
   const response = await fetch(
-    `${API_BASE_URL}/commissions/${encodeURIComponent(commissionId)}/${action}`,
+    `${API_BASE_URL}/admin/commissions/${encodeURIComponent(commissionId)}/${action}`,
     {
       method: "PATCH",
       headers: { Authorization: `Bearer ${accessToken}` },
