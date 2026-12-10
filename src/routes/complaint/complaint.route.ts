@@ -434,7 +434,7 @@ export async function complaintRoutes(
     async (request, reply) => {
       try {
         const params = request.params as { id: string };
-        const body = request.body as { fullName?: string; email?: string; phone?: string };
+        const body = (request.body ?? {}) as { fullName?: string; email?: string; phone?: string };
         if (!/^[1-9]\d*$/.test(params.id)) {
           return reply.code(400).send({ success: false, error: "COMPLAINT_INVALID_ID" });
         }
@@ -983,6 +983,8 @@ function handleComplaintError(
     COMPLAINT_ACCOUNT_PROFILE_FIELDS_REQUIRED: 400,
     COMPLAINT_ACCOUNT_PROFILE_INVALID: 400,
     COMPLAINT_ACCOUNT_CONTACT_DUPLICATE: 409,
+    COMPLAINT_ACCOUNT_PROFILE_NOT_UPDATED: 409,
+    COMPLAINT_ACCOUNT_ACCESS_NOT_RESTORED: 409,
     ACCOUNT_NOT_FOUND: 404,
     ACCOUNT_NOT_ACTIVE: 409,
     ACCOUNT_NOT_LOCKED: 409,
