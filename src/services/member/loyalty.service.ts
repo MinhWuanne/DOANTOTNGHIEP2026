@@ -265,7 +265,7 @@ export class LoyaltyService {
         where: { id: account.id },
         data: {
           balance: after,
-          ...(delta > 0 ? { lifetimeEarned: { increment: delta } } : { lifetimeSpent: { increment: -delta } }),
+          ...(delta > 0 ? { lifetimeEarned: { increment: delta } } : {}),
         },
       });
       const adjustment = await tx.pointsTransaction.create({
