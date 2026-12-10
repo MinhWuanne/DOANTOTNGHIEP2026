@@ -185,16 +185,9 @@ export class ComplaintService {
             });
             return rows.map((row) => ({ value: row.id.toString(), label: `Hoa hồng từ đơn ${row.order.orderNumber} · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
         }
-        if (category === "REF") {
-            const [profile, relationship] = await Promise.all([
-                prisma.memberProfile.findUnique({ where: { accountId: id }, select: { id: true, referralCode: true } }),
-                prisma.referralRelationship.findUnique({ where: { targetAccountId: id }, select: { id: true, sourceType: true, createdAt: true, sourceAccount: { select: { person: { select: { fullName: true } } } } } }),
-            ]);
-            return [
-                ...(profile ? [{ value: profile.id.toString(), label: `Mã giới thiệu của bạn: ${profile.referralCode}`, amount: "" }] : []),
-                ...(relationship ? [{ value: relationship.id.toString(), label: `Liên kết giới thiệu · ${relationship.sourceType} · ${relationship.sourceAccount?.person.fullName ?? "Chưa có người giới thiệu"}`, amount: "", occurredAt: relationship.createdAt.toISOString() }] : []),
-            ];
-        }
+        // Referral ancestry and referral codes are private account metadata.
+        // Complaint context must never disclose them to the referred member.
+        if (category === "REF") return [];
         return [];
     }
 
@@ -230,13 +223,6 @@ export class ComplaintService {
         else if (category === "WALLET") exists = !!(await prisma.walletTransaction.findFirst({ where: { id: recordId, wallet: { accountId } }, select: { id: true } }));
         else if (category === "WITHDRAWAL") exists = !!(await prisma.withdrawalRequest.findFirst({ where: { id: recordId, wallet: { accountId } }, select: { id: true } }));
         else if (category === "COMMISSION") exists = !!(await prisma.commissionTransaction.findFirst({ where: { id: recordId, accountId, platform }, select: { id: true } }));
-        else if (category === "REF") {
-            const [profile, relationship] = await Promise.all([
-                prisma.memberProfile.findFirst({ where: { id: recordId, accountId }, select: { id: true } }),
-                prisma.referralRelationship.findFirst({ where: { id: recordId, targetAccountId: accountId }, select: { id: true } }),
-            ]);
-            exists = !!profile || !!relationship;
-        }
         if (!exists) throw new Error("COMPLAINT_REFERENCE_NOT_OWNED");
     }
 
@@ -268,7 +254,7 @@ export class ComplaintService {
             COMMISSION: ["Hoa hồng chưa được ghi nhận", "Hoa hồng chưa được thanh toán", "Số tiền hoa hồng không chính xác"],
             WITHDRAWAL: ["Kiểm tra tình trạng rút tiền", "Đã rút tiền nhưng chưa nhận được tiền", "Lệnh rút tiền bị từ chối"],
             ACCOUNT: ["Không thể đăng nhập", "Tài khoản bị khóa hoặc hạn chế", "Cập nhật thông tin tài khoản"],
-            REF: ["Kiểm tra thành viên được giới thiệu", "Thành viên giới thiệu chưa được ghi nhận", "Quyền lợi giới thiệu chưa chính xác"],
+            REF: ["Quyền lợi giới thiệu của tôi chưa được ghi nhận", "Khoản thưởng giới thiệu của tôi chưa chính xác", "Kiểm tra điều kiện nhận quyền lợi giới thiệu"],
             FEEDBACK: ["Góp ý trải nghiệm mua sắm", "Góp ý chất lượng sản phẩm", "Góp ý dịch vụ chăm sóc khách hàng"],
             OTHER: ["Cần tư vấn thêm", "Lỗi khi sử dụng hệ thống", "Vấn đề chưa được phân loại"],
         };
