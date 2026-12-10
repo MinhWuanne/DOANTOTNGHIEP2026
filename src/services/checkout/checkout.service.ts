@@ -94,6 +94,9 @@ export class CheckoutService {
     const paymentMethod =
       input.paymentMethod ?? PaymentMethod.COD;
 
+    // Expire overdue points before validating a redemption request.
+    await loyaltyService.expirePointsForAccount(accountId);
+
     return prisma.$transaction(async (tx) => {
       const cart = await tx.cart.findUnique({
         where: { accountId },
