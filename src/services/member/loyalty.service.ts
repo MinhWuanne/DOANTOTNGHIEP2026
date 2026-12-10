@@ -7,7 +7,7 @@ type Tx = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
 const POINTS_PER_SPEND = 10_000;
 const POINTS_EXPIRY_MONTHS = 12;
 
-function addMonths(date: Date, months: number) {
+async function getLockedBalance(tx: Tx, pointsAccountId: bigint): Promise<number> {\n  const rows = await tx.$queryRaw<Array<{ balance: number | bigint }>>`SELECT balance FROM points_accounts WHERE id = ${pointsAccountId} FOR UPDATE`;\n  if (!rows.length) throw new Error("POINTS_ACCOUNT_NOT_FOUND");\n  return Number(rows[0].balance);\n}\n\nfunction addMonths(date: Date, months: number) {
   const result = new Date(date);
   result.setMonth(result.getMonth() + months);
   return result;
@@ -171,7 +171,7 @@ export class LoyaltyService {
 
     for (const earning of expiredEarnings) {
       await prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT id FROM points_accounts WHERE id = ${earning.pointsAccountId} FOR UPDATE`;
+        const balanceBefore = await getLockedBalance(tx, earning.pointsAccountId);
         const alreadyExpired = await tx.pointsTransaction.findFirst({
           where: { sourceTransactionId: earning.id, type: PointsTransactionType.EXPIRE },
           select: { id: true },
@@ -179,12 +179,12 @@ export class LoyaltyService {
         if (alreadyExpired) return;
         const account = await tx.pointsAccount.findUnique({ where: { id: earning.pointsAccountId } });
         if (!account) return;
-        const expired = Math.min(account.balance, earning.pointsDelta);
+        const expired = Math.min(balanceBefore, earning.pointsDelta);
         if (expired <= 0) {
           await tx.pointsTransaction.create({
             data: {
               pointsAccountId: account.id, type: PointsTransactionType.EXPIRE,
-              pointsDelta: 0, balanceBefore: account.balance, balanceAfter: account.balance,
+              pointsDelta: 0, balanceBefore, balanceAfter: balanceBefore,
               sourceTransactionId: earning.id,
               referenceOrderId: earning.referenceOrderId,
               description: "Điểm tích lũy đã hết hạn (đã được sử dụng trước đó)",
@@ -192,12 +192,12 @@ export class LoyaltyService {
           });
           return;
         }
-        const after = account.balance - expired;
+        const after = balanceBefore - expired;
         await tx.pointsAccount.update({ where: { id: account.id }, data: { balance: after } });
         await tx.pointsTransaction.create({
           data: {
             pointsAccountId: account.id, type: PointsTransactionType.EXPIRE,
-            pointsDelta: -expired, balanceBefore: account.balance, balanceAfter: after,
+            pointsDelta: -expired, balanceBefore, balanceAfter: after,
             sourceTransactionId: earning.id,
             referenceOrderId: earning.referenceOrderId,
             description: "Điểm tích lũy hết hạn sau 12 tháng",
