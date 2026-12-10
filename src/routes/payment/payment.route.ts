@@ -134,6 +134,54 @@ export async function paymentRoutes(app: FastifyInstance) {
   );
 
 
+  // POST /admin/payment-instructions/:id/manual-approve
+  app.post(
+    "/admin/payment-instructions/:id/manual-approve",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { bankTransactionId?: string; note?: string };
+        if (!/^[1-9]\\d*$/.test(params.id) || typeof body?.bankTransactionId !== "string" || !/^[1-9]\\d*$/.test(body.bankTransactionId)) {
+          return reply.code(400).send({ success: false, error: "INVALID_PAYMENT_ID" });
+        }
+        if (body.note !== undefined && (typeof body.note !== "string" || body.note.length > 500)) {
+          return reply.code(400).send({ success: false, error: "INVALID_PAYMENT_NOTE" });
+        }
+        const auth = request.adminAuth!;
+        const result = await paymentController.manualApproveWalletTopUp(
+          params.id, auth.adminId, body.bankTransactionId, body.note,
+        );
+        return reply.send({ success: true, data: result });
+      } catch (error) {
+        return handlePaymentError(reply, error);
+      }
+    },
+  );
+
+  // POST /admin/payment-instructions/:id/reject
+  app.post(
+    "/admin/payment-instructions/:id/reject",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { note?: string };
+        if (!/^[1-9]\\d*$/.test(params.id)) {
+          return reply.code(400).send({ success: false, error: "INVALID_PAYMENT_ID" });
+        }
+        if (typeof body?.note !== "string" || !body.note.trim() || body.note.trim().length > 500) {
+          return reply.code(400).send({ success: false, error: "PAYMENT_INSTRUCTION_REJECTION_REASON_REQUIRED" });
+        }
+        const auth = request.adminAuth!;
+        const result = await paymentController.rejectWalletTopUp(params.id, auth.adminId, body.note);
+        return reply.send({ success: true, data: result });
+      } catch (error) {
+        return handlePaymentError(reply, error);
+      }
+    },
+  );
+
   // PATCH /orders/:id/payment-status
   app.patch(
     "/orders/:id/payment-status",
@@ -195,6 +243,12 @@ function handlePaymentError(reply: any, error: unknown) {
     ACTIVE_PAYMENT_INSTRUCTION_ALREADY_EXISTS: 409,
     SHOP_BANK_ACCOUNT_NOT_FOUND: 500,
     PAYMENT_INSTRUCTION_NOT_FOUND: 404,
+    PAYMENT_INSTRUCTION_NOT_ACTIVE: 409,
+    PAYMENT_INSTRUCTION_TYPE_UNSUPPORTED: 400,
+    PAYMENT_INSTRUCTION_OUTSIDE_SUPPORT_WINDOW: 400,
+    PAYMENT_INSTRUCTION_REJECTION_REASON_REQUIRED: 400,
+    ADMIN_NOT_FOUND: 404,
+    INVALID_PAYMENT_NOTE: 400,
 
     BANK_TRANSACTION_NOT_FOUND: 404,
     BANK_TRANSACTION_NOT_TRANSFER: 400,
