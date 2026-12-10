@@ -1008,3 +1008,14 @@
 .member-returns-page strong{
   font-family:Inter,"Segoe UI",Arial,sans-serif;
 }
+
+
+/* Use the dashboard's shared typography tokens when embedded in member area */
+.member-returns-page{
+  --mr-font:var(--member-font,"Inter","Segoe UI",Arial,sans-serif);
+  --mr-font-display:var(--member-font-display,"Inter","Segoe UI",Arial,sans-serif);
+  font-family:var(--mr-font);
+}
+.member-returns-page :is(h1,h2,h3,h4,h5,h6,p,span,a,label,small,strong,em,li,dt,dd,th,td,legend,summary,button,input,select,textarea,option){
+  font-family:var(--mr-font)!important;
+}
