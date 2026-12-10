@@ -426,8 +426,12 @@ function AdminMemberSupportPage() {
           setWalletAdjustmentAmount(adjustment.amount ?? "");
           setWalletAdjustmentReason(adjustment.reason ?? "MEMBER_COMPLAINT");
           setWalletAdjustmentNote(adjustment.note ?? "");
+          const walletAdjustmentWasCompleted = walletAdjustmentHistory.some((history) =>
+            history.action === "WALLET_ADJUSTMENT_COMPLETED" &&
+            !!history.newValue?.includes(adjustment.ticketCode ?? ""),
+          );
           setWalletAdjustmentStatus(
-            latestWalletAdjustment.action === "WALLET_ADJUSTMENT_COMPLETED"
+            walletAdjustmentWasCompleted
               ? "COMPLETED"
               : adjustment.expiresAt && new Date(adjustment.expiresAt).getTime() <= Date.now()
                 ? "EXPIRED"
@@ -440,6 +444,7 @@ function AdminMemberSupportPage() {
       } else {
         setWalletAdjustmentTicketCode("");
         setWalletAdjustmentStatus("");
+        setWalletAdjustmentReason(detail.account.platform === "FRANCHISE" ? "FRANCHISE_COMPLAINT" : "MEMBER_COMPLAINT");
       }
       if (detail.category === "PAYMENT" && detail.subject === "Kiểm tra nạp tiền" && detail.details?.reference) {
         setTopUpTransactionsLoading(true);
@@ -2238,6 +2243,9 @@ function AdminMemberSupportPage() {
                           <input id="wallet-adjustment-password" type="password" autoComplete="current-password" value={walletAdjustmentPassword} onChange={(event) => setWalletAdjustmentPassword(event.target.value)} disabled={walletAdjustmentLoading} />
                           <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleConfirmWalletAdjustment()} disabled={walletAdjustmentLoading}>
                             {walletAdjustmentLoading ? "Đang xác nhận..." : "Xác nhận thực hiện cộng / trừ tiền"}
+                          </button>
+                          <button type="button" className="admin-support-order-resolution-save" onClick={() => void loadComplaintDetail(selectedComplaint.id)} disabled={walletAdjustmentLoading}>
+                            Cập nhật trạng thái phiếu điều chỉnh
                           </button>
                         </div>
                       )}
