@@ -588,9 +588,7 @@ export default function ProductDetailPage() {
                             >
                               <span>{size}</span>
                               {matchingAny && !matching && <small>Hết hàng</small>}
-                              {matching && getAvailableQuantity(matching.variant) <= 3 && (
-                                <small>Còn ít</small>
-                              )}
+
                             </button>
                           );
                         })}
@@ -722,8 +720,8 @@ export default function ProductDetailPage() {
           </div>
         )}
         {!loading && !error && product && relatedProducts.length > 0 && (
-          <section className="product-detail-related" aria-label="Sản phẩm cùng danh mục">
-            <div className="product-detail-related-heading"><p>THE ICON DENIM EDIT</p><h2>Có thể bạn cũng thích</h2></div>
+          <section className="product-detail-related" aria-label="Sản phẩm gợi ý">
+            <div className="product-detail-related-heading"><p>CURATED FOR YOU</p><h2>Có thể bạn cũng thích</h2></div>
             <div className="product-detail-related-grid">
               {relatedProducts.map((item) => {
                 const firstImage = item.images.find((image) => image.isPrimary) ?? item.images[0];
