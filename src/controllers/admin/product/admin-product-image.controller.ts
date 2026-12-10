@@ -192,6 +192,47 @@ export class AdminProductImageController {
     }
   }
 
+  async updateImageColor(
+    request: FastifyRequest<{
+      Params: { id: string; imageId: string };
+      Body: { color?: string };
+    }>,
+    reply: FastifyReply,
+  ) {
+    try {
+      const productId = parseAdminId(request.params.id);
+      const imageId = parseAdminId(request.params.imageId);
+      const color = typeof request.body?.color === "string"
+        ? request.body.color.trim()
+        : "";
+
+      if (color.length > 80) {
+        return reply.status(400).send({
+          success: false,
+          error: "COLOR_NAME_TOO_LONG",
+        });
+      }
+
+      const image = await adminProductImageService.updateImageColor(
+        productId,
+        imageId,
+        color,
+      );
+
+      return reply.send({ success: true, data: image });
+    } catch (error) {
+      if (error instanceof Error) {
+        if (error.message === "INVALID_ID") {
+          return reply.status(400).send({ success: false, error: "INVALID_ID" });
+        }
+        if (error.message === "PRODUCT_IMAGE_NOT_FOUND") {
+          return reply.status(404).send({ success: false, error: "PRODUCT_IMAGE_NOT_FOUND" });
+        }
+      }
+      throw error;
+    }
+  }
+
   async setPrimaryImage(
     request: FastifyRequest<{
       Params: {
@@ -270,7 +311,7 @@ export class AdminProductImageController {
         imageId,
       );
 
-      const filename = path.basename(image.url);
+      const filename = path.basename(image.url.split("#")[0]);
 
       await unlink(
         path.join(uploadDirectory, filename),
