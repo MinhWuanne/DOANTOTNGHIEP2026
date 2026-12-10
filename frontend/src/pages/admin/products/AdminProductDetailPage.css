@@ -1346,3 +1346,38 @@
     gap: 0;
   }
 }
+
+
+/* Color-aware product image management */
+.product-detail-image-color-select-label,
+.product-detail-image-color-assignment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 145px;
+  color: #77766f;
+  font-size: 10px;
+  font-weight: 650;
+}
+.product-detail-image-color-select-label select,
+.product-detail-image-color-assignment select {
+  min-height: 36px;
+  max-width: 190px;
+  padding: 0 10px;
+  border: 1px solid #dedbd3;
+  border-radius: 2px;
+  background: #fff;
+  color: #26251f;
+  font: inherit;
+  font-size: 11px;
+}
+.product-detail-image-color-assignment {
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eeeae2;
+}
+.product-detail-image-color-assignment select { width: 100%; max-width: none; }
+.product-detail-image-actions { gap: 9px; }
+@media (max-width: 700px) {
+  .product-detail-image-color-select-label { width: 100%; }
+  .product-detail-image-color-select-label select { max-width: none; }
+}
