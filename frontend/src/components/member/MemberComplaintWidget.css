@@ -1346,3 +1346,151 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
+
+/* Order tracking self-service */
+.member-complaint-order-tracking {
+    display: grid;
+    gap: 18px;
+}
+.member-complaint-order-list {
+    display: grid;
+    gap: 10px;
+}
+.member-complaint-order-option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 14px;
+    width: 100%;
+    padding: 16px 18px;
+    text-align: left;
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 14px;
+    background: var(--surface, #fff);
+    color: inherit;
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.member-complaint-order-option:hover,
+.member-complaint-order-option.is-selected {
+    border-color: var(--primary, #315b83);
+    box-shadow: 0 8px 24px rgba(20, 40, 60, .08);
+    transform: translateY(-1px);
+}
+.member-complaint-order-option-main {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+.member-complaint-order-option-main strong {
+    font-size: 14px;
+}
+.member-complaint-order-option-main span,
+.member-complaint-order-option small {
+    color: var(--muted, #77808c);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.member-complaint-order-status {
+    align-self: start;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #eef3f8;
+    color: #34516e;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.member-complaint-order-status.is-delivered {
+    background: #fff1e8;
+    color: #a34d19;
+}
+.member-complaint-order-option small {
+    grid-column: 1 / -1;
+}
+.member-complaint-order-current {
+    padding: 18px;
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 16px;
+    background: var(--surface, #fff);
+}
+.member-complaint-order-current-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.member-complaint-order-current-heading h4 {
+    margin: 5px 0 0;
+}
+.member-complaint-order-current > p {
+    margin: 14px 0;
+    line-height: 1.65;
+}
+.member-complaint-order-meta {
+    display: grid;
+    gap: 6px;
+    color: var(--muted, #77808c);
+    font-size: 12px;
+}
+.member-complaint-order-self-service {
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: #f1f6fb;
+    color: #36536f;
+    font-size: 12px;
+}
+.member-complaint-order-feedback {
+    padding: 20px;
+    border: 1px dashed var(--border, #d7dce2);
+    border-radius: 12px;
+    color: var(--muted, #77808c);
+    text-align: center;
+}
+.member-complaint-order-confirmation {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid #dce5ef;
+    border-radius: 12px;
+    background: #f7f9fc;
+}
+.member-complaint-order-confirmation > strong {
+    font-size: 13px;
+}
+.member-complaint-order-confirmation p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.member-complaint-order-confirmation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 5px;
+}
+.member-complaint-order-confirmation-actions button {
+    border: 1px solid #cbd7e3;
+    border-radius: 8px;
+    padding: 8px 11px;
+    background: #fff;
+    color: #294b6b;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+.member-complaint-order-confirmation-actions button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+@media (max-width: 560px) {
+    .member-complaint-order-option {
+        grid-template-columns: 1fr;
+    }
+    .member-complaint-order-option small {
+        grid-column: auto;
+    }
+    .member-complaint-order-confirmation-actions {
+        flex-direction: column;
+    }
+}
