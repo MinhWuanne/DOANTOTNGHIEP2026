@@ -560,3 +560,200 @@
   }
 }
 
+/* ============================================================
+   PREMIUM FINANCE LAYER — ADMIN WITHDRAWALS
+============================================================ */
+.admin-withdrawals-page {
+  width: 100%;
+  min-width: 0;
+  gap: 25px;
+  color: #20201e;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+.admin-withdrawals-page > .admin-page-header {
+  margin: 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e8e5de;
+}
+.admin-withdrawals-page .admin-page-header h1 {
+  color: #191917;
+  font-size: clamp(25px, 2vw, 31px);
+  font-weight: 650;
+  letter-spacing: -.8px;
+}
+.admin-withdrawals-page .admin-page-header p { margin-top: 7px; color: #77756f; font-size: 13px; }
+.admin-withdrawal-error {
+  padding: 13px 16px;
+  border: 1px solid #ead2ce;
+  border-radius: 8px;
+  background: #fbf4f1;
+  color: #994b40;
+  font-size: 12px;
+}
+.admin-withdrawal-statistics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+.admin-withdrawal-stat-card {
+  min-width: 0;
+  padding: 19px 20px;
+  border: 1px solid #e9e6df;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(35 31 24 / 3%);
+}
+.admin-withdrawal-stat-label {
+  color: #77746d;
+  font-size: 11px;
+  font-weight: 600;
+}
+.admin-withdrawal-stat-value {
+  display: block;
+  margin: 17px 0 7px;
+  color: #22221f;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -.7px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.admin-withdrawal-stat-description { color: #96928a; font-size: 11px; line-height: 1.5; }
+.admin-withdrawal-toolbar.admin-card {
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #e9e6df;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(35 31 24 / 3%);
+}
+.admin-withdrawal-toolbar-header {
+  padding: 21px 22px 17px;
+  border-bottom: 1px solid #eeece6;
+}
+.admin-withdrawal-toolbar-header h2 { color: #22221f; font-size: 16px; font-weight: 650; }
+.admin-withdrawal-toolbar-header p { margin-top: 5px; color: #88857d; font-size: 12px; }
+.admin-withdrawal-result-count { color: #77746d; font-size: 11px; font-weight: 600; }
+.admin-withdrawal-filters {
+  display: grid;
+  grid-template-columns: minmax(240px, 1.6fr) repeat(3, minmax(140px, 1fr)) auto;
+  gap: 10px;
+  padding: 16px 22px;
+  background: #fbfaf7;
+}
+.admin-withdrawal-search,
+.admin-withdrawal-filter { min-width: 0; }
+.admin-withdrawal-search label,
+.admin-withdrawal-filter label {
+  display: block;
+  margin: 0 0 6px;
+  color: #77746d;
+  font-size: 10px;
+  font-weight: 650;
+}
+.admin-withdrawal-search input,
+.admin-withdrawal-filter select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e2dfd7;
+  border-radius: 7px;
+  background: #fff;
+  color: #34332f;
+  font: inherit;
+  font-size: 12px;
+}
+.admin-withdrawal-search input:focus,
+.admin-withdrawal-filter select:focus {
+  border-color: #a99c82;
+  outline: 3px solid rgb(169 156 130 / 13%);
+}
+.admin-withdrawal-reset-button { align-self: end; min-height: 40px; padding: 0 12px; border: 1px solid #dedbd3; border-radius: 7px; background: #fff; color: #5d594f; font-size: 11px; font-weight: 650; }
+.admin-withdrawal-table-wrapper {
+  border: 1px solid #e9e6df;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgb(35 31 24 / 3%);
+}
+.admin-withdrawal-table { min-width: 1080px; }
+.admin-withdrawal-table th {
+  padding: 12px 15px;
+  border-color: #eeece6;
+  background: #f7f6f2;
+  color: #77746d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.admin-withdrawal-table td {
+  padding: 15px;
+  border-color: #f0eee9;
+  color: #393833;
+  font-size: 12px;
+}
+.admin-withdrawal-table tbody tr { transition: background .15s ease; }
+.admin-withdrawal-table tbody tr:hover { background: #faf9f6; }
+.admin-withdrawal-secondary { color: #929087; font-size: 11px; }
+.admin-withdrawal-status { padding: 5px 9px; border-radius: 5px; font-size: 10px; font-weight: 700; }
+.admin-withdrawal-status-pending { background: #f5f0e5; color: #927342; }
+.admin-withdrawal-status-approved { background: #edf1f4; color: #526b80; }
+.admin-withdrawal-status-rejected { background: #f7eeeb; color: #9a5548; }
+.admin-withdrawal-status-completed { background: #edf2ed; color: #58735c; }
+.admin-withdrawals-page .admin-button {
+  min-height: 36px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.admin-withdrawals-page .admin-button-secondary { border: 1px solid #dedbd3; background: #fff; color: #393832; }
+.admin-withdrawal-empty { padding: 42px 20px; border: 1px solid #e9e6df; border-radius: 10px; background: #fff; color: #88857d; text-align: center; }
+.admin-drawer-backdrop { background: rgb(24 23 20 / 42%); backdrop-filter: blur(3px); }
+.admin-withdrawal-drawer {
+  width: min(620px, 100%);
+  border-left: 1px solid #e9e6df;
+  background: #fbfaf7;
+}
+.admin-withdrawal-drawer .admin-drawer-header {
+  padding: 22px 25px;
+  border-bottom: 1px solid #e9e6df;
+  background: #fff;
+}
+.admin-withdrawal-drawer .admin-drawer-header h2 { color: #22221f; font-size: 19px; font-weight: 650; }
+.admin-withdrawal-drawer-body { padding: 22px 25px; }
+.admin-withdrawal-detail-grid { gap: 11px; }
+.admin-withdrawal-detail-grid > div,
+.admin-withdrawal-bank,
+.admin-withdrawal-note,
+.admin-withdrawal-reject-form {
+  padding: 16px;
+  border: 1px solid #e9e6df;
+  border-radius: 8px;
+  background: #fff;
+}
+.admin-withdrawal-label { color: #8b887f; font-size: 10px; font-weight: 600; }
+.admin-withdrawal-detail-grid strong { color: #35342f; font-size: 12px; font-weight: 650; overflow-wrap: anywhere; }
+.admin-withdrawal-bank { margin-top: 14px; }
+.admin-withdrawal-bank-grid { gap: 12px; }
+.admin-withdrawal-note { color: #6f6b62; font-size: 11px; line-height: 1.6; }
+.admin-withdrawal-actions { padding-top: 18px; border-top: 1px solid #e9e6df; }
+.admin-withdrawal-actions .admin-button { min-height: 40px; }
+.admin-withdrawal-reject-form { margin-top: 15px; }
+.admin-withdrawal-reject-form textarea { width: 100%; border: 1px solid #e2dfd7; border-radius: 7px; padding: 11px; font: inherit; font-size: 12px; }
+.admin-withdrawal-reject-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+@media (max-width: 1100px) {
+  .admin-withdrawal-statistics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-withdrawal-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-withdrawal-search { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .admin-withdrawals-page { gap: 18px; }
+  .admin-withdrawal-statistics { gap: 9px; }
+  .admin-withdrawal-stat-card { padding: 15px; }
+  .admin-withdrawal-stat-value { margin: 13px 0 6px; font-size: 23px; }
+  .admin-withdrawal-toolbar-header { align-items: flex-start; gap: 10px; padding: 17px 15px; }
+  .admin-withdrawal-filters { grid-template-columns: minmax(0, 1fr); padding: 13px; }
+  .admin-withdrawal-search { grid-column: auto; }
+  .admin-withdrawal-reset-button { width: 100%; }
+  .admin-withdrawal-drawer-body { padding: 16px; }
+  .admin-withdrawal-drawer .admin-drawer-header { padding: 18px 16px; }
+}
