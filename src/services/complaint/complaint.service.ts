@@ -12,6 +12,9 @@ import {
 } from "../../generated/prisma/enums.js";
 
 import { prisma } from "../../lib/prisma.js";
+import { OrderStatus } from "../../generated/prisma/enums.js";
+import { orderService } from "../order/order.service.js";
+import { paymentInstructionService } from "../payment/payment-instruction.service.js";
 
 import {
     complaintAttachmentService,
@@ -2101,6 +2104,187 @@ export class ComplaintService {
             sizeBytes: attachment.sizeBytes,
             buffer,
         };
+    }
+
+    private async getAssignedOpenComplaint(
+        complaintId: string,
+        actorAdminId: string,
+        category: "ORDER" | "PAYMENT" | "ACCOUNT",
+    ) {
+        if (!/^[1-9]\d*$/.test(complaintId) || !/^[1-9]\d*$/.test(actorAdminId)) {
+            throw new Error("COMPLAINT_INVALID_ID");
+        }
+        const complaint = await prisma.complaint.findUnique({
+            where: { id: BigInt(complaintId) },
+            select: {
+                id: true,
+                accountId: true,
+                category: true,
+                status: true,
+                details: true,
+                assignments: { where: { adminId: BigInt(actorAdminId) }, select: { adminId: true } },
+            },
+        });
+        if (!complaint) throw new Error("COMPLAINT_NOT_FOUND");
+        if (complaint.category !== category) throw new Error("COMPLAINT_CATEGORY_MISMATCH");
+        if (complaint.status === ComplaintStatus.RESOLVED || complaint.status === ComplaintStatus.REJECTED) {
+            throw new Error("COMPLAINT_ALREADY_CLOSED");
+        }
+        if (complaint.assignments.length === 0) throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
+        const admin = await prisma.adminAccount.findUnique({
+            where: { id: BigInt(actorAdminId) },
+            select: { id: true, role: true, status: true },
+        });
+        if (!admin || admin.role !== AdminRole.ADMIN || admin.status !== AdminStatus.ACTIVE) {
+            throw new Error("COMPLAINT_ACTOR_NOT_ACTIVE");
+        }
+        const details = complaint.details && typeof complaint.details === "object" && !Array.isArray(complaint.details)
+            ? complaint.details as Record<string, unknown>
+            : {};
+        return { complaint, details };
+    }
+
+    async executeOrderStatusAction(
+        complaintId: string,
+        actorAdminId: string,
+        nextStatus: string,
+    ) {
+        const { complaint, details } = await this.getAssignedOpenComplaint(complaintId, actorAdminId, "ORDER");
+        const orderReference = typeof details.reference === "string" ? details.reference : "";
+        if (!/^[1-9]\d*$/.test(orderReference)) throw new Error("COMPLAINT_ORDER_REFERENCE_REQUIRED");
+        const allowed = Object.values(OrderStatus) as string[];
+        if (!allowed.includes(nextStatus)) throw new Error("COMPLAINT_ORDER_ACTION_INVALID");
+        const order = await prisma.order.findFirst({
+            where: { id: BigInt(orderReference), accountId: complaint.accountId },
+            select: { id: true, status: true, orderNumber: true },
+        });
+        if (!order) throw new Error("COMPLAINT_ORDER_NOT_FOUND");
+        const updated = await orderService.updateOrderStatus(order.id, nextStatus as OrderStatus);
+        await prisma.complaintHistory.create({
+            data: {
+                complaintId: complaint.id,
+                actorType: ComplaintActorType.ADMIN,
+                actorAdminId: BigInt(actorAdminId),
+                action: "ORDER_OPERATION_EXECUTED",
+                oldValue: JSON.stringify({ status: order.status }),
+                newValue: JSON.stringify({
+                    orderId: order.id.toString(),
+                    orderNumber: order.orderNumber,
+                    status: updated.status,
+                    executedAt: new Date().toISOString(),
+                }),
+            },
+        });
+        return { orderId: order.id.toString(), orderNumber: order.orderNumber, status: updated.status };
+    }
+
+    async executeAccountStatusAction(
+        complaintId: string,
+        actorAdminId: string,
+        action: "LOCK" | "UNLOCK",
+    ) {
+        const { complaint } = await this.getAssignedOpenComplaint(complaintId, actorAdminId, "ACCOUNT");
+        if (action !== "LOCK" && action !== "UNLOCK") throw new Error("COMPLAINT_ACCOUNT_ACTION_INVALID");
+        const expectedStatus = action === "LOCK" ? "ACTIVE" : "LOCKED";
+        const nextStatus = action === "LOCK" ? "LOCKED" : "ACTIVE";
+        const updated = await prisma.userAccount.updateMany({
+            where: {
+                id: complaint.accountId,
+                platform: { in: ["MEMBER", "FRANCHISE"] },
+                status: expectedStatus,
+            },
+            data: { status: nextStatus },
+        });
+        if (updated.count !== 1) {
+            const account = await prisma.userAccount.findUnique({
+                where: { id: complaint.accountId },
+                select: { id: true, status: true },
+            });
+            if (!account) throw new Error("ACCOUNT_NOT_FOUND");
+            throw new Error(action === "LOCK" ? "ACCOUNT_NOT_ACTIVE" : "ACCOUNT_NOT_LOCKED");
+        }
+        await prisma.complaintHistory.create({
+            data: {
+                complaintId: complaint.id,
+                actorType: ComplaintActorType.ADMIN,
+                actorAdminId: BigInt(actorAdminId),
+                action: action === "LOCK" ? "ACCOUNT_LOCKED_FROM_COMPLAINT" : "ACCOUNT_UNLOCKED_FROM_COMPLAINT",
+                oldValue: JSON.stringify({ status: expectedStatus }),
+                newValue: JSON.stringify({ status: nextStatus, changedAt: new Date().toISOString() }),
+            },
+        });
+        return { accountId: complaint.accountId.toString(), status: nextStatus };
+    }
+
+    async approvePaymentFromComplaint(
+        complaintId: string,
+        actorAdminId: string,
+        bankTransactionId: string,
+        note?: string,
+    ) {
+        const { complaint, details } = await this.getAssignedOpenComplaint(complaintId, actorAdminId, "PAYMENT");
+        const reference = typeof details.reference === "string" ? details.reference : "";
+        if (!/^[1-9]\d*$/.test(reference) || !/^[1-9]\d*$/.test(bankTransactionId)) {
+            throw new Error("COMPLAINT_PAYMENT_REFERENCE_REQUIRED");
+        }
+        const instruction = await prisma.paymentInstruction.findFirst({
+            where: { id: BigInt(reference), accountId: complaint.accountId },
+            select: { id: true, type: true, status: true },
+        });
+        if (!instruction) throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
+        const result = await paymentInstructionService.manualApprove(instruction.id, {
+            adminId: BigInt(actorAdminId),
+            bankTransactionId: BigInt(bankTransactionId),
+            note,
+        });
+        await prisma.complaintHistory.create({
+            data: {
+                complaintId: complaint.id,
+                actorType: ComplaintActorType.ADMIN,
+                actorAdminId: BigInt(actorAdminId),
+                action: "PAYMENT_CONFIRMED_FROM_COMPLAINT",
+                oldValue: JSON.stringify({ status: instruction.status }),
+                newValue: JSON.stringify({
+                    paymentInstructionId: instruction.id.toString(),
+                    type: instruction.type,
+                    status: result.status,
+                    bankTransactionId,
+                    confirmedAt: new Date().toISOString(),
+                }),
+            },
+        });
+        return result;
+    }
+
+    async rejectTopUpFromComplaint(
+        complaintId: string,
+        actorAdminId: string,
+        note: string,
+    ) {
+        const { complaint, details } = await this.getAssignedOpenComplaint(complaintId, actorAdminId, "PAYMENT");
+        const reference = typeof details.reference === "string" ? details.reference : "";
+        if (!/^[1-9]\d*$/.test(reference)) throw new Error("COMPLAINT_PAYMENT_REFERENCE_REQUIRED");
+        const instruction = await prisma.paymentInstruction.findFirst({
+            where: { id: BigInt(reference), accountId: complaint.accountId },
+            select: { id: true, type: true, status: true },
+        });
+        if (!instruction) throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
+        if (instruction.type !== "WALLET_TOP_UP") throw new Error("PAYMENT_INSTRUCTION_TYPE_UNSUPPORTED");
+        const result = await paymentInstructionService.rejectWalletTopUp(instruction.id, {
+            adminId: BigInt(actorAdminId),
+            note,
+        });
+        await prisma.complaintHistory.create({
+            data: {
+                complaintId: complaint.id,
+                actorType: ComplaintActorType.ADMIN,
+                actorAdminId: BigInt(actorAdminId),
+                action: "PAYMENT_REJECTED_FROM_COMPLAINT",
+                oldValue: JSON.stringify({ status: instruction.status }),
+                newValue: JSON.stringify({ paymentInstructionId: instruction.id.toString(), status: result.status, note, rejectedAt: new Date().toISOString() }),
+            },
+        });
+        return result;
     }
 
     async updateStatus(
