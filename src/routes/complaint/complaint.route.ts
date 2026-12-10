@@ -427,6 +427,31 @@ export async function complaintRoutes(
     },
   );
 
+  app.post(
+    "/admin/complaints/:id/withdrawal/action",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { withdrawalId?: string; action?: string; note?: string };
+        if (!/^[1-9]\d*$/.test(params.id) || typeof body?.withdrawalId !== "string" || !/^[1-9]\d*$/.test(body.withdrawalId) || !["APPROVE", "REJECT", "COMPLETE"].includes(body?.action ?? "")) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_WITHDRAWAL_ACTION_INVALID" });
+        }
+        if (body.action === "REJECT" && (typeof body.note !== "string" || !body.note.trim())) {
+          return reply.code(400).send({ success: false, error: "WITHDRAWAL_REJECTION_REASON_REQUIRED" });
+        }
+        const result = await complaintService.executeWithdrawalActionFromComplaint(
+          params.id,
+          request.adminAuth!.adminId,
+          body.withdrawalId,
+          body.action as "APPROVE" | "REJECT" | "COMPLETE",
+          body.note,
+        );
+        return reply.send({ success: true, data: result });
+      } catch (error) { return handleComplaintError(reply, error); }
+    },
+  );
+
   app.get(
     "/admin/complaints/:id/commission-candidates",
     { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
@@ -1041,6 +1066,12 @@ function handleComplaintError(
     COMPLAINT_COMMISSION_NOT_COMPLETED: 409,
     COMPLAINT_WITHDRAWAL_NOT_FOUND: 404,
     COMPLAINT_WITHDRAWAL_NOT_COMPLETED: 409,
+    COMPLAINT_WITHDRAWAL_ACTION_INVALID: 400,
+    WITHDRAWAL_NOT_FOUND: 404,
+    INVALID_WITHDRAWAL_STATUS_TRANSITION: 409,
+    INVALID_WALLET_RESERVED_BALANCE: 409,
+    WITHDRAWAL_REJECTION_REASON_REQUIRED: 400,
+    INSUFFICIENT_RESERVED_BALANCE: 409,
     COMPLAINT_PAYMENT_EXTERNAL_OPERATION_REQUIRED: 409,
     COMPLAINT_PAYMENT_NOT_CONFIRMED: 409,
     COMPLAINT_PAYMENT_NOT_REJECTED: 409,
