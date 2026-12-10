@@ -1264,7 +1264,7 @@ function AdminMemberSupportPage() {
                   >
                     <option value="">Chọn giao dịch đối soát</option>
                     {pendingTopUpTransactions
-                      .filter((transaction) => transaction.description?.trim() === selectedComplaint.details?.referenceCode)
+                      .filter((transaction) => Boolean(selectedComplaint.details?.referenceCode) && transaction.description?.trim() === selectedComplaint.details?.referenceCode)
                       .map((transaction) => (
                         <option key={transaction.id} value={transaction.id}>
                           {Number(transaction.amount).toLocaleString("vi-VN")} VNĐ · {new Date(transaction.createdAt).toLocaleString("vi-VN")} · {transaction.fromBankAccount?.accountNumber ?? "Không rõ tài khoản gửi"}
