@@ -892,6 +892,14 @@ function AdminMemberSupportPage() {
     }
     if (
       selectedComplaint.category === "COMMISSION" &&
+      orderResolutionExecution === "COMPLETED" &&
+      ["PENDING", "APPROVED"].includes(commissionActionStatus)
+    ) {
+      setOrderResolutionError("Hoa hồng vẫn đang chờ duyệt hoặc thanh toán. Hãy xử lý giao dịch thực tế trước khi hoàn tất khiếu nại.");
+      return;
+    }
+    if (
+      selectedComplaint.category === "COMMISSION" &&
       outcome.value === "COMMISSION_PAID" &&
       commissionActionStatus !== "PAID"
     ) {
