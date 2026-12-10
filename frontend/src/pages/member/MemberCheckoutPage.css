@@ -560,3 +560,4 @@
     flex-direction: column;
   }
 }
+.member-checkout-loyalty-card{border:1px solid #e4e7e1;background:#fbfcfa;padding:18px;display:grid;gap:10px}.member-checkout-loyalty-card>div{display:flex;justify-content:space-between;align-items:center}.member-checkout-loyalty-card>div strong{font:23px Georgia,serif;color:#29443b}.member-checkout-loyalty-card>div span,.member-checkout-loyalty-card p,.member-checkout-loyalty-card small{font-size:11px;color:#7b847d}.member-checkout-loyalty-card label{font-size:12px;font-weight:600;margin-top:5px}.member-checkout-loyalty-card input{width:100%;box-sizing:border-box;border:1px solid #dce1da;padding:12px;font:14px Arial;border-radius:3px}.member-checkout-loyalty-card p{margin:0;line-height:1.5}.member-checkout-loyalty-card small{color:#2d7250;font-weight:700}
