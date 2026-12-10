@@ -36,6 +36,7 @@ export async function complaintRoutes(
           category: string;
           subject: string;
           content: string;
+          details?: Record<string, string>;
         };
 
         const complaint =
@@ -46,6 +47,7 @@ export async function complaintRoutes(
               category: body?.category,
               subject: body?.subject,
               content: body?.content,
+              details: body?.details,
             },
           );
 
