@@ -1,5 +1,6 @@
-import { AccountPlatform, OrderStatus, ReturnStatus } from "../../generated/prisma/enums.js";
+import { AccountPlatform, OrderStatus, PaymentStatus, ReturnStatus } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
+import { demoClockService } from "../demo-clock/demo-clock.service.js";
 
 export const MEMBERSHIP_TIERS = [
   { key: "DIAMOND", label: "Diamond", minOrders: 10, minSpend: 10_000_000 },
@@ -56,6 +57,7 @@ async function getQuarterMetrics(accountId: bigint, start: Date, end: Date) {
       accountId,
       platform: AccountPlatform.MEMBER,
       status: OrderStatus.DELIVERED,
+      paymentStatus: PaymentStatus.PAID,
       deliveredAt: { gte: start, lt: end },
     },
     select: {
@@ -81,7 +83,8 @@ async function getQuarterMetrics(accountId: bigint, start: Date, end: Date) {
 }
 
 export async function getMemberMembership(accountId: string | number) {
-  const { start: currentStart } = vietnamQuarterStart(new Date());
+  const now = await demoClockService.getNow();
+  const { start: currentStart } = vietnamQuarterStart(now);
   const localCurrentStart = new Date(currentStart.getTime() + 7 * 60 * 60 * 1000);
   const previousStart = new Date(Date.UTC(
     localCurrentStart.getUTCFullYear(),
@@ -132,7 +135,7 @@ export async function getMemberMembership(accountId: string | number) {
         minOrders: nextTierToReach.minOrders,
         minSpend: nextTierToReach.minSpend,
       } : null,
-      daysRemaining: Math.max(0, Math.ceil((currentPeriod.end.getTime() - Date.now()) / 86_400_000)),
+      daysRemaining: Math.max(0, Math.ceil((currentPeriod.end.getTime() - now.getTime()) / 86_400_000)),
     },
     tiers: [...MEMBERSHIP_TIERS].reverse(),
     policy: {
