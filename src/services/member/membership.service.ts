@@ -101,15 +101,19 @@ export async function getMemberMembership(accountId: string | number) {
 
   const currentTier = previousMetrics.tier;
   const achievedTier = currentMetrics.tier;
-  const nextTier = MEMBERSHIP_TIERS.find(
-    (tier) => tier.key === achievedTier,
-  ) ?? null;
   const currentTierIndex = MEMBERSHIP_TIERS.findIndex((tier) => tier.key === currentTier);
-  const nextTierToReach = currentTierIndex === -1
-    ? MEMBERSHIP_TIERS[MEMBERSHIP_TIERS.length - 1]
-    : currentTierIndex === 0
-      ? MEMBERSHIP_TIERS[0]
-      : MEMBERSHIP_TIERS[currentTierIndex - 1];
+  const projectedTierIndex = MEMBERSHIP_TIERS.findIndex((tier) => tier.key === achievedTier);
+
+  // If the current-quarter projection is below the active tier, show the
+  // active tier's maintenance target. Otherwise, show the next tier above
+  // the projected result. Diamond remains the maintenance target at the top.
+  const nextTierToReach = projectedTierIndex > currentTierIndex
+    ? MEMBERSHIP_TIERS[currentTierIndex === -1 ? MEMBERSHIP_TIERS.length - 1 : currentTierIndex]
+    : projectedTierIndex === -1
+      ? MEMBERSHIP_TIERS[MEMBERSHIP_TIERS.length - 1]
+      : projectedTierIndex === 0
+        ? MEMBERSHIP_TIERS[0]
+        : MEMBERSHIP_TIERS[projectedTierIndex - 1];
 
   return {
     currentTier,
