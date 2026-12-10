@@ -9,6 +9,8 @@ import path from "node:path";
 
 import { accountRoutes } from "./routes/account/account.route.js";
 import { membershipRoutes } from "./routes/member/membership.route.js";
+import { loyaltyRoutes } from "./routes/member/loyalty.route.js";
+import { adminLoyaltyRoutes } from "./routes/admin/loyalty/admin-loyalty.route.js";
 import { personRoutes } from "./routes/person/person.route.js";
 import { referralRoutes } from "./routes/referral/referral.route.js";
 import { networkRoutes } from "./routes/network/network.route.js";
@@ -309,6 +311,8 @@ app.get("/health", async () => {
 
 app.register(accountRoutes);
 app.register(membershipRoutes);
+app.register(loyaltyRoutes);
+app.register(adminLoyaltyRoutes);
 app.register(personRoutes);
 app.register(referralRoutes);
 app.register(networkRoutes);
