@@ -59,7 +59,7 @@ CREATE TABLE `points_redemption_allocations` (
   `pointsLotId` BIGINT NOT NULL,
   `pointsConsumed` INT NOT NULL,
   `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  UNIQUE INDEX `points_redemption_allocations_redemptionTransactionId_pointsLotId_key`(`redemptionTransactionId`, `pointsLotId`),
+  UNIQUE INDEX `points_redemption_allocations_redemptionLot_key`(`redemptionTransactionId`, `pointsLotId`),
   INDEX `points_redemption_allocations_redemptionTransactionId_idx`(`redemptionTransactionId`),
   PRIMARY KEY (`id`),
   CONSTRAINT `points_redemption_allocations_pointsLotId_fkey` FOREIGN KEY (`pointsLotId`) REFERENCES `points_lots`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
