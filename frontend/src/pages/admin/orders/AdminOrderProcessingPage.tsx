@@ -588,7 +588,7 @@ function AdminOrderProcessingPage() {
                       order={selectedOrder}
                       statusUpdating={statusUpdating}
                       statusError={statusError}
-                      onUpdateStatus={handleUpdateStatus}
+                      onRequestStatus={(status) => setPendingStatus(status)}
                     />
                   )}
                 </div>
@@ -673,14 +673,14 @@ interface ProcessingOrderDetailProps {
   order: AdminOrderDetail;
   statusUpdating: boolean;
   statusError: string | null;
-  onUpdateStatus: (status: OrderActionStatus) => void;
+  onRequestStatus: (status: OrderActionStatus) => void;
 }
 
 function ProcessingOrderDetail({
   order,
   statusUpdating,
   statusError,
-  onUpdateStatus,
+  onRequestStatus,
 }: ProcessingOrderDetailProps) {
   const nextStatuses = getNextStatuses(order.status);
   const canProcess = nextStatuses.length > 0;
@@ -708,7 +708,7 @@ function ProcessingOrderDetail({
                       : "admin-button"
                   }
                   disabled={statusUpdating}
-                  onClick={() => setPendingStatus(nextStatus)}
+                  onClick={() => onRequestStatus(nextStatus)}
                 >
                   {statusUpdating
                     ? "Đang cập nhật..."
