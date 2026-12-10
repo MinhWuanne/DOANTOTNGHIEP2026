@@ -512,7 +512,7 @@ model PointsRedemptionAllocation {
   createdAt              DateTime @default(now())
   pointsLot              PointsLot @relation(fields: [pointsLotId], references: [id])
 
-  @@unique([redemptionTransactionId, pointsLotId])
+  @@unique([redemptionTransactionId, pointsLotId], map: "points_redemption_allocations_redemptionLot_key")
   @@index([redemptionTransactionId])
   @@map("points_redemption_allocations")
 }
