@@ -544,10 +544,12 @@ export class ComplaintService {
         const search = input.search?.trim();
 
         const where = {
-            OR: [
-                { assignments: { some: { adminId: BigInt(input.adminId) } } },
-                { assignments: { none: {} } },
-            ],
+            AND: [{
+                OR: [
+                    { assignments: { some: { adminId: BigInt(input.adminId) } } },
+                    { assignments: { none: {} } },
+                ],
+            }],
             ...(input.status
                 ? { status: input.status as ComplaintStatus }
                 : {}),
