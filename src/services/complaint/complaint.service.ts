@@ -64,6 +64,7 @@ export class ComplaintService {
         accountId: string | number | bigint,
         platform: AccountPlatform,
         category: string,
+        subject?: string,
     ) {
         this.validateCustomerPlatform(platform);
         const id = BigInt(accountId);
@@ -75,22 +76,31 @@ export class ComplaintService {
             throw new Error("COMPLAINT_ACCOUNT_NOT_ALLOWED");
         }
 
-        const limit = 30;
+        const limit = 50;
         const money = (value: { toString(): string }) => Number(value.toString()).toLocaleString("vi-VN");
         const dateTime = (value: Date) => new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(value);
         const statusLabel: Record<string, string> = { PENDING: "Đang chờ xử lý", APPROVED: "Đã duyệt", REJECTED: "Đã từ chối", COMPLETED: "Đã hoàn tất", REFUNDED: "Đã hoàn tiền", CONFIRMED: "Đã xác nhận", PROCESSING: "Đang xử lý", SHIPPING: "Đang giao hàng", DELIVERED: "Đã giao hàng", CANCELLED: "Đã hủy", UNPAID: "Chưa thanh toán", PAID: "Đã thanh toán", WAITING: "Đang chờ thanh toán", PARTIALLY_PAID: "Đã nhận một phần", OVERPAID: "Đã nhận thừa", MANUAL_APPROVED: "Đã xác nhận thủ công", EXPIRED: "Đã hết hạn" };
         const walletTypeLabel: Record<string, string> = { TOP_UP: "Lệnh nạp tiền", COMMISSION: "Nhận hoa hồng", ORDER_PAYMENT: "Thanh toán đơn hàng", WITHDRAWAL: "Rút tiền", REFUND: "Hoàn tiền", ADJUSTMENT: "Điều chỉnh số dư" };
+
         if (category === "ORDER") {
+            const where: any = { accountId: id, platform };
+            if (subject === "Theo dõi tiến trình đơn hàng") where.status = { not: "DELIVERED" };
+            if (subject === "Vấn đề khi nhận hàng") where.status = "DELIVERED";
             const rows = await prisma.order.findMany({
-                where: { accountId: id, platform },
-                orderBy: { createdAt: "desc" }, take: limit,
+                where, orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, orderNumber: true, status: true, paymentStatus: true, totalAmount: true, createdAt: true },
             });
             return rows.map((row) => ({ value: row.id.toString(), label: `Đơn hàng ${row.orderNumber} · ${money(row.totalAmount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.totalAmount.toString(), occurredAt: row.createdAt.toISOString() }));
         }
         if (category === "PAYMENT") {
+            const isTopUpFlow = subject === "Kiểm tra nạp tiền";
+            const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
             const rows = await prisma.paymentInstruction.findMany({
-                where: { accountId: id },
+                where: {
+                    accountId: id,
+                    type: isTopUpFlow ? "WALLET_TOP_UP" : "ORDER_PAYMENT",
+                    ...(isTopUpFlow ? { status: "WAITING", createdAt: { gte: cutoff } } : {}),
+                },
                 orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, type: true, status: true, expectedAmount: true, receivedAmount: true, transferContent: true, createdAt: true, order: { select: { orderNumber: true } } },
             });
@@ -106,24 +116,21 @@ export class ComplaintService {
         }
         if (category === "WALLET") {
             const rows = await prisma.walletTransaction.findMany({
-                where: { wallet: { accountId: id } },
-                orderBy: { createdAt: "desc" }, take: limit,
+                where: { wallet: { accountId: id } }, orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, type: true, amount: true, description: true, createdAt: true },
             });
             return rows.map((row) => ({ value: row.id.toString(), label: `${walletTypeLabel[row.type] ?? "Giao dịch ví"} · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)}`, amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
         }
         if (category === "WITHDRAWAL") {
             const rows = await prisma.withdrawalRequest.findMany({
-                where: { wallet: { accountId: id } },
-                orderBy: { createdAt: "desc" }, take: limit,
+                where: { wallet: { accountId: id } }, orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, amount: true, status: true, createdAt: true },
             });
             return rows.map((row) => ({ value: row.id.toString(), label: `Lệnh rút tiền · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
         }
         if (category === "COMMISSION") {
             const rows = await prisma.commissionTransaction.findMany({
-                where: { accountId: id, platform },
-                orderBy: { createdAt: "desc" }, take: limit,
+                where: { accountId: id, platform }, orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, amount: true, status: true, createdAt: true, order: { select: { orderNumber: true } } },
             });
             return rows.map((row) => ({ value: row.id.toString(), label: `Hoa hồng từ đơn ${row.order.orderNumber} · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
@@ -146,13 +153,28 @@ export class ComplaintService {
         platform: AccountPlatform,
         category: string,
         reference: string,
+        subject?: string,
     ) {
         if (!/^[1-9]\d*$/.test(reference)) throw new Error("COMPLAINT_REFERENCE_NOT_OWNED");
         const recordId = BigInt(reference);
         let exists = false;
-        if (category === "ORDER") exists = !!(await prisma.order.findFirst({ where: { id: recordId, accountId, platform }, select: { id: true } }));
-        else if (category === "PAYMENT") exists = !!(await prisma.paymentInstruction.findFirst({ where: { id: recordId, accountId }, select: { id: true } }));
-        else if (category === "RETURN") exists = !!(await prisma.returnRequest.findFirst({ where: { id: recordId, order: { accountId, platform } }, select: { id: true } }));
+        if (category === "ORDER") {
+            const order = await prisma.order.findFirst({ where: { id: recordId, accountId, platform }, select: { id: true, status: true } });
+            exists = !!order;
+            if (order && subject === "Theo dõi tiến trình đơn hàng" && order.status === "DELIVERED") throw new Error("COMPLAINT_ORDER_ALREADY_DELIVERED");
+            if (order && subject === "Vấn đề khi nhận hàng" && order.status !== "DELIVERED") throw new Error("COMPLAINT_ORDER_NOT_DELIVERED");
+        } else if (category === "PAYMENT") {
+            const instruction = await prisma.paymentInstruction.findFirst({ where: { id: recordId, accountId }, select: { id: true, type: true, status: true, createdAt: true } });
+            exists = !!instruction;
+            if (instruction && subject === "Kiểm tra nạp tiền") {
+                const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+                if (instruction.type !== "WALLET_TOP_UP" || instruction.status !== "WAITING" || instruction.createdAt.getTime() < cutoff) {
+                    throw new Error("COMPLAINT_TOPUP_OUTSIDE_SUPPORT_WINDOW");
+                }
+            } else if (instruction && instruction.type !== "ORDER_PAYMENT") {
+                exists = false;
+            }
+        } else if (category === "RETURN") exists = !!(await prisma.returnRequest.findFirst({ where: { id: recordId, order: { accountId, platform } }, select: { id: true } }));
         else if (category === "WALLET") exists = !!(await prisma.walletTransaction.findFirst({ where: { id: recordId, wallet: { accountId } }, select: { id: true } }));
         else if (category === "WITHDRAWAL") exists = !!(await prisma.withdrawalRequest.findFirst({ where: { id: recordId, wallet: { accountId } }, select: { id: true } }));
         else if (category === "COMMISSION") exists = !!(await prisma.commissionTransaction.findFirst({ where: { id: recordId, accountId, platform }, select: { id: true } }));
@@ -180,16 +202,16 @@ export class ComplaintService {
         );
 
         const subjectCatalog: Record<string, string[]> = {
-            ORDER: ["Kiểm tra tình trạng đơn hàng", "Đơn hàng chưa được cập nhật", "Vấn đề khi nhận hàng"],
-            PAYMENT: ["Kiểm tra khoản thanh toán", "Đã chuyển tiền nhưng chưa ghi nhận", "Giao dịch thanh toán có sai lệch"],
-            RETURN: ["Kiểm tra yêu cầu đổi trả", "Tôi gặp vấn đề khi đổi trả", "Kiểm tra tình trạng hoàn tiền"],
-            WALLET: ["Kiểm tra số dư ví", "Giao dịch ví có sai lệch", "Tôi không nhận ra giao dịch này"],
-            COMMISSION: ["Kiểm tra khoản hoa hồng", "Hoa hồng chưa được ghi nhận", "Số tiền hoa hồng chưa chính xác"],
-            WITHDRAWAL: ["Kiểm tra yêu cầu rút tiền", "Tôi chưa nhận được tiền", "Thông tin rút tiền chưa chính xác"],
-            ACCOUNT: ["Không thể đăng nhập tài khoản", "Thông tin tài khoản chưa chính xác", "Tôi cần hỗ trợ bảo mật tài khoản"],
-            REF: ["Kiểm tra liên kết giới thiệu", "Thành viên giới thiệu chưa được ghi nhận", "Quyền lợi giới thiệu chưa chính xác"],
-            FEEDBACK: ["Góp ý về trải nghiệm mua sắm", "Đề xuất cải thiện dịch vụ", "Góp ý về chất lượng sản phẩm"],
-            OTHER: ["Tôi cần tư vấn thêm", "Vấn đề khác cần hỗ trợ", "Tôi cần được hướng dẫn sử dụng"],
+            ORDER: ["Theo dõi tiến trình đơn hàng", "Vấn đề khi nhận hàng", "Sai sót thông tin đơn hàng"],
+            PAYMENT: ["Kiểm tra nạp tiền", "Đã thanh toán nhưng đơn hàng chưa cập nhật", "Bị trừ tiền nhưng giao dịch chưa được ghi nhận"],
+            RETURN: ["Kiểm tra tình trạng yêu cầu đổi trả", "Yêu cầu đổi trả bị từ chối hoặc xử lý sai", "Vấn đề trong quá trình đổi trả"],
+            WALLET: ["Kiểm tra biến động số dư ví", "Số dư ví không chính xác", "Giao dịch ví không rõ nguồn gốc"],
+            COMMISSION: ["Hoa hồng chưa được ghi nhận", "Hoa hồng chưa được thanh toán", "Số tiền hoa hồng không chính xác"],
+            WITHDRAWAL: ["Kiểm tra tình trạng rút tiền", "Đã rút tiền nhưng chưa nhận được tiền", "Lệnh rút tiền bị từ chối"],
+            ACCOUNT: ["Không thể đăng nhập", "Tài khoản bị khóa hoặc hạn chế", "Cập nhật thông tin tài khoản"],
+            REF: ["Kiểm tra thành viên được giới thiệu", "Thành viên giới thiệu chưa được ghi nhận", "Quyền lợi giới thiệu chưa chính xác"],
+            FEEDBACK: ["Góp ý trải nghiệm mua sắm", "Góp ý chất lượng sản phẩm", "Góp ý dịch vụ chăm sóc khách hàng"],
+            OTHER: ["Cần tư vấn thêm", "Lỗi khi sử dụng hệ thống", "Vấn đề chưa được phân loại"],
         };
         if (!subject || subject.length > MAX_SUBJECT_LENGTH || !subjectCatalog[input.category]?.includes(subject)) {
             throw new Error("COMPLAINT_INVALID_SUBJECT");
