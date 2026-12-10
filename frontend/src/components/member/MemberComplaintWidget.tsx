@@ -18,6 +18,8 @@ import {
     type ComplaintStatus,
     type MemberComplaintDetail,
     type MemberComplaintListItem,
+    getMemberComplaintReferences,
+    type MemberComplaintReferenceOption,
 } from "../../services/api/member-complaint.api";
 
 import "./MemberComplaintWidget.css";
@@ -127,6 +129,8 @@ export default function MemberComplaintWidget() {
     const [subject, setSubject] = useState("");
     const [initialContent, setInitialContent] = useState("");
     const [reference, setReference] = useState("");
+    const [referenceOptions, setReferenceOptions] = useState<MemberComplaintReferenceOption[]>([]);
+    const [referencesLoading, setReferencesLoading] = useState(false);
     const [amount, setAmount] = useState("");
     const [occurredAt, setOccurredAt] = useState("");
     const [requestedResolution, setRequestedResolution] = useState("");
@@ -195,6 +199,27 @@ export default function MemberComplaintWidget() {
 
         void loadComplaints();
     }, [isOpen, loadComplaints]);
+
+    useEffect(() => {
+        if (!isOpen || view !== "create") return;
+        const token = getAccessToken("MEMBER");
+        if (!token) return;
+        let cancelled = false;
+        setReferencesLoading(true);
+        setReferenceOptions([]);
+        void getMemberComplaintReferences(token, category)
+            .then((options) => {
+                if (!cancelled) setReferenceOptions(options);
+            })
+            .catch(() => {
+                if (!cancelled) setReferenceOptions([]);
+            })
+            .finally(() => {
+                if (!cancelled) setReferencesLoading(false);
+            });
+        return () => { cancelled = true; };
+    }, [isOpen, view, category]);
+
 
     useEffect(() => {
         if (!isOpen || document.visibilityState !== "visible") {
@@ -734,7 +759,33 @@ export default function MemberComplaintWidget() {
                                              category === "COMMISSION" ? "Mã đơn hàng / khoản hoa hồng (nếu có)" :
                                              category === "REF" ? "Mã giới thiệu / tài khoản liên quan (nếu có)" : "Mã tham chiếu (nếu có)"}
                                         </label>
-                                        <input id="member-complaint-reference" value={reference} onChange={(event) => setReference(event.target.value)} maxLength={120} placeholder="Nhập mã tham chiếu nếu bạn có" disabled={isSubmitting} />
+                                        <select
+                                            id="member-complaint-reference"
+                                            value={reference}
+                                            onChange={(event) => {
+                                                const selected = referenceOptions.find((option) => option.value === event.target.value);
+                                                setReference(event.target.value);
+                                                if (selected?.amount) setAmount(selected.amount);
+                                                if (selected?.occurredAt) {
+                                                    const date = new Date(selected.occurredAt);
+                                                    if (!Number.isNaN(date.getTime())) {
+                                                        const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+                                                        setOccurredAt(local.toISOString().slice(0, 16));
+                                                    }
+                                                }
+                                            }}
+                                            disabled={isSubmitting || referencesLoading || referenceOptions.length === 0}
+                                        >
+                                            <option value="">{referencesLoading ? "Đang tải dữ liệu..." : "Không liên kết giao dịch cụ thể"}</option>
+                                            {referenceOptions.map((option) => (
+                                                <option key={option.value} value={option.value}>{option.label}</option>
+                                            ))}
+                                        </select>
+                                        <span className="member-complaint-field-hint">
+                                            {referenceOptions.length > 0
+                                                ? "Danh sách chỉ hiển thị dữ liệu thuộc tài khoản của bạn."
+                                                : "Không tìm thấy giao dịch liên quan trong danh mục này; bạn vẫn có thể gửi yêu cầu và mô tả chi tiết."}
+                                        </span>
                                     </div>
                                     {(category === "PAYMENT" || category === "WALLET" || category === "WITHDRAWAL" || category === "COMMISSION") && (
                                         <div className="member-complaint-form-field">
