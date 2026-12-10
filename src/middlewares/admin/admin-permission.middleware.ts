@@ -33,6 +33,7 @@ function getPermissionForRequest(request: FastifyRequest): string | null {
 
   const groupByResource: Record<string, string> = {
     dashboard: "DASHBOARD",
+    "audit-logs": "DASHBOARD",
     products: "PRODUCTS",
     product: "PRODUCTS",
     categories: "PRODUCTS",
