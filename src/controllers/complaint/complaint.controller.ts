@@ -197,6 +197,10 @@ export class ComplaintController {
         );
     }
 
+    async unassignAdmin(complaintId: string, targetAdminId: string, actorAdminId: string) {
+        return complaintService.unassignAdmin(complaintId, targetAdminId, actorAdminId);
+    }
+
     async sendAdminMessage(
         complaintId: string,
         actorAdminId: string,
