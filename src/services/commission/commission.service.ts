@@ -13,6 +13,7 @@ import {
 } from "../../generated/prisma/enums.js";
 
 import { PrismaClient } from "../../generated/prisma/client.js";
+import { demoClockService } from "../demo-clock/demo-clock.service.js";
 
 type PrismaTransactionClient = Parameters<
   Parameters<PrismaClient["$transaction"]>[0]
@@ -441,7 +442,10 @@ export class CommissionService {
                 id: commission.id,
                 status: CommissionStatus.PENDING,
               },
-              data: { status: CommissionStatus.APPROVED },
+              data: {
+                status: CommissionStatus.APPROVED,
+                reviewCompletedAt: new Date(),
+              },
             });
             if (updated.count !== 1) {
               throw new Error("INVALID_COMMISSION_STATUS_TRANSITION");
@@ -490,6 +494,7 @@ export class CommissionService {
   // ============================================================
 
   async payEligibleCommissions() {
+    const legacyEligibilityTime = await demoClockService.getNow();
     const commissions =
       await prisma.commissionTransaction.findMany({
         where: {
@@ -500,6 +505,17 @@ export class CommissionService {
               paymentStatus: PaymentStatus.PAID,
             },
           },
+          OR: [
+            { reviewCompletedAt: { not: null } },
+            {
+              reviewCompletedAt: null,
+              order: {
+                is: {
+                  commissionEligibleAt: { lte: legacyEligibilityTime },
+                },
+              },
+            },
+          ],
         },
         select: {
           id: true,
