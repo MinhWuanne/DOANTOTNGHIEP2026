@@ -295,8 +295,6 @@ function AdminMemberSupportPage() {
       setMessageError("");
       setStatusError("");
       setStatusSuccess("");
-      setStatusAction(null);
-      setResolutionReasonInput("");
       setSelectedAdminId("");
       setPendingTopUpTransactions([]);
       setTopUpTransactionsError("");
