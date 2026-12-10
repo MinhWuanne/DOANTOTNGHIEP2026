@@ -77,43 +77,21 @@ id: string;
 );
 
 // GET /accounts/:accountId/referral
+// A member must not be able to inspect whether an upstream referrer exists.
 app.get(
-"/accounts/:accountId/referral",
-{
-preHandler: [
-authMiddleware,
-accountOwnershipMiddleware,
-],
-},
-async (request, reply) => {
-try {
-const params = request.params as {
-accountId: string;
-};
-
-
-    const referral =
-      await referralController.getReferralByTargetAccountId(
-        params.accountId,
-      );
-
-    if (!referral) {
-      return reply.code(404).send({
-        success: false,
-        error: "REFERRAL_NOT_FOUND",
-      });
-    }
-
-    return reply.send({
-      success: true,
-      data: referral,
+  "/accounts/:accountId/referral",
+  {
+    preHandler: [
+      authMiddleware,
+      accountOwnershipMiddleware,
+    ],
+  },
+  async (_request, reply) => {
+    return reply.code(404).send({
+      success: false,
+      error: "REFERRAL_NOT_FOUND",
     });
-  } catch (error) {
-    return handleReferralError(reply, error);
-  }
-},
-
-
+  },
 );
 }
 
