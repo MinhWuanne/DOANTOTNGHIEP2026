@@ -649,6 +649,7 @@ export default function AdminMembersPage() {
     setRecentOrdersError(null);
     setRecentOrdersLoading(false);
     setRecentWalletTransactions([]);
+    setMemberWalletBalance(null);
     setRecentWalletTransactionsError(null);
     setRecentWalletTransactionsLoading(false);
     setMemberComplaints([]);
