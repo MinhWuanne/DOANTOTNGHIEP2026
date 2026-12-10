@@ -267,7 +267,7 @@ export class LoyaltyService {
           ...(delta > 0 ? { lifetimeEarned: { increment: delta } } : { lifetimeSpent: { increment: -delta } }),
         },
       });
-      return tx.pointsTransaction.create({
+      const adjustment = await tx.pointsTransaction.create({
         data: {
           pointsAccountId: account.id,
           type: PointsTransactionType.ADJUSTMENT,
@@ -277,6 +277,36 @@ export class LoyaltyService {
           description: reason.trim().slice(0, 255),
         },
       });
+
+      if (delta > 0) {
+        const expiresAt = addMonths(new Date(), POINTS_EXPIRY_MONTHS);
+        await tx.pointsLot.create({
+          data: {
+            pointsAccountId: account.id,
+            sourceTransactionId: adjustment.id,
+            originalPoints: delta,
+            remainingPoints: delta,
+            expiresAt,
+          },
+        });
+      } else {
+        let pointsToConsume = -delta;
+        const lots = await tx.pointsLot.findMany({
+          where: { pointsAccountId: account.id, remainingPoints: { gt: 0 } },
+          orderBy: [{ expiresAt: "asc" }, { id: "asc" }],
+        });
+        for (const lot of lots) {
+          if (pointsToConsume <= 0) break;
+          const consumed = Math.min(pointsToConsume, lot.remainingPoints);
+          await tx.pointsLot.update({
+            where: { id: lot.id },
+            data: { remainingPoints: { decrement: consumed } },
+          });
+          pointsToConsume -= consumed;
+        }
+        if (pointsToConsume > 0) throw new Error("INSUFFICIENT_POINTS");
+      }
+      return adjustment;
     });
   }
 
