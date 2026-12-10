@@ -2241,11 +2241,14 @@ export class ComplaintService {
         if (!allowed.includes(nextStatus)) throw new Error("COMPLAINT_ORDER_ACTION_INVALID");
         const order = await prisma.order.findFirst({
             where: { id: BigInt(orderReference), accountId: complaint.accountId },
-            select: { id: true, status: true, orderNumber: true },
+            select: { id: true, status: true, paymentStatus: true, orderNumber: true },
         });
         if (!order) throw new Error("COMPLAINT_ORDER_NOT_FOUND");
         if (order.status === OrderStatus.SHIPPING && nextStatus === OrderStatus.CANCELLED) {
             throw new Error("COMPLAINT_ORDER_CANCELLATION_REQUIRES_CARRIER_RETURN");
+        }
+        if (nextStatus === OrderStatus.CANCELLED && order.paymentStatus === "PAID") {
+            throw new Error("COMPLAINT_ORDER_REFUND_REQUIRED_BEFORE_CANCEL");
         }
         const updated = await orderService.updateOrderStatus(order.id, nextStatus as OrderStatus);
         await prisma.complaintHistory.create({
