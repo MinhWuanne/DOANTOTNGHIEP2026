@@ -2820,3 +2820,40 @@
   color: #40546a;
   text-align: right;
 }
+
+
+.admin-support-order-issue-data {
+  border-color: #e3e8ee;
+  background: #fff;
+}
+.admin-support-order-issue-data h3 {
+  color: #344b63;
+}
+.admin-support-order-issue-data dl {
+  display: grid;
+  gap: 10px;
+}
+.admin-support-order-issue-data dl > div {
+  display: grid;
+  grid-template-columns: minmax(130px, .7fr) minmax(0, 1.3fr);
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #edf0f3;
+}
+.admin-support-order-issue-data dt {
+  color: #8793a0;
+  font-size: 11px;
+}
+.admin-support-order-issue-data dd {
+  margin: 0;
+  color: #34495e;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .admin-support-order-issue-data dl > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
