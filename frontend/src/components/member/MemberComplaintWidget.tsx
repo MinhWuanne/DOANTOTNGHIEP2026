@@ -852,10 +852,8 @@ export default function MemberComplaintWidget() {
                                 </div>
                             ) : shouldUseReturnWorkflow ? (
                                 <div className="member-complaint-self-service-note">
-                                    {orderCanUseMemberReturns && <strong>Đơn hàng đã được giao thành công</strong>}
-                                    <p>{orderCanUseMemberReturns
-                                        ? "Nếu bạn muốn đổi hoặc trả sản phẩm, hãy sử dụng quy trình Đổi trả có sẵn trong tài khoản. Bạn không cần tạo yêu cầu hỗ trợ cho trường hợp này."
-                                        : "Để gửi yêu cầu đổi trả, vui lòng sử dụng quy trình có sẵn trong tài khoản thành viên."}</p>
+                                    <strong>Yêu cầu đổi trả được thực hiện trong tài khoản thành viên</strong>
+                                    <p>Để bắt đầu một yêu cầu đổi trả mới, bạn có thể sử dụng quy trình Đổi trả. Nếu đã có yêu cầu nhưng gặp vấn đề trong quá trình xử lý, hãy chọn chủ đề hỗ trợ phù hợp.</p>
                                     <a href="/member/returns">Đi đến mục Đổi trả →</a>
                                 </div>
                             ) : (
