@@ -10,6 +10,7 @@ import {
 import { prisma } from "../../lib/prisma.js";
 import { inventoryService } from "../inventory/inventory.service.js";
 import { walletService } from "../wallet/wallet.service.js";
+import { loyaltyService } from "../member/loyalty.service.js";
 
 type PrismaTransactionClient = Parameters<
   Parameters<PrismaClient["$transaction"]>[0]
@@ -585,7 +586,12 @@ export class ReturnService {
       );
 
       // --------------------------------------------------------
-      // 8. Order → RETURNED
+      // 8. Reverse points issued for the fully refunded order.
+      // --------------------------------------------------------
+      await loyaltyService.reverseForRefundInTransaction(tx, order.id);
+
+      // --------------------------------------------------------
+      // 9. Order → RETURNED
       // --------------------------------------------------------
       const returnedOrder =
         await tx.order.updateMany({
