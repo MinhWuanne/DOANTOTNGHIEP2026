@@ -12,6 +12,10 @@ export class AdminMemberController {
     );
   }
 
+  async getMember360Summary(id: string) {
+    return adminMemberService.getMember360Summary(parseAdminId(id));
+  }
+
   async getMemberReferralTree(id: string) {
     return adminMemberService.getMemberReferralTree(
       parseAdminId(id),
