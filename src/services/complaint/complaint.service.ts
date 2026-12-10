@@ -130,7 +130,7 @@ export class ComplaintService {
                 prisma.referralRelationship.findUnique({ where: { targetAccountId: id }, select: { id: true, sourceType: true, createdAt: true, sourceAccount: { select: { person: { select: { fullName: true } } } } } }),
             ]);
             return [
-                ...(profile ? [{ value: profile.id.toString(), label: `Mã giới thiệu của bạn: ${profile.referralCode}`, amount: "", occurredAt: profile ? undefined : undefined }] : []),
+                ...(profile ? [{ value: profile.id.toString(), label: `Mã giới thiệu của bạn: ${profile.referralCode}`, amount: "" }] : []),
                 ...(relationship ? [{ value: relationship.id.toString(), label: `Liên kết giới thiệu · ${relationship.sourceType} · ${relationship.sourceAccount?.person.fullName ?? "Chưa có người giới thiệu"}`, amount: "", occurredAt: relationship.createdAt.toISOString() }] : []),
             ];
         }
@@ -143,7 +143,7 @@ export class ComplaintService {
         category: string,
         reference: string,
     ) {
-        if (!/^[1-9]\\d*$/.test(reference)) throw new Error("COMPLAINT_REFERENCE_NOT_OWNED");
+        if (!/^[1-9]\d*$/.test(reference)) throw new Error("COMPLAINT_REFERENCE_NOT_OWNED");
         const recordId = BigInt(reference);
         let exists = false;
         if (category === "ORDER") exists = !!(await prisma.order.findFirst({ where: { id: recordId, accountId, platform }, select: { id: true } }));
