@@ -57,6 +57,7 @@ import AdminPaymentsPage from "./pages/admin/payments/AdminPaymentsPage";
 import AdminCommissionsPage from "./pages/admin/commissions/AdminCommissionsPage";
 
 import AdminWalletsPage from "./pages/admin/wallets/AdminWalletsPage";
+import AdminLoyaltyPage from "./pages/admin/loyalty/AdminLoyaltyPage";
 import AdminFinancialAdjustmentsPage from "./pages/admin/financial-adjustments/AdminFinancialAdjustmentsPage";
 import AdminMemberSupportPage from "./pages/admin/member-support/AdminMemberSupportPage";
 
@@ -449,6 +450,18 @@ function App() {
               <ProtectedRoute allowedRoles={["ADMIN"]}>
                 <AdminLayout>
                   <AdminWalletsPage />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Loyalty & Rewards */}
+          <Route
+            path="/admin/loyalty"
+            element={
+              <ProtectedRoute allowedRoles={["ADMIN"]}>
+                <AdminLayout>
+                  <AdminLoyaltyPage />
                 </AdminLayout>
               </ProtectedRoute>
             }
