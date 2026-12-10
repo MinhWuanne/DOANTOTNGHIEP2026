@@ -126,6 +126,10 @@ export default function MemberComplaintWidget() {
     const [category, setCategory] = useState<ComplaintCategory>("ORDER");
     const [subject, setSubject] = useState("");
     const [initialContent, setInitialContent] = useState("");
+    const [reference, setReference] = useState("");
+    const [amount, setAmount] = useState("");
+    const [occurredAt, setOccurredAt] = useState("");
+    const [requestedResolution, setRequestedResolution] = useState("");
     const [message, setMessage] = useState("");
     const [attachment, setAttachment] = useState<File | null>(null);
 
@@ -285,10 +289,15 @@ export default function MemberComplaintWidget() {
                 category,
                 subject: subject.trim(),
                 content: initialContent.trim(),
+                details: { reference, amount, occurredAt, requestedResolution, description: initialContent.trim() },
             });
 
             setSubject("");
             setInitialContent("");
+            setReference("");
+            setAmount("");
+            setOccurredAt("");
+            setRequestedResolution("");
             setCategory("ORDER");
 
             await loadComplaints();
@@ -422,6 +431,10 @@ export default function MemberComplaintWidget() {
         setCategory("ORDER");
         setSubject("");
         setInitialContent("");
+        setReference("");
+        setAmount("");
+        setOccurredAt("");
+        setRequestedResolution("");
         setError("");
         setNotice("");
         setView("create");
@@ -704,6 +717,44 @@ export default function MemberComplaintWidget() {
                                         disabled={isSubmitting}
                                         required
                                     />
+                                </div>
+
+                                <div className="member-complaint-context-card">
+                                    <strong>Thông tin nghiệp vụ liên quan</strong>
+                                    <p>Thông tin này giúp Admin xác định đúng giao dịch hoặc yêu cầu. Chỉ nhập mã tham chiếu, không nhập mật khẩu hay OTP.</p>
+                                    <div className="member-complaint-form-field">
+                                        <label htmlFor="member-complaint-reference">
+                                            {category === "ORDER" || category === "RETURN" || category === "PAYMENT" ? "Mã đơn hàng (nếu có)" :
+                                             category === "WALLET" ? "Mã giao dịch ví (nếu có)" :
+                                             category === "WITHDRAWAL" ? "Mã yêu cầu rút tiền (nếu có)" :
+                                             category === "COMMISSION" ? "Mã đơn hàng / khoản hoa hồng (nếu có)" :
+                                             category === "REF" ? "Mã giới thiệu / tài khoản liên quan (nếu có)" : "Mã tham chiếu (nếu có)"}
+                                        </label>
+                                        <input id="member-complaint-reference" value={reference} onChange={(event) => setReference(event.target.value)} maxLength={120} placeholder="Nhập mã tham chiếu nếu bạn có" disabled={isSubmitting} />
+                                    </div>
+                                    {(category === "PAYMENT" || category === "WALLET" || category === "WITHDRAWAL" || category === "COMMISSION") && (
+                                        <div className="member-complaint-form-field">
+                                            <label htmlFor="member-complaint-amount">Số tiền liên quan (VNĐ)</label>
+                                            <input id="member-complaint-amount" value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" maxLength={30} placeholder="Ví dụ: 500000" disabled={isSubmitting} />
+                                        </div>
+                                    )}
+                                    {(category === "PAYMENT" || category === "WALLET" || category === "WITHDRAWAL") && (
+                                        <div className="member-complaint-form-field">
+                                            <label htmlFor="member-complaint-occurred-at">Thời điểm phát sinh</label>
+                                            <input id="member-complaint-occurred-at" type="datetime-local" value={occurredAt} onChange={(event) => setOccurredAt(event.target.value)} disabled={isSubmitting} />
+                                        </div>
+                                    )}
+                                    <div className="member-complaint-form-field">
+                                        <label htmlFor="member-complaint-resolution">Mong muốn được hỗ trợ</label>
+                                        <select id="member-complaint-resolution" value={requestedResolution} onChange={(event) => setRequestedResolution(event.target.value)} disabled={isSubmitting}>
+                                            <option value="">Chọn nếu phù hợp</option>
+                                            <option value="Kiểm tra và giải thích">Kiểm tra và giải thích</option>
+                                            <option value="Cập nhật trạng thái">Cập nhật trạng thái</option>
+                                            <option value="Hoàn tiền / điều chỉnh">Hoàn tiền / điều chỉnh</option>
+                                            <option value="Hỗ trợ khắc phục">Hỗ trợ khắc phục</option>
+                                            <option value="Góp ý / đề xuất">Góp ý / đề xuất</option>
+                                        </select>
+                                    </div>
                                 </div>
 
                                 <div className="member-complaint-form-field">
