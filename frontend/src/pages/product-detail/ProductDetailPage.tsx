@@ -200,7 +200,7 @@ export default function ProductDetailPage() {
       (!colorOptions.length || item.color === selectedColor) &&
       (!sizeOptions.length || item.size === selectedSize)
     );
-    return match?.variant ?? product?.variants.find((variant) => variant.id === selectedVariantId) ?? null;
+    return product?.variants.find((variant) => variant.id === selectedVariantId) ?? match?.variant ?? null;
   }, [parsedVariants, colorOptions.length, sizeOptions.length, selectedColor, selectedSize, product, selectedVariantId]);
 
   const images = useMemo(() => {
