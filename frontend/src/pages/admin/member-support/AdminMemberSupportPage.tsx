@@ -18,6 +18,11 @@ import {
   executeAdminComplaintOrderAction,
   approveAdminComplaintPayment,
   rejectAdminComplaintPayment,
+  getAdminComplaintCommissionCandidates,
+  createAdminComplaintCommission,
+  approveAdminComplaintCommission,
+  payAdminComplaintCommission,
+  type AdminMissingCommissionOrder,
   type ActiveAdminOption,
   type AdminComplaintDetail,
   type AdminComplaintListItem,
@@ -25,7 +30,7 @@ import {
 } from "../../../services/api/admin-complaint.api";
 
 import { createAdminFinancialAdjustment, confirmAdminFinancialAdjustment } from "../../../services/api/admin-wallet.api";
-import { getAdminCommissionById, approveAdminCommission, payAdminCommission } from "../../../services/api/admin-commission.api";
+import { getAdminCommissionById } from "../../../services/api/admin-commission.api";
 import { getAdminWithdrawalById, approveAdminWithdrawal, rejectAdminWithdrawal, completeAdminWithdrawal } from "../../../services/api/admin-withdrawal.api";
 import { getAccessToken } from "../../../utils/auth";
 import "./AdminMemberSupportPage.css";
@@ -333,6 +338,9 @@ function AdminMemberSupportPage() {
   const [commissionActionStatus, setCommissionActionStatus] = useState<"PENDING" | "APPROVED" | "PAID" | "">("");
   const [commissionActionLoading, setCommissionActionLoading] = useState(false);
   const [commissionActionError, setCommissionActionError] = useState("");
+  const [commissionCandidates, setCommissionCandidates] = useState<AdminMissingCommissionOrder[]>([]);
+  const [commissionCandidatesLoading, setCommissionCandidatesLoading] = useState(false);
+  const [selectedCommissionOrderId, setSelectedCommissionOrderId] = useState("");
   const [withdrawalActionStatus, setWithdrawalActionStatus] = useState<"PENDING" | "APPROVED" | "REJECTED" | "COMPLETED" | "">("");
   const [withdrawalActionLoading, setWithdrawalActionLoading] = useState(false);
   const [withdrawalActionError, setWithdrawalActionError] = useState("");
@@ -490,6 +498,22 @@ function AdminMemberSupportPage() {
         }
       } else {
         setCommissionActionStatus("");
+      }
+      if (detail.category === "COMMISSION" && detail.subject === "Hoa hồng chưa được ghi nhận" && !detail.details?.reference) {
+        setCommissionCandidatesLoading(true);
+        setCommissionCandidates([]);
+        setSelectedCommissionOrderId("");
+        try {
+          const candidates = await getAdminComplaintCommissionCandidates(accessToken, detail.id);
+          setCommissionCandidates(candidates);
+        } catch (candidateError) {
+          setCommissionActionError(candidateError instanceof Error ? candidateError.message : "Không thể tải đơn hàng đủ điều kiện ghi nhận hoa hồng.");
+        } finally {
+          setCommissionCandidatesLoading(false);
+        }
+      } else {
+        setCommissionCandidates([]);
+        setSelectedCommissionOrderId("");
       }
       if (detail.category === "WITHDRAWAL" && detail.details?.reference) {
         try {
@@ -836,9 +860,9 @@ function AdminMemberSupportPage() {
       setCommissionActionLoading(true);
       setCommissionActionError("");
       if (action === "approve") {
-        await approveAdminCommission(accessToken, selectedComplaint.details.reference);
+        await approveAdminComplaintCommission(accessToken, selectedComplaint.id, selectedComplaint.details.reference);
       } else {
-        await payAdminCommission(accessToken, selectedComplaint.details.reference);
+        await payAdminComplaintCommission(accessToken, selectedComplaint.id, selectedComplaint.details.reference);
       }
       await loadComplaintDetail(selectedComplaint.id);
       setStatusSuccess(action === "approve"
@@ -849,6 +873,29 @@ function AdminMemberSupportPage() {
     } finally {
       setCommissionActionLoading(false);
     }
+  }
+
+  async function handleCreateMissingCommission() {
+    if (!selectedComplaint || selectedComplaint.category !== "COMMISSION" || !selectedCommissionOrderId) {
+      setCommissionActionError("Chọn đơn hàng đủ điều kiện trước khi ghi nhận hoa hồng.");
+      return;
+    }
+    if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
+      setCommissionActionError("Chỉ Admin đang phụ trách mới được ghi nhận hoa hồng.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) { setCommissionActionError("Phiên đăng nhập đã hết hạn."); return; }
+    try {
+      setCommissionActionLoading(true);
+      setCommissionActionError("");
+      await createAdminComplaintCommission(accessToken, selectedComplaint.id, selectedCommissionOrderId);
+      await loadComplaintDetail(selectedComplaint.id);
+      await loadComplaints();
+      setStatusSuccess("Đã ghi nhận hoa hồng ở trạng thái chờ duyệt. Hệ thống sẽ tiếp tục kiểm tra điều kiện trước khi Admin duyệt.");
+    } catch (err) {
+      setCommissionActionError(err instanceof Error ? err.message : "Không thể ghi nhận hoa hồng từ đơn hàng.");
+    } finally { setCommissionActionLoading(false); }
   }
 
   async function handleWithdrawalAction(action: "approve" | "reject" | "complete") {
@@ -2528,7 +2575,28 @@ function AdminMemberSupportPage() {
                           )}
                           {commissionActionStatus === "PAID" && <p role="status">Hoa hồng đã được thanh toán vào ví người nhận.</p>}
                         </>
-                      ) : <p>Chưa có giao dịch hoa hồng được ghi nhận để đối chiếu. Admin cần kiểm tra các đơn hàng và điều kiện phát sinh hoa hồng của tài khoản.</p>}
+                      ) : (
+                        <>
+                          <p>Chưa có giao dịch hoa hồng liên kết với phiếu. Chọn một đơn hàng của thành viên được giới thiệu đã giao, đã thanh toán và đủ thời gian ghi nhận để tạo giao dịch hoa hồng.</p>
+                          {commissionCandidatesLoading ? <small>Đang tìm đơn hàng đủ điều kiện...</small> : (
+                            <>
+                              <label htmlFor="commission-source-order">Đơn hàng đủ điều kiện</label>
+                              <select id="commission-source-order" value={selectedCommissionOrderId} onChange={(event) => setSelectedCommissionOrderId(event.target.value)} disabled={commissionActionLoading}>
+                                <option value="">Chọn đơn hàng</option>
+                                {commissionCandidates.map((order) => (
+                                  <option key={order.id} value={order.id}>
+                                    {order.orderNumber} · {order.buyerName} · {Number(order.totalAmount).toLocaleString("vi-VN")} VNĐ
+                                  </option>
+                                ))}
+                              </select>
+                              {commissionCandidates.length === 0 && <small>Hiện không có đơn hàng nào đồng thời đáp ứng điều kiện đã giao, đã thanh toán, đến hạn hoa hồng và chưa có giao dịch hoa hồng. Không thể tự tạo giao dịch ngoài danh sách đủ điều kiện.</small>}
+                              <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleCreateMissingCommission()} disabled={commissionActionLoading || !selectedCommissionOrderId}>
+                                {commissionActionLoading ? "Đang ghi nhận..." : "Ghi nhận hoa hồng từ đơn hàng"}
+                              </button>
+                            </>
+                          )}
+                        </>
+                      )}
                       {commissionActionError && <p className="admin-support-error" role="alert">{commissionActionError}</p>}
                     </div>
                   )}
