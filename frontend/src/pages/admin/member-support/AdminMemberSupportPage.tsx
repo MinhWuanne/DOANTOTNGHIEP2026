@@ -1985,7 +1985,14 @@ function AdminMemberSupportPage() {
                         </div>
                         <p>{resolution.resultSummary}</p>
                         <small>Thông báo thành viên: {resolution.memberMessage}</small>
-                        {resolution.internalNote && <small>Ghi chú nội bộ: {resolution.internalNote}</small>}
+                        {(() => {
+                          const privateHistory = selectedComplaint.histories.find((entry) => entry.action === "ORDER_RESOLUTION_INTERNAL_NOTE" && entry.createdAt === history.createdAt);
+                          if (!privateHistory?.newValue) return null;
+                          try {
+                            const privateData = JSON.parse(privateHistory.newValue) as { note?: string };
+                            return privateData.note ? <small>Ghi chú nội bộ: {privateData.note}</small> : null;
+                          } catch { return null; }
+                        })()}
                         <time>{formatComplaintTime(history.createdAt)}</time>
                       </article>
                     );
