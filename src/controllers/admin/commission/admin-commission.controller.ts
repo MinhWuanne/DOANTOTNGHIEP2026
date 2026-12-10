@@ -7,7 +7,7 @@ export class AdminCommissionController {
   }
 
   async getCommissionById(id: string) {
-    if (!/^[1-9]\\d*$/.test(id)) {
+    if (!/^[1-9]\d*$/.test(id)) {
       throw new Error("INVALID_COMMISSION_ID");
     }
     const commission = await commissionService.getCommissionById(BigInt(id));
