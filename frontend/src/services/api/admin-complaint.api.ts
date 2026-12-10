@@ -70,6 +70,15 @@ export interface AdminComplaintMessage {
   attachments: AdminComplaintAttachment[];
 }
 
+export interface AdminPendingBankTransaction {
+  id: string;
+  type: string;
+  amount: string;
+  description: string | null;
+  createdAt: string;
+  fromBankAccount: { id: string; accountNumber: string } | null;
+}
+
 export interface ActiveAdminOption {
   id: number;
   username: string;
@@ -407,6 +416,49 @@ export async function downloadAdminComplaintAttachment(
   }
 
   return response.blob();
+}
+
+export async function getPendingAdminBankTransactions(
+  accessToken: string,
+): Promise<AdminPendingBankTransaction[]> {
+  const response = await fetch(`${API_BASE_URL}/admin/payments/bank-transactions/pending`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  return parseResponse<AdminPendingBankTransaction[]>(response, "PENDING_BANK_TRANSACTIONS_FETCH_FAILED");
+}
+
+export async function manuallyApproveWalletTopUp(
+  accessToken: string,
+  instructionId: string,
+  bankTransactionId: string,
+  note?: string,
+): Promise<unknown> {
+  const response = await fetch(`${API_BASE_URL}/admin/payment-instructions/${encodeURIComponent(instructionId)}/manual-approve`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ bankTransactionId, note }),
+  });
+  return parseResponse<unknown>(response, "WALLET_TOPUP_APPROVAL_FAILED");
+}
+
+export async function rejectWalletTopUp(
+  accessToken: string,
+  instructionId: string,
+  note: string,
+): Promise<unknown> {
+  const response = await fetch(`${API_BASE_URL}/admin/payment-instructions/${encodeURIComponent(instructionId)}/reject`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ note }),
+  });
+  return parseResponse<unknown>(response, "WALLET_TOPUP_REJECTION_FAILED");
 }
 
 export async function transferAdminComplaint(
