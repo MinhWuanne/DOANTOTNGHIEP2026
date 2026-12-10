@@ -199,6 +199,33 @@ export class PaymentController {
     );
   }
 
+  async manualApproveWalletTopUp(
+    instructionId: string | number,
+    adminId: string | number,
+    bankTransactionId: string | number,
+    note?: string,
+  ) {
+    return paymentInstructionService.manualApprove(
+      parsePaymentId(instructionId),
+      {
+        adminId: parsePaymentId(adminId),
+        bankTransactionId: parsePaymentId(bankTransactionId),
+        note,
+      },
+    );
+  }
+
+  async rejectWalletTopUp(
+    instructionId: string | number,
+    adminId: string | number,
+    note: string,
+  ) {
+    return paymentInstructionService.rejectWalletTopUp(
+      parsePaymentId(instructionId),
+      { adminId: parsePaymentId(adminId), note },
+    );
+  }
+
 
   async updatePaymentStatus(
     id: string | number,
