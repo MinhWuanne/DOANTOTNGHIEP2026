@@ -48,13 +48,13 @@ const isSource =
 referral.sourceAccountId !== null &&
 referral.sourceAccountId === accountId;
 
-const isTarget =
-referral.targetAccountId === accountId;
-
-if (!isSource && !isTarget) {
-return reply.code(403).send({
+// Only the source account may inspect its referral relationship.
+ // The referred account must not be able to confirm that a referrer exists
+ // or retrieve the source identity / referral code.
+if (!isSource) {
+return reply.code(404).send({
 success: false,
-error: "REFERRAL_ACCESS_FORBIDDEN",
+error: "REFERRAL_NOT_FOUND",
 });
 }
 }
