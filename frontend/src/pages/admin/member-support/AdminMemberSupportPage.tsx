@@ -2310,6 +2310,62 @@ function AdminMemberSupportPage() {
                     <strong>Ghi nhận phương án và kết quả thực tế</strong>
                     <small>Lưu kết quả tạm thời để tiếp tục theo dõi, hoặc xác nhận hoàn tất khi nghiệp vụ đã thực sự kết thúc.</small>
                   </div>
+                  {selectedComplaint.category === "COMMISSION" && (
+                    <div className="admin-support-wallet-adjustment">
+                      <h3>Thao tác hoa hồng</h3>
+                      {selectedComplaint.details?.reference ? (
+                        <>
+                          <p>Mã giao dịch hoa hồng: #{selectedComplaint.details.reference}</p>
+                          <p>Trạng thái hiện tại: {commissionActionStatus || selectedComplaint.details.referenceStatus || "Đang tải..."}</p>
+                          {commissionActionStatus === "PENDING" && (
+                            <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleCommissionAction("approve")} disabled={commissionActionLoading}>
+                              {commissionActionLoading ? "Đang xử lý..." : "Kiểm tra điều kiện và duyệt hoa hồng"}
+                            </button>
+                          )}
+                          {commissionActionStatus === "APPROVED" && (
+                            <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleCommissionAction("pay")} disabled={commissionActionLoading}>
+                              {commissionActionLoading ? "Đang thanh toán..." : "Thanh toán hoa hồng và cộng vào ví"}
+                            </button>
+                          )}
+                          {commissionActionStatus === "PAID" && <p role="status">Hoa hồng đã được thanh toán vào ví người nhận.</p>}
+                        </>
+                      ) : <p>Phiếu chưa liên kết giao dịch hoa hồng. Hãy kiểm tra dữ liệu trước khi ghi nhận kết quả.</p>}
+                      {commissionActionError && <p className="admin-support-error" role="alert">{commissionActionError}</p>}
+                    </div>
+                  )}
+                  {selectedComplaint.category === "WITHDRAWAL" && (
+                    <div className="admin-support-wallet-adjustment">
+                      <h3>Thao tác lệnh rút tiền</h3>
+                      {selectedComplaint.details?.reference ? (
+                        <>
+                          <p>Mã lệnh rút tiền: #{selectedComplaint.details.reference}</p>
+                          <p>Trạng thái hiện tại: {withdrawalActionStatus || selectedComplaint.details.referenceStatus || "Đang tải..."}</p>
+                          {withdrawalActionStatus === "PENDING" && (
+                            <>
+                              <label htmlFor="withdrawal-reject-note">Lý do từ chối (nếu cần)</label>
+                              <textarea id="withdrawal-reject-note" rows={2} value={withdrawalRejectNote} onChange={(event) => setWithdrawalRejectNote(event.target.value)} placeholder="Nêu rõ lý do từ chối lệnh rút tiền..." disabled={withdrawalActionLoading} />
+                              <div className="admin-support-wallet-adjustment-actions">
+                                <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleWithdrawalAction("approve")} disabled={withdrawalActionLoading}>
+                                  {withdrawalActionLoading ? "Đang xử lý..." : "Duyệt lệnh rút tiền"}
+                                </button>
+                                <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleWithdrawalAction("reject")} disabled={withdrawalActionLoading || !withdrawalRejectNote.trim()}>
+                                  Từ chối và giải phóng số dư
+                                </button>
+                              </div>
+                            </>
+                          )}
+                          {withdrawalActionStatus === "APPROVED" && (
+                            <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleWithdrawalAction("complete")} disabled={withdrawalActionLoading}>
+                              {withdrawalActionLoading ? "Đang chi trả..." : "Hoàn tất chuyển tiền đến ngân hàng"}
+                            </button>
+                          )}
+                          {withdrawalActionStatus === "COMPLETED" && <p role="status">Lệnh rút tiền đã hoàn tất chi trả.</p>}
+                          {withdrawalActionStatus === "REJECTED" && <p role="status">Lệnh rút tiền đã bị từ chối; số dư giữ chỗ đã được giải phóng.</p>}
+                        </>
+                      ) : <p>Phiếu chưa liên kết lệnh rút tiền. Hãy kiểm tra mã lệnh trước khi xử lý.</p>}
+                      {withdrawalActionError && <p className="admin-support-error" role="alert">{withdrawalActionError}</p>}
+                    </div>
+                  )}
                   {selectedComplaint.category === "WALLET" && (
                     <div className="admin-support-wallet-adjustment">
                       <h3>Điều chỉnh số dư ví thực tế</h3>
