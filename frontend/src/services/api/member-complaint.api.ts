@@ -117,8 +117,9 @@ async function parseResponse<T>(
 export async function getMemberComplaintReferences(
   accessToken: string,
   category: ComplaintCategory,
+  subject?: string,
 ): Promise<MemberComplaintReferenceOption[]> {
-  const query = new URLSearchParams({ category });
+  const query = new URLSearchParams({ category, ...(subject ? { subject } : {}) });
   const response = await fetch(`${API_BASE_URL}/complaints/context?${query.toString()}`, {
     method: "GET",
     headers: {
