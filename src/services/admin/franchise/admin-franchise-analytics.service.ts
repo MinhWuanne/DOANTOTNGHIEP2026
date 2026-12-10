@@ -1120,17 +1120,40 @@ export class AdminFranchiseAnalyticsService {
             );
         }
 
-        const orderIds =
-            orders.map(
+        // Commission reporting follows the commission's own paid timestamp,
+        // not the order creation date. Include attributed orders from all time,
+        // then apply the requested period to CommissionTransaction.createdAt.
+        const attributedOrderRows =
+            targetIds.length > 0
+                ? await prisma.order.findMany({
+                    where: {
+                        accountId: {
+                            in: targetIds,
+                        },
+                        status: {
+                            notIn: [
+                                OrderStatus.CANCELLED,
+                                OrderStatus.RETURNED,
+                            ],
+                        },
+                    },
+                    select: {
+                        id: true,
+                    },
+                })
+                : [];
+
+        const attributedOrderIds =
+            attributedOrderRows.map(
                 (order) => order.id,
             );
 
         const commissions =
-            orderIds.length > 0
+            attributedOrderIds.length > 0
                 ? await prisma.commissionTransaction.findMany({
                     where: {
                         orderId: {
-                            in: orderIds,
+                            in: attributedOrderIds,
                         },
                         accountId: {
                             in: franchiseIds,
@@ -1139,6 +1162,10 @@ export class AdminFranchiseAnalyticsService {
                             AccountPlatform.FRANCHISE,
                         status:
                             CommissionStatus.PAID,
+                        ...this.buildDateRangeWhere(
+                            input.from,
+                            input.to,
+                        ),
                     },
                     select: {
                         accountId: true,
