@@ -22,6 +22,7 @@ import {
   createAdminComplaintCommission,
   approveAdminComplaintCommission,
   payAdminComplaintCommission,
+  executeAdminComplaintWithdrawalAction,
   type AdminMissingCommissionOrder,
   type ActiveAdminOption,
   type AdminComplaintDetail,
@@ -31,7 +32,7 @@ import {
 
 import { createAdminFinancialAdjustment, confirmAdminFinancialAdjustment } from "../../../services/api/admin-wallet.api";
 import { getAdminCommissionById } from "../../../services/api/admin-commission.api";
-import { getAdminWithdrawalById, approveAdminWithdrawal, rejectAdminWithdrawal, completeAdminWithdrawal } from "../../../services/api/admin-withdrawal.api";
+import { getAdminWithdrawalById } from "../../../services/api/admin-withdrawal.api";
 import { getAccessToken } from "../../../utils/auth";
 import "./AdminMemberSupportPage.css";
 
@@ -917,13 +918,13 @@ function AdminMemberSupportPage() {
       setWithdrawalActionLoading(true);
       setWithdrawalActionError("");
       const id = selectedComplaint.details.reference;
-      if (action === "approve") {
-        await approveAdminWithdrawal(accessToken, id);
-      } else if (action === "reject") {
-        await rejectAdminWithdrawal(accessToken, id, withdrawalRejectNote.trim());
-      } else {
-        await completeAdminWithdrawal(accessToken, id);
-      }
+      await executeAdminComplaintWithdrawalAction(
+        accessToken,
+        selectedComplaint.id,
+        id,
+        action === "approve" ? "APPROVE" : action === "reject" ? "REJECT" : "COMPLETE",
+        action === "reject" ? withdrawalRejectNote.trim() : undefined,
+      );
       await loadComplaintDetail(selectedComplaint.id);
       setStatusSuccess(
         action === "approve" ? "Đã duyệt lệnh rút tiền; lệnh đang chờ chi trả."
