@@ -908,3 +908,47 @@
     width: 100%;
   }
 }
+
+
+/* ICONDENIM PREMIUM — MEMBER WALLET */
+.member-wallet-page{--wallet-ink:#202724;--wallet-bg:#f7f6f2;--wallet-border:#e5e3da;background:var(--wallet-bg);font-family:Arial,Helvetica,sans-serif}
+.member-wallet-container{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 24px;width:min(1240px,100%)}
+.member-wallet-breadcrumb,.member-wallet-header,.member-wallet-error,.member-wallet-summary,.member-wallet-history,.member-wallet-footer{grid-column:1/-1}
+.member-wallet-breadcrumb{margin-bottom:0}
+.member-wallet-header{align-items:flex-end;margin:0;padding-bottom:25px;border-bottom:1px solid #d8d6cc}
+.member-wallet-header h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(35px,4vw,49px);font-weight:500;letter-spacing:-1.6px}
+.member-wallet-header p{font-size:12px}
+.member-wallet-refresh-button{min-height:43px;padding:10px 16px;background:#fff;border:1px solid #d8d6cc;border-radius:2px}
+.member-wallet-summary{gap:12px;margin:0}
+.member-wallet-balance-card{min-height:148px;padding:22px 23px;background:#fff;border:1px solid #e5e3da;border-radius:2px;box-shadow:0 7px 22px rgba(31,37,33,.025)}
+.member-wallet-balance-main{background:#263536;border-color:#263536}
+.member-wallet-card-label{font-size:9px;letter-spacing:.13em}
+.member-wallet-balance-card h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(22px,2.4vw,29px);font-weight:500;letter-spacing:-.6px}
+.member-wallet-balance-card p{font-size:11px}
+.member-wallet-withdrawal,.member-wallet-topup{align-self:start;min-width:0;margin:0;padding:25px;background:#fff;border:1px solid #e5e3da;border-radius:2px;box-shadow:0 8px 26px rgba(31,37,33,.025)}
+.member-wallet-withdrawal-header h2,.member-wallet-topup-header h2{margin:8px 0 9px;font-family:Georgia,'Times New Roman',serif;font-size:25px;font-weight:500;letter-spacing:-.5px}
+.member-wallet-withdrawal-header p,.member-wallet-topup-header p{font-size:11px;line-height:1.8}
+.member-wallet-withdrawal-form,.member-wallet-topup-form{gap:10px}
+.member-wallet-withdrawal-form label,.member-wallet-topup-form label{margin-top:8px;font-size:10px;font-weight:700;letter-spacing:.055em;text-transform:uppercase}
+.member-wallet-withdrawal-form input,.member-wallet-withdrawal-form select,.member-wallet-withdrawal-form textarea,.member-wallet-topup-form input{min-height:46px;padding:11px 13px;background:#faf9f6;border-color:#e5e3da;border-radius:2px;font-size:12px}
+.member-wallet-withdrawal-submit,.member-wallet-topup-submit{min-height:46px;margin-top:8px;background:#263536;border-color:#263536;border-radius:2px;letter-spacing:.025em}
+.member-wallet-withdrawal-submit:hover:not(:disabled),.member-wallet-topup-submit:hover:not(:disabled){background:#405456;border-color:#405456}
+.member-wallet-withdrawal-notice,.member-wallet-topup-hint,.member-wallet-topup-notice{background:#f5f4ef;border-left-color:#53666a;font-size:11px;line-height:1.8}
+.member-wallet-topup-instruction{max-width:none;padding:19px;background:#f8f7f3;border-color:#e7e5dd;border-radius:2px}
+.member-wallet-topup-instruction-header h3{font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:500}
+.member-wallet-topup-detail{gap:14px}
+.member-wallet-topup-detail span,.member-wallet-topup-detail strong{font-size:11px}
+.member-wallet-topup-copy-row input{background:#fff}
+.member-wallet-topup-copy-row button{border-radius:2px;background:#263536;border-color:#263536}
+.member-wallet-history{min-width:0;margin:0;padding:25px;background:#fff;border:1px solid #e5e3da;border-radius:2px}
+.member-wallet-history-header{align-items:flex-end;padding-bottom:18px;border-bottom:1px solid #eeece5}
+.member-wallet-history-header h2{font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:500;letter-spacing:-.5px}
+.member-wallet-history-header p{font-size:11px}
+.member-wallet-table-wrapper{overflow-x:auto}
+.member-wallet-table{min-width:680px}
+.member-wallet-table th{background:#f7f6f2;font-size:9px;letter-spacing:.08em}
+.member-wallet-table td{padding:15px 13px;font-size:11px}
+.member-wallet-transaction-name strong{font-size:11px}
+.member-wallet-footer{margin-top:0;padding-top:18px;border-top:1px solid #deddd5}
+@media(max-width:860px){.member-wallet-container{grid-template-columns:minmax(0,1fr)}.member-wallet-withdrawal,.member-wallet-topup{grid-column:1/-1}.member-wallet-summary{grid-template-columns:1fr 1fr}.member-wallet-balance-main{grid-column:1/-1}}
+@media(max-width:600px){.member-wallet-page{padding:22px 15px 42px}.member-wallet-container{gap:15px}.member-wallet-header{align-items:flex-start;flex-direction:column;gap:16px}.member-wallet-header h1{font-size:34px}.member-wallet-summary{grid-template-columns:1fr}.member-wallet-balance-main{grid-column:auto}.member-wallet-balance-card{min-height:125px;padding:19px}.member-wallet-withdrawal,.member-wallet-topup,.member-wallet-history{padding:18px}.member-wallet-history-header{align-items:flex-start;flex-direction:column;gap:10px}.member-wallet-footer{align-items:flex-start;flex-direction:column;gap:9px}}
