@@ -1729,6 +1729,35 @@ function AdminMemberSupportPage() {
             <span>Người gửi khiếu nại</span>
           </div>
 
+          {selectedComplaint?.category === "ORDER" && selectedComplaint.details?.orderNumber && (
+            <section className="admin-support-sidebar-order">
+              <div className="admin-support-sidebar-order-heading">
+                <span>ĐƠN HÀNG LIÊN QUAN</span>
+                <strong>{selectedComplaint.details.orderNumber}</strong>
+              </div>
+              <div className="admin-support-sidebar-order-status">
+                {selectedComplaint.details.referenceStatus ?? selectedComplaint.details.orderStatusCode ?? "Đang cập nhật"}
+              </div>
+              {selectedComplaint.details.orderItemsSummary && <p>{selectedComplaint.details.orderItemsSummary}</p>}
+              <div className="admin-support-sidebar-order-row">
+                <span>Giá trị</span>
+                <strong>{selectedComplaint.details.amount ? `${Number(selectedComplaint.details.amount).toLocaleString("vi-VN")} VNĐ` : "—"}</strong>
+              </div>
+              {selectedComplaint.details.orderShippedAt && (
+                <div className="admin-support-sidebar-order-row">
+                  <span>Bàn giao vận chuyển</span>
+                  <strong>{formatComplaintTime(selectedComplaint.details.orderShippedAt)}</strong>
+                </div>
+              )}
+              {selectedComplaint.details.orderDeliveredAt && (
+                <div className="admin-support-sidebar-order-row">
+                  <span>Ghi nhận đã giao</span>
+                  <strong>{formatComplaintTime(selectedComplaint.details.orderDeliveredAt)}</strong>
+                </div>
+              )}
+            </section>
+          )}
+
           <div className="admin-support-close-conversation">
             {selectedComplaint && !isComplaintClosed ? (
               selectedComplaint.assignments.some((item) => item.adminId === currentAdminId) ? (
