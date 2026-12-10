@@ -724,6 +724,75 @@ function AdminMemberSupportPage() {
     }
   }
 
+  async function handleCommissionAction(action: "approve" | "pay") {
+    if (!selectedComplaint || selectedComplaint.category !== "COMMISSION" || !selectedComplaint.details?.reference) return;
+    if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
+      setCommissionActionError("Chỉ Admin đang phụ trách mới được xử lý hoa hồng.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) {
+      setCommissionActionError("Phiên đăng nhập đã hết hạn.");
+      return;
+    }
+    try {
+      setCommissionActionLoading(true);
+      setCommissionActionError("");
+      if (action === "approve") {
+        await approveAdminCommission(accessToken, selectedComplaint.details.reference);
+      } else {
+        await payAdminCommission(accessToken, selectedComplaint.details.reference);
+      }
+      await loadComplaintDetail(selectedComplaint.id);
+      setStatusSuccess(action === "approve"
+        ? "Đã duyệt hoa hồng sau khi hệ thống xác minh điều kiện."
+        : "Đã thanh toán hoa hồng và cộng tiền vào ví người nhận.");
+    } catch (err) {
+      setCommissionActionError(err instanceof Error ? err.message : "Không thể xử lý hoa hồng.");
+    } finally {
+      setCommissionActionLoading(false);
+    }
+  }
+
+  async function handleWithdrawalAction(action: "approve" | "reject" | "complete") {
+    if (!selectedComplaint || selectedComplaint.category !== "WITHDRAWAL" || !selectedComplaint.details?.reference) return;
+    if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
+      setWithdrawalActionError("Chỉ Admin đang phụ trách mới được xử lý lệnh rút tiền.");
+      return;
+    }
+    if (action === "reject" && !withdrawalRejectNote.trim()) {
+      setWithdrawalActionError("Vui lòng nhập lý do từ chối lệnh rút tiền.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) {
+      setWithdrawalActionError("Phiên đăng nhập đã hết hạn.");
+      return;
+    }
+    try {
+      setWithdrawalActionLoading(true);
+      setWithdrawalActionError("");
+      const id = selectedComplaint.details.reference;
+      if (action === "approve") {
+        await approveAdminWithdrawal(accessToken, id);
+      } else if (action === "reject") {
+        await rejectAdminWithdrawal(accessToken, id, withdrawalRejectNote.trim());
+      } else {
+        await completeAdminWithdrawal(accessToken, id);
+      }
+      await loadComplaintDetail(selectedComplaint.id);
+      setStatusSuccess(
+        action === "approve" ? "Đã duyệt lệnh rút tiền; lệnh đang chờ chi trả."
+          : action === "reject" ? "Đã từ chối lệnh rút tiền và giải phóng số dư đã giữ."
+            : "Đã hoàn tất chi trả; tiền đã được chuyển sang tài khoản ngân hàng thành viên.",
+      );
+    } catch (err) {
+      setWithdrawalActionError(err instanceof Error ? err.message : "Không thể xử lý lệnh rút tiền.");
+    } finally {
+      setWithdrawalActionLoading(false);
+    }
+  }
+
   async function handleCreateWalletAdjustment() {
     if (!selectedComplaint || selectedComplaint.category !== "WALLET") return;
     if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(walletAdjustmentAmount.trim()) || Number(walletAdjustmentAmount) <= 0) {
