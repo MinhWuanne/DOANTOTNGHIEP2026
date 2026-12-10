@@ -406,6 +406,7 @@ model AdminAccount {
   email                        String               @unique @db.VarChar(255)
   passwordHash                 String               @db.VarChar(255)
   role                         AdminRole            @default(ADMIN)
+  permissions                  Json?
   status                       AdminStatus          @default(ACTIVE)
   createdById                  BigInt?
   createdAt                    DateTime             @default(now())
