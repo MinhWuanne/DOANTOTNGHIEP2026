@@ -93,6 +93,127 @@ export class AdminMemberService {
     return member;
   }
 
+
+  async getMember360Summary(id: bigint) {
+    const member = await prisma.userAccount.findFirst({
+      where: { id, platform: AccountPlatform.MEMBER },
+      select: { id: true },
+    });
+
+    if (!member) throw new Error("MEMBER_NOT_FOUND");
+
+    const [
+      orders,
+      totalOrders,
+      deliveredOrders,
+      inProgressOrders,
+      wallet,
+      complaints,
+      returns,
+    ] = await Promise.all([
+      prisma.order.findMany({
+        where: { accountId: id, platform: AccountPlatform.MEMBER },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        select: {
+          id: true, orderNumber: true, accountId: true,
+          subtotal: true, shippingFee: true, discount: true, totalAmount: true,
+          paymentMethod: true, paymentStatus: true, status: true,
+          createdAt: true, updatedAt: true,
+          account: {
+            select: {
+              id: true, platform: true,
+              person: { select: { fullName: true, email: true } },
+            },
+          },
+        },
+      }),
+      prisma.order.count({
+        where: { accountId: id, platform: AccountPlatform.MEMBER },
+      }),
+      prisma.order.count({
+        where: { accountId: id, platform: AccountPlatform.MEMBER, status: "DELIVERED" },
+      }),
+      prisma.order.count({
+        where: {
+          accountId: id,
+          platform: AccountPlatform.MEMBER,
+          status: { in: ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPING"] },
+        },
+      }),
+      prisma.wallet.findUnique({
+        where: { accountId: id },
+        select: {
+          balance: true,
+          transactions: {
+            orderBy: { createdAt: "desc" },
+            take: 5,
+            select: {
+              id: true, walletId: true, type: true, amount: true,
+              balanceBefore: true, balanceAfter: true, description: true,
+              createdAt: true,
+            },
+          },
+        },
+      }),
+      prisma.complaint.findMany({
+        where: { accountId: id },
+        orderBy: { updatedAt: "desc" },
+        take: 5,
+        select: {
+          id: true, ticketCode: true, accountId: true, category: true,
+          subject: true, status: true, responsePending: true,
+          responseDueAt: true, createdAt: true, updatedAt: true,
+          closedAt: true,
+          _count: { select: { messages: true } },
+        },
+      }),
+      prisma.returnRequest.findMany({
+        where: {
+          order: {
+            accountId: id,
+            platform: AccountPlatform.MEMBER,
+          },
+        },
+        orderBy: { requestedAt: "desc" },
+        take: 5,
+        select: {
+          id: true, orderId: true, status: true, note: true,
+          requestedAt: true, approvedAt: true, refundedAt: true,
+          order: {
+            select: {
+              id: true, orderNumber: true, status: true,
+              paymentStatus: true, paymentMethod: true,
+              subtotal: true, shippingFee: true, discount: true,
+              totalAmount: true, createdAt: true, deliveredAt: true,
+              account: {
+                select: {
+                  id: true, platform: true,
+                  person: {
+                    select: { fullName: true, email: true, phone: true },
+                  },
+                },
+              },
+            },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      orders,
+      orderSummary: {
+        total: totalOrders,
+        delivered: deliveredOrders,
+        inProgress: inProgressOrders,
+      },
+      walletBalance: wallet?.balance ?? null,
+      walletTransactions: wallet?.transactions ?? [],
+      complaints,
+      returns,
+    };
+  }
+
   async getMemberReferralTree(id: bigint) {
     const member = await prisma.userAccount.findFirst({
       where: {
