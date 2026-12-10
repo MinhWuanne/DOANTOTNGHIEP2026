@@ -408,3 +408,22 @@ export async function downloadAdminComplaintAttachment(
 
   return response.blob();
 }
+
+export async function transferAdminComplaint(
+  accessToken: string,
+  complaintId: string,
+  adminId: string,
+): Promise<unknown> {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/transfer`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ adminId }),
+    },
+  );
+  return parseResponse<unknown>(response, "COMPLAINT_TRANSFER_FAILED");
+}
