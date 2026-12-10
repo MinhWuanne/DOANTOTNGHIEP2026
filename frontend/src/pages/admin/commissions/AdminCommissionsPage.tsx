@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   getAdminCommissions,
   approveAdminCommission,
+  payAdminCommission,
   type AdminCommission,
 } from "../../../services/api/admin-commission.api";
 import { getAccessToken } from "../../../utils/auth";
@@ -207,6 +208,29 @@ function AdminCommissionsPage() {
         err instanceof Error
           ? err.message
           : "Không thể bắt đầu duyệt hoa hồng.",
+      );
+    } finally {
+      setApprovingCommissionId(null);
+    }
+  }
+
+  async function handlePayCommission(commissionId: string) {
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) {
+      setError("Phiên đăng nhập không hợp lệ.");
+      return;
+    }
+
+    try {
+      setApprovingCommissionId(commissionId);
+      setError("");
+      await payAdminCommission(accessToken, commissionId);
+      await loadCommissions();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Không thể thanh toán hoa hồng.",
       );
     } finally {
       setApprovingCommissionId(null);
@@ -634,10 +658,22 @@ function AdminCommissionsPage() {
 
                   <td>{formatDate(commission.createdAt)}</td>
                   <td>
-                    {commission.status !== "PENDING" ? (
-                      <span className="admin-commission-action-muted">
-                        {commission.status === "APPROVED" ? "Đã xác nhận" : "Đã thanh toán"}
-                      </span>
+                    {commission.status === "PAID" ? (
+                      <span className="admin-commission-action-muted">Đã thanh toán</span>
+                    ) : commission.status === "APPROVED" &&
+                      !commission.reviewCompletedAt ? (
+                      <button
+                        type="button"
+                        className="admin-commission-approve-button"
+                        onClick={() => void handlePayCommission(commission.id)}
+                        disabled={approvingCommissionId !== null}
+                      >
+                        {approvingCommissionId === commission.id
+                          ? "Đang xử lý..."
+                          : "Thanh toán thủ công"}
+                      </button>
+                    ) : commission.status === "APPROVED" ? (
+                      <span className="admin-commission-action-muted">Đã xác nhận</span>
                     ) : commission.order.commissionReviewUntil &&
                       new Date(commission.order.commissionReviewUntil).getTime() > Date.now() ? (
                       <span className="admin-commission-review-lock">
