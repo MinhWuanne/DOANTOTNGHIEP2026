@@ -17,6 +17,7 @@ import { inventoryIssueService } from "../inventory/inventory-issue.service.js";
 import { CommissionSourceType } from "../../generated/prisma/enums.js";
 import { commissionService } from "../commission/commission.service.js";
 import { demoClockService } from "../demo-clock/demo-clock.service.js";
+import { loyaltyService } from "../member/loyalty.service.js";
 
 type PrismaTransactionClient = Parameters<
   Parameters<PrismaClient["$transaction"]>[0]
@@ -720,6 +721,9 @@ export class OrderService {
           tx,
           orderId,
         );
+
+        // Award member loyalty points only after a paid order is delivered.
+        await loyaltyService.awardForDeliveredOrder(tx, orderId);
 
         // =====================================================
         // AUTO CREATE COMMISSION
