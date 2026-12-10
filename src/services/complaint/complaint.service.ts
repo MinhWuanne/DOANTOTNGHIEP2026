@@ -9,12 +9,14 @@ import {
     ComplaintMessageType,
     ComplaintStatus,
     AccountPlatform,
+    CommissionSourceType,
 } from "../../generated/prisma/enums.js";
 
 import { prisma } from "../../lib/prisma.js";
 import { OrderStatus } from "../../generated/prisma/enums.js";
 import { orderService } from "../order/order.service.js";
 import { paymentInstructionService } from "../payment/payment-instruction.service.js";
+import { commissionService } from "../commission/commission.service.js";
 
 import {
     complaintAttachmentService,
@@ -2165,7 +2167,7 @@ export class ComplaintService {
     private async getAssignedOpenComplaint(
         complaintId: string,
         actorAdminId: string,
-        category: "ORDER" | "PAYMENT" | "ACCOUNT",
+        category: "ORDER" | "PAYMENT" | "ACCOUNT" | "COMMISSION",
     ) {
         if (!/^[1-9]\d*$/.test(complaintId) || !/^[1-9]\d*$/.test(actorAdminId)) {
             throw new Error("COMPLAINT_INVALID_ID");
@@ -2235,6 +2237,104 @@ export class ComplaintService {
             },
         });
         return { orderId: order.id.toString(), orderNumber: order.orderNumber, status: updated.status };
+    }
+
+    async getMissingCommissionOrders(
+        complaintId: string,
+        actorAdminId: string,
+    ) {
+        const { complaint } = await this.getAssignedOpenComplaint(complaintId, actorAdminId, "COMMISSION");
+        if (complaint.subject !== "Hoa hồng chưa được ghi nhận") {
+            throw new Error("COMPLAINT_COMMISSION_CREATION_NOT_ALLOWED");
+        }
+        const referrals = await prisma.referralRelationship.findMany({
+            where: { sourceAccountId: complaint.accountId },
+            select: { targetAccountId: true },
+        });
+        const targetAccountIds = referrals.map((item) => item.targetAccountId);
+        if (!targetAccountIds.length) return [];
+        const orders = await prisma.order.findMany({
+            where: {
+                accountId: { in: targetAccountIds },
+                status: "DELIVERED",
+                paymentStatus: "PAID",
+                commissionEligibleAt: { lte: new Date() },
+                commissionTransactions: { none: {} },
+            },
+            select: {
+                id: true,
+                orderNumber: true,
+                platform: true,
+                totalAmount: true,
+                deliveredAt: true,
+                commissionEligibleAt: true,
+                account: {
+                    select: { person: { select: { fullName: true } } },
+                },
+            },
+            orderBy: { deliveredAt: "desc" },
+            take: 100,
+        });
+        return orders.map((order) => ({
+            id: order.id.toString(),
+            orderNumber: order.orderNumber,
+            platform: order.platform,
+            totalAmount: order.totalAmount.toString(),
+            deliveredAt: order.deliveredAt?.toISOString() ?? null,
+            commissionEligibleAt: order.commissionEligibleAt?.toISOString() ?? null,
+            buyerName: order.account.person.fullName,
+        }));
+    }
+
+    async createMissingCommissionFromComplaint(
+        complaintId: string,
+        actorAdminId: string,
+        orderId: string,
+    ) {
+        const { complaint } = await this.getAssignedOpenComplaint(complaintId, actorAdminId, "COMMISSION");
+        if (complaint.subject !== "Hoa hồng chưa được ghi nhận") {
+            throw new Error("COMPLAINT_COMMISSION_CREATION_NOT_ALLOWED");
+        }
+        if (!/^[1-9]\d*$/.test(orderId)) throw new Error("COMPLAINT_COMMISSION_ORDER_REQUIRED");
+        const referral = await prisma.referralRelationship.findFirst({
+            where: { sourceAccountId: complaint.accountId, targetAccount: { orders: { some: { id: BigInt(orderId) } } } },
+            select: { targetAccountId: true },
+        });
+        if (!referral) throw new Error("COMPLAINT_COMMISSION_ORDER_NOT_OWNED");
+        const order = await prisma.order.findFirst({
+            where: {
+                id: BigInt(orderId),
+                accountId: referral.targetAccountId,
+                status: "DELIVERED",
+                paymentStatus: "PAID",
+                commissionEligibleAt: { lte: new Date() },
+                commissionTransactions: { none: {} },
+            },
+            select: { id: true, platform: true, orderNumber: true, totalAmount: true },
+        });
+        if (!order) throw new Error("COMPLAINT_COMMISSION_ORDER_NOT_ELIGIBLE");
+        const sourceType = order.platform === "MEMBER"
+            ? CommissionSourceType.MEMBER_ORDER
+            : CommissionSourceType.FRANCHISE_ORDER;
+        const commission = await commissionService.createCommission({ orderId: order.id, sourceType });
+        await prisma.complaintHistory.create({
+            data: {
+                complaintId: complaint.id,
+                actorType: ComplaintActorType.ADMIN,
+                actorAdminId: BigInt(actorAdminId),
+                action: "COMMISSION_CREATED_FROM_COMPLAINT",
+                oldValue: null,
+                newValue: JSON.stringify({
+                    commissionId: commission.id.toString(),
+                    orderId: order.id.toString(),
+                    orderNumber: order.orderNumber,
+                    amount: commission.amount.toString(),
+                    status: commission.status,
+                    createdAt: new Date().toISOString(),
+                }),
+            },
+        });
+        return commission;
     }
 
     async updateAccountProfileFromComplaint(
