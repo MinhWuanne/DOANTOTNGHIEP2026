@@ -370,13 +370,15 @@ export default function StorefrontHeader() {
                   <div className="home-mega-menu-groups">
                     {categoryMenuGroups.map((group) => {
                       const parentCategory = findCategory(group.slugs);
+                      const isOverviewGroup =
+                        group.title === "ÁO NAM" || group.title === "QUẦN NAM";
 
                       return (
                         <section
                           key={group.title}
                           className="home-mega-menu-group"
                         >
-                          {parentCategory ? (
+                          {parentCategory && !isOverviewGroup ? (
                             <Link
                               to={`/products?category=${encodeURIComponent(parentCategory.slug)}`}
                               className="home-mega-menu-group-title"
