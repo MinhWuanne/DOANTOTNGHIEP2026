@@ -643,6 +643,15 @@ function AdminCommissionsPage() {
                       <span className="admin-commission-review-lock">
                         Đang khóa đến {formatDate(commission.order.commissionReviewUntil)}
                       </span>
+                    ) : commission.order.returnRequest?.status === "PENDING" ? (
+                      <span className="admin-commission-action-muted">
+                        Đang có yêu cầu đổi trả
+                      </span>
+                    ) : commission.order.status !== "DELIVERED" ||
+                      commission.order.paymentStatus !== "PAID" ? (
+                      <span className="admin-commission-action-muted">
+                        Chờ giao hàng và thanh toán
+                      </span>
                     ) : (
                       <button
                         type="button"
