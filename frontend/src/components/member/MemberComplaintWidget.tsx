@@ -55,7 +55,7 @@ const SUBJECT_SUGGESTIONS: Record<ComplaintCategory, string[]> = {
     OTHER: ["Cần tư vấn thêm", "Lỗi khi sử dụng hệ thống", "Vấn đề chưa được phân loại"],
 };
 
-function getDefaultComplaintContent(category: ComplaintCategory, subject: string, referenceLabel = "") {
+function getDefaultComplaintContent(subject: string, referenceLabel = "") {
     const subjectText: Record<string, string> = {
         "Theo dõi tiến trình đơn hàng": "Tôi muốn kiểm tra tiến trình đơn hàng",
         "Vấn đề khi nhận hàng": "Tôi muốn phản ánh vấn đề sau khi nhận hàng",
@@ -782,7 +782,7 @@ export default function MemberComplaintWidget() {
                                     <select
                                         id="member-complaint-subject"
                                         value={subject}
-                                        onChange={(event) => { setSubject(event.target.value); setInitialContent(getDefaultComplaintContent(category, event.target.value)); }}
+                                        onChange={(event) => { setSubject(event.target.value); setInitialContent(getDefaultComplaintContent(event.target.value)); }}
                                         disabled={isSubmitting}
                                         required
                                     >
