@@ -86,6 +86,18 @@ function SuperAdminLayout({
           </NavLink>
 
           <NavLink
+            to="/sadmin/audit-logs"
+            className={({ isActive }) => `sadmin-nav-item ${isActive ? "active" : ""}`}
+          >
+            <span className="sadmin-nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+            </span>
+            <span>Audit Log</span>
+          </NavLink>
+
+          <NavLink
             to="/sadmin/admins"
             className={({ isActive }) =>
               `sadmin-nav-item ${isActive ? "active" : ""
