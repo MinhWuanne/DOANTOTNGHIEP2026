@@ -131,7 +131,11 @@ export default function ProductDetailPage() {
       setError("");
       setProduct(null);
       setSelectedVariantId("");
+      setSelectedColor("");
+      setSelectedSize("");
       setSelectedImageIndex(0);
+      setShowSizeGuide(false);
+      setRelatedProducts([]);
       setCartMessage("");
 
       try {
@@ -143,8 +147,29 @@ export default function ProductDetailPage() {
 
         setProduct(result);
         void getProducts().then((items) => {
-          if (!cancelled) setRelatedProducts(items.filter((item) => item.id !== result.id && item.categoryId === result.categoryId).slice(0, 4));
-        }).catch(() => setRelatedProducts([]));
+          if (cancelled) return;
+
+          const candidates = items
+            .filter((item) => item.id !== result.id)
+            .map((item) => ({
+              item,
+              availableVariants: item.variants.filter(
+                (variant) => getAvailableQuantity(variant) > 0,
+              ),
+              sameCategory: item.categoryId === result.categoryId,
+            }))
+            .filter((candidate) => candidate.availableVariants.length > 0)
+            .sort((a, b) => {
+              if (a.sameCategory !== b.sameCategory) return a.sameCategory ? -1 : 1;
+              return b.availableVariants.length - a.availableVariants.length;
+            })
+            .slice(0, 4)
+            .map((candidate) => candidate.item);
+
+          setRelatedProducts(candidates);
+        }).catch(() => {
+          if (!cancelled) setRelatedProducts([]);
+        });
 
         const firstAvailableVariant =
           result.variants.find(
@@ -477,19 +502,46 @@ export default function ProductDetailPage() {
                       </div>
                       <div className="product-detail-color-swatches" role="group" aria-label="Chọn màu sản phẩm">
                         {colorOptions.map((color) => {
-                          const colorHasStock = parsedVariants.some((item) => item.color === color && getAvailableQuantity(item.variant) > 0);
+                          const colorHasStock = parsedVariants.some(
+                            (item) => item.color === color && getAvailableQuantity(item.variant) > 0,
+                          );
                           return (
-                            <button key={color} type="button"
+                            <button
+                              key={color}
+                              type="button"
+                              disabled={!colorHasStock}
                               className={`product-detail-color-swatch ${selectedColor === color ? "is-selected" : ""} ${!colorHasStock ? "is-unavailable" : ""}`}
                               onClick={() => {
-                                const next = parsedVariants.find((item) => item.color === color && item.size === selectedSize && getAvailableQuantity(item.variant) > 0) ?? parsedVariants.find((item) => item.color === color && getAvailableQuantity(item.variant) > 0) ?? parsedVariants.find((item) => item.color === color && item.size === selectedSize) ?? parsedVariants.find((item) => item.color === color);
+                                const next =
+                                  parsedVariants.find((item) =>
+                                    item.color === color &&
+                                    item.size === selectedSize &&
+                                    getAvailableQuantity(item.variant) > 0,
+                                  ) ??
+                                  parsedVariants.find((item) =>
+                                    item.color === color && getAvailableQuantity(item.variant) > 0,
+                                  );
+
+                                if (!next) return;
+
                                 setSelectedColor(color);
-                                if (next) { setSelectedSize(next.size); setSelectedVariantId(next.variant.id); }
-                                const matchingImageIndex = images.findIndex((image) => getImageColor(image.url) === color);
+                                setSelectedSize(next.size);
+                                setSelectedVariantId(next.variant.id);
+
+                                const matchingImageIndex = images.findIndex(
+                                  (image) => getImageColor(image.url) === color,
+                                );
                                 if (matchingImageIndex >= 0) setSelectedImageIndex(matchingImageIndex);
                                 setCartMessage("");
-                              }} aria-label={`${color}${colorHasStock ? "" : " - hết hàng"}`} aria-pressed={selectedColor === color} title={color}>
-                              <span className="product-detail-color-dot" style={{ background: getColorSwatchBackground(color) }} />
+                              }}
+                              aria-label={`${color}${colorHasStock ? "" : " - hết hàng"}`}
+                              aria-pressed={selectedColor === color}
+                              title={colorHasStock ? color : `${color} - Hết hàng`}
+                            >
+                              <span
+                                className="product-detail-color-dot"
+                                style={{ background: getColorSwatchBackground(color) }}
+                              />
                             </button>
                           );
                         })}
@@ -509,19 +561,36 @@ export default function ProductDetailPage() {
                       <div className="product-detail-variants">
                         {sizeOptions.map((size) => {
                           const matching = parsedVariants.find((item) =>
-                            item.size === size && (!colorOptions.length || item.color === selectedColor));
+                            item.size === size &&
+                            (!colorOptions.length || item.color === selectedColor) &&
+                            getAvailableQuantity(item.variant) > 0,
+                          );
+                          const matchingAny = parsedVariants.find((item) =>
+                            item.size === size &&
+                            (!colorOptions.length || item.color === selectedColor),
+                          );
                           const disabled = !matching;
+
                           return (
-                            <button key={size} type="button" disabled={disabled}
+                            <button
+                              key={size}
+                              type="button"
+                              disabled={disabled}
                               className={`product-detail-variant ${selectedSize === size ? "is-selected" : ""} ${disabled ? "is-out-of-stock" : ""}`}
                               onClick={() => {
                                 if (!matching) return;
                                 setSelectedSize(size);
                                 setSelectedVariantId(matching.variant.id);
                                 setCartMessage("");
-                              }} aria-pressed={selectedSize === size}>
+                              }}
+                              aria-pressed={selectedSize === size}
+                              title={disabled ? "Kích cỡ này hiện đã hết hàng" : `Còn ${getAvailableQuantity(matching.variant)} sản phẩm`}
+                            >
                               <span>{size}</span>
-                              {matching && getAvailableQuantity(matching.variant) <= 0 && <small>Hết hàng</small>}
+                              {matchingAny && !matching && <small>Hết hàng</small>}
+                              {matching && getAvailableQuantity(matching.variant) <= 3 && (
+                                <small>Còn ít</small>
+                              )}
                             </button>
                           );
                         })}
@@ -658,13 +727,27 @@ export default function ProductDetailPage() {
             <div className="product-detail-related-grid">
               {relatedProducts.map((item) => {
                 const firstImage = item.images.find((image) => image.isPrimary) ?? item.images[0];
-                const firstVariant = item.variants[0];
-                return <Link className="product-detail-related-card" to={`/products/${item.slug}`} key={item.id}>
-                  <div className="product-detail-related-image">{firstImage ? <img src={getImageUrl(firstImage.url)} alt={item.name} loading="lazy" /> : <span>ICON DENIM</span>}</div>
-                  <span className="product-detail-related-category">{item.category.name}</span>
-                  <strong>{item.name}</strong>
-                  {firstVariant && <span className="product-detail-related-price">{formatPrice(firstVariant.price)}</span>}
-                </Link>;
+                const firstVariant =
+                  item.variants.find((variant) => getAvailableQuantity(variant) > 0) ??
+                  item.variants[0];
+
+                return (
+                  <Link className="product-detail-related-card" to={`/products/${item.slug}`} key={item.id}>
+                    <div className="product-detail-related-image">
+                      {firstImage
+                        ? <img src={getImageUrl(firstImage.url)} alt={item.name} loading="lazy" />
+                        : <span>ICON DENIM</span>}
+                      <span className="product-detail-related-stock">Còn hàng</span>
+                    </div>
+                    <span className="product-detail-related-category">{item.category.name}</span>
+                    <strong>{item.name}</strong>
+                    {firstVariant && (
+                      <span className="product-detail-related-price">
+                        {formatPrice(firstVariant.price)}
+                      </span>
+                    )}
+                  </Link>
+                );
               })}
             </div>
           </section>
