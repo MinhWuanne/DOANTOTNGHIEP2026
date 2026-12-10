@@ -152,6 +152,18 @@ function getComplaintStatusClass(
   return classes[status];
 }
 
+function isComplaintResponseOverdue(complaint: {
+  responsePending: boolean;
+  responseDueAt: string | null;
+  status: AdminComplaintListItem["status"];
+}) {
+  return complaint.responsePending &&
+    complaint.status !== "RESOLVED" &&
+    complaint.status !== "REJECTED" &&
+    !!complaint.responseDueAt &&
+    new Date(complaint.responseDueAt).getTime() <= Date.now();
+}
+
 function formatComplaintTime(value: string) {
   const date = new Date(value);
 
@@ -744,6 +756,15 @@ function AdminMemberSupportPage() {
     };
   }, [searchTerm]);
 
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadComplaints(searchTerm);
+      }
+    }, 30_000);
+    return () => window.clearInterval(intervalId);
+  }, [searchTerm]);
+
 
   useEffect(() => {
     if (!selectedComplaintId) {
@@ -853,6 +874,7 @@ function AdminMemberSupportPage() {
   });
 
   const totalLoaded = categoryScopedComplaints.length;
+  const overdueCount = categoryScopedComplaints.filter(isComplaintResponseOverdue).length;
 
   const pendingCount = categoryScopedComplaints.filter(
     (complaint) => complaint.status === "PENDING",
@@ -896,6 +918,13 @@ function AdminMemberSupportPage() {
           Trung tâm hỗ trợ
         </div>
       </div>
+
+      {overdueCount > 0 && (
+        <div className="admin-support-overdue-banner" role="status">
+          <strong>{overdueCount} phiếu quá hạn phản hồi</strong>
+          <span>Đã quá 24 giờ mà chưa có phản hồi công khai từ Admin được phân công.</span>
+        </div>
+      )}
 
       <div className="admin-support-stats">
         <div className="admin-support-stat">
@@ -1044,6 +1073,9 @@ function AdminMemberSupportPage() {
                       >
                         {getComplaintStatusLabel(complaint.status)}
                       </span>
+                      {isComplaintResponseOverdue(complaint) && (
+                        <span className="admin-support-status open">Quá hạn 24h</span>
+                      )}
                     </div>
                   </div>
                 </button>
