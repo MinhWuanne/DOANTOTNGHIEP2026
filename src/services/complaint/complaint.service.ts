@@ -185,6 +185,49 @@ export class ComplaintService {
                 },
             });
 
+            // Route every new ticket to the active Admin with the lightest
+            // open-ticket workload so assignment-only access never strands
+            // a newly created complaint in an invisible unassigned queue.
+            const activeAdmins = await tx.adminAccount.findMany({
+                where: { role: AdminRole.ADMIN, status: AdminStatus.ACTIVE },
+                select: { id: true },
+                orderBy: { id: "asc" },
+            });
+            if (activeAdmins.length > 0) {
+                const workloads = await tx.complaintAssignment.groupBy({
+                    by: ["adminId"],
+                    where: {
+                        adminId: { in: activeAdmins.map((admin) => admin.id) },
+                        complaint: {
+                            status: { in: [ComplaintStatus.PENDING, ComplaintStatus.IN_PROGRESS] },
+                        },
+                    },
+                    _count: { _all: true },
+                });
+                const workloadByAdmin = new Map(
+                    workloads.map((item) => [item.adminId.toString(), item._count._all]),
+                );
+                const assignee = [...activeAdmins].sort((a, b) =>
+                    (workloadByAdmin.get(a.id.toString()) ?? 0) -
+                    (workloadByAdmin.get(b.id.toString()) ?? 0) ||
+                    (a.id < b.id ? -1 : 1),
+                )[0];
+
+                await tx.complaintAssignment.create({
+                    data: { complaintId: complaint.id, adminId: assignee.id },
+                });
+                await tx.complaintHistory.create({
+                    data: {
+                        complaintId: complaint.id,
+                        actorType: ComplaintActorType.ADMIN,
+                        actorAdminId: assignee.id,
+                        action: "AUTO_ASSIGNED",
+                        oldValue: null,
+                        newValue: JSON.stringify({ adminId: assignee.id.toString() }),
+                    },
+                });
+            }
+
             return complaint;
         });
     }
