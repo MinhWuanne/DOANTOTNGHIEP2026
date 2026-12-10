@@ -2296,6 +2296,7 @@ export class ComplaintService {
                             memberMessage: normalizedOrderResolution.memberMessage,
                             recordedAt: now.toISOString(),
                         }),
+                        createdAt: now,
                     },
                 });
                 if (normalizedOrderResolution.internalNote) {
@@ -2307,6 +2308,7 @@ export class ComplaintService {
                             action: "ORDER_RESOLUTION_INTERNAL_NOTE",
                             oldValue: null,
                             newValue: JSON.stringify({ note: normalizedOrderResolution.internalNote }),
+                            createdAt: now,
                         },
                     });
                 }
