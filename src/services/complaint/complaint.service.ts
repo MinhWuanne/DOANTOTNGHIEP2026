@@ -239,9 +239,11 @@ export class ComplaintService {
         }
 
         const accountId = BigInt(input.accountId);
+        const referenceRequired = input.category === "RETURN" || (input.category === "ORDER" && (subject === "Theo dõi tiến trình đơn hàng" || subject === "Vấn đề khi nhận hàng")) || (input.category === "PAYMENT" && (subject === "Kiểm tra nạp tiền" || subject === "Đã thanh toán nhưng đơn hàng chưa cập nhật"));
+        if (referenceRequired && !details.reference) throw new Error(input.category === "RETURN" ? "COMPLAINT_RETURN_REFERENCE_REQUIRED" : "COMPLAINT_REFERENCE_REQUIRED");
         if (details.reference) {
-            await this.validateMemberReference(accountId, input.platform, input.category, details.reference);
-            const ownedReferences = await this.listMemberReferences(accountId, input.platform, input.category);
+            await this.validateMemberReference(accountId, input.platform, input.category, details.reference, subject);
+            const ownedReferences = await this.listMemberReferences(accountId, input.platform, input.category, subject);
             const selectedReference = ownedReferences.find((item: { value: string }) => item.value === details.reference);
             if (!selectedReference) throw new Error("COMPLAINT_REFERENCE_NOT_OWNED");
             details.referenceLabel = selectedReference.label;
