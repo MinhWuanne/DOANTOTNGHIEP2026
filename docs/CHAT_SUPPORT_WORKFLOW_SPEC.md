@@ -15,7 +15,7 @@
 | Lệnh rút tiền | Cho phép chọn **tất cả lệnh rút tiền**, không lọc theo trạng thái. Nội dung và hành động Admin hiển thị tùy trạng thái thực tế. |
 | Quyền thao tác Admin | **Conditional**: chỉ hiển thị hành động phù hợp với loại yêu cầu, trạng thái nghiệp vụ và quyền của Admin. |
 | Đổi trả | **Existing**: chỉ chat về sự cố của yêu cầu đổi trả đã tồn tại. Tạo yêu cầu đổi trả mới phải đi qua phân hệ Đổi trả. |
-| Chuyển bộ phận | **Assign**: cho phép chuyển người/bộ phận phụ trách; giữ nguyên ticket, nội dung chat và lịch sử xử lý. |
+| Phối hợp Admin | **Assign**: mọi yêu cầu do Admin xử lý chung; có thể thêm Admin phối hợp hoặc bàn giao cho Admin khác. Không có phân tuyến/phòng ban riêng. Ticket, nội dung chat và lịch sử luôn được giữ nguyên. |
 
 Các quy tắc trên là quyết định đã duyệt, không phải đề xuất mặc định.
 
@@ -33,14 +33,14 @@ Các quy tắc trên là quyết định đã duyệt, không phải đề xuấ
 2. Admin có thể tra cứu nhanh trong chat hoặc mở phân hệ nghiệp vụ tương ứng để lọc đúng bản ghi.
 3. Hành động nghiệp vụ chỉ xuất hiện khi thỏa đồng thời điều kiện trạng thái và quyền truy cập.
 4. Chat không được tự ý thay thế quy trình hoàn tiền, đổi trả, điều chỉnh số dư, duyệt rút tiền hoặc xử lý hoa hồng.
-5. Khi vượt phạm vi xử lý, Admin chuyển ticket cho bộ phận/người phụ trách. Lịch sử phải được bảo toàn.
+5. Admin chịu trách nhiệm xử lý mọi nhóm vấn đề. Khi cần phối hợp, Admin có thể thêm hoặc bàn giao cho Admin khác; không chuyển sang phòng ban riêng. Lịch sử phải được bảo toàn.
 6. Khi vấn đề đã được giải đáp và Member không còn câu hỏi, Admin đánh dấu hoàn tất/đóng ticket. Không xóa lịch sử.
 
 ### 2.3. Bảo toàn dữ liệu và lịch sử
 - Một ticket phải gắn với đúng một vấn đề hỗ trợ cụ thể; không gộp nhiều vấn đề phát sinh ở các thời điểm xa nhau thành một cuộc hội thoại không phân biệt.
 - Ticket hoàn tất được thu gọn thành trạng thái/phiếu hoàn thành trong danh sách; Member hoặc Admin vẫn có thể xem lại lịch sử khi cần.
-- Không xóa ticket khi Admin rời phân công hoặc chuyển bộ phận.
-- Phân biệt rõ: chưa phân công, đang xử lý, chờ Member bổ sung, đã chuyển bộ phận, hoàn tất và đã đóng (nếu hệ thống hiện có hỗ trợ các trạng thái này).
+- Không xóa ticket khi Admin rời phân công hoặc bàn giao cho Admin khác.
+- Phân biệt rõ: chưa phân công, đang xử lý, chờ Member bổ sung, có Admin phối hợp/bàn giao, hoàn tất và đã đóng (nếu hệ thống hiện có hỗ trợ các trạng thái này).
 
 ## 3. Danh mục quy trình hỗ trợ
 
@@ -76,9 +76,10 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - **Loại trừ:** Lệnh quá 24 giờ hoặc không còn ở trạng thái chờ xử lý không xuất hiện trong bộ chọn của luồng này.
 - **Nội dung tự điền:** “Tôi muốn thắc mắc về lệnh nạp tiền vào ví của tôi + thông tin lệnh nạp tiền [mã hiển thị]”.
 - **Admin xử lý:** Yêu cầu Member gửi bằng chứng thanh toán; đối chiếu số tiền, thời điểm, mã giao dịch và tài khoản nhận với lệnh đã chọn.
-- **Hành động Admin:** Chỉ hiển thị thao tác ghi có ví hoặc từ chối khi trạng thái lệnh và quyền Admin cho phép. Thao tác phải đi qua chức năng thanh toán/nạp tiền có kiểm soát, có lưu vết.
+- **Hành động Admin:** Trong ticket, Admin có thể chọn giao dịch ngân hàng chưa đối soát có nội dung chuyển khoản trùng khớp để xác nhận. Hệ thống kiểm tra lại số tiền chính xác, tài khoản nhận, thời hạn lệnh, trạng thái WAITING và khóa giao dịch để chống ghi có trùng. Nếu không hợp lệ, Admin có thể từ chối nhưng bắt buộc ghi rõ lý do; trạng thái CANCELLED, Admin xử lý và lý do được lưu vào lệnh nạp tiền.
+- **Điều kiện ghi có:** Chỉ ghi có khi có giao dịch ngân hàng thực tế khớp mã chuyển khoản, số tiền, tài khoản nhận và thời gian. Không tạo giao dịch ngân hàng giả và không ghi có thủ công nếu thiếu giao dịch đối chiếu.
 - **Kết quả:** Nếu xác minh hợp lệ, ghi có theo quy trình và thông báo kết quả. Nếu từ chối, nêu rõ lý do cụ thể và kết thúc khi Member đã được thông tin.
-- **Lệnh quá 24 giờ:** Không đưa vào luồng tự chọn này. Không tự động cho phép Admin ghi có từ ticket chat; nếu có cơ chế khiếu nại ngoại lệ trong tương lai, phải được đặc tả và phê duyệt riêng.
+- **Lệnh quá 24 giờ:** Không đưa vào luồng tự chọn này. Lệnh đã hết hạn hoặc không còn WAITING cũng không thể được xác nhận/từ chối qua thao tác này.
 
 #### B. Đã thanh toán nhưng đơn hàng chưa cập nhật
 - **Bản ghi liên quan:** Chọn đơn hàng đang chờ xác nhận thanh toán/chưa ghi nhận thanh toán.
