@@ -1173,7 +1173,7 @@ function AdminMemberSupportPage() {
               )}
 
               {!isComplaintClosed &&
-                (selectedComplaint.assignments.length < 2 || canRejoinSelectedComplaint) && (
+                (selectedComplaint.assignments.length < 2 || canRejoinSelectedComplaint || selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) && (
                   <div className="admin-support-assignment-controls">
                     <select
                       value={selectedAdminId}
