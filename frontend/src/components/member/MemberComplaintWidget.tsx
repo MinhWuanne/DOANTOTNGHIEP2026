@@ -1042,7 +1042,7 @@ export default function MemberComplaintWidget() {
                                              category === "WALLET" ? "Giao dịch ví (nếu có)" :
                                              category === "WITHDRAWAL" ? "Yêu cầu rút tiền (nếu có)" :
                                              category === "COMMISSION" ? "Khoản hoa hồng (nếu có)" :
-                                             category === "REF" ? "Hồ sơ giới thiệu (nếu có)" : "Mã tham chiếu (nếu có)"}
+                                             "Mã tham chiếu (nếu có)"}
                                         </label>
                                         <select
                                             id="member-complaint-reference"
