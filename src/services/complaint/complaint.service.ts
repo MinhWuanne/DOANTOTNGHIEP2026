@@ -555,6 +555,7 @@ export class ComplaintService {
                 OR: [
                     { assignments: { some: { adminId: BigInt(input.adminId) } } },
                     { assignments: { none: {} } },
+                    { histories: { some: { actorAdminId: BigInt(input.adminId), action: "ADMIN_LEFT" } } },
                 ],
             }],
             ...(input.status
@@ -621,6 +622,7 @@ export class ComplaintService {
                 OR: [
                     { assignments: { some: { adminId: BigInt(adminId) } } },
                     { assignments: { none: {} } },
+                    { histories: { some: { actorAdminId: BigInt(adminId), action: "ADMIN_LEFT" } } },
                 ],
             },
             select: {
@@ -767,9 +769,15 @@ export class ComplaintService {
                 throw new Error("COMPLAINT_ALREADY_CLOSED");
             }
 
-            if (complaint.assignments.length === 0) {
-                if (targetAdminId !== actorId) throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
-            } else if (!complaint.assignments.some((assignment) => assignment.adminId === actorId)) {
+            const actorCurrentlyAssigned = complaint.assignments.some((assignment) => assignment.adminId === actorId);
+            const actorPreviouslyLeft = !actorCurrentlyAssigned && !!(await tx.complaintHistory.findFirst({
+                where: { complaintId: ticketId, actorAdminId: actorId, action: "ADMIN_LEFT" },
+                select: { id: true },
+            }));
+            if (!actorCurrentlyAssigned && targetAdminId !== actorId) {
+                throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
+            }
+            if (!actorCurrentlyAssigned && complaint.assignments.length > 0 && !actorPreviouslyLeft) {
                 throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
             }
 
@@ -803,7 +811,7 @@ export class ComplaintService {
                 throw new Error("COMPLAINT_ADMIN_ALREADY_ASSIGNED");
             }
 
-            if (complaint.assignments.length >= 2) {
+            if (complaint.assignments.length >= 2 && !actorPreviouslyLeft) {
                 throw new Error("COMPLAINT_MAX_ASSIGNEES_REACHED");
             }
 
@@ -850,7 +858,7 @@ export class ComplaintService {
                     complaintId: ticketId,
                     actorType: ComplaintActorType.ADMIN,
                     actorAdminId: actorId,
-                    action: "ASSIGNED",
+                    action: actorPreviouslyLeft ? "ADMIN_REJOINED" : "ASSIGNED",
                     oldValue: JSON.stringify({
                         adminIds: complaint.assignments.map(
                             (item) => item.adminId.toString(),
