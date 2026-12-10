@@ -2580,7 +2580,8 @@ export class ComplaintService {
                         where: { id: reference },
                         select: { status: true },
                     });
-                    if (commission && (commission.status === "PENDING" || commission.status === "APPROVED")) {
+                    if (!commission) throw new Error("COMPLAINT_COMMISSION_NOT_FOUND");
+                    if (commission.status === "PENDING" || commission.status === "APPROVED") {
                         throw new Error("COMPLAINT_COMMISSION_PENDING");
                     }
                 }
@@ -2590,7 +2591,8 @@ export class ComplaintService {
                         where: { id: reference },
                         select: { status: true },
                     });
-                    if (withdrawal && (withdrawal.status === "PENDING" || withdrawal.status === "APPROVED")) {
+                    if (!withdrawal) throw new Error("COMPLAINT_WITHDRAWAL_NOT_FOUND");
+                    if (withdrawal.status === "PENDING" || withdrawal.status === "APPROVED") {
                         throw new Error("COMPLAINT_WITHDRAWAL_PENDING");
                     }
                 }
@@ -2600,7 +2602,8 @@ export class ComplaintService {
                         where: { id: reference },
                         select: { status: true },
                     });
-                    if (instruction && (instruction.status === "WAITING" || instruction.status === "PARTIALLY_PAID")) {
+                    if (!instruction) throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
+                    if (instruction.status === "WAITING" || instruction.status === "PARTIALLY_PAID") {
                         throw new Error("COMPLAINT_PAYMENT_PENDING");
                     }
                 }
