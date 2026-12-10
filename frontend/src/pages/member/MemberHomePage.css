@@ -1,4 +1,576 @@
 
+
+/* =========================================================
+   MEMBER ACCOUNT — PROFILE / ADDRESS / ORDERS REFINEMENT
+   Presentation-only overrides. Existing behavior is preserved.
+========================================================= */
+
+/* Shared section headings */
+.member-profile-section .member-content-heading,
+.member-address-section .member-content-heading,
+.member-orders-heading {
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+
+.member-profile-section .member-content-heading > div,
+.member-address-section .member-content-heading > div,
+.member-orders-heading > div:first-child {
+  max-width: 620px;
+}
+
+.member-profile-section .member-content-heading p:last-child,
+.member-address-section .member-content-heading p:last-child,
+.member-orders-heading > div:first-child > p:last-child {
+  max-width: 520px;
+  color: #777970;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* Personal information */
+.member-profile-card {
+  padding: 30px;
+  border-color: #e7e5dd;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.98), rgba(250,249,245,.96));
+  box-shadow: 0 12px 34px rgba(35, 39, 35, .035);
+}
+
+.member-profile-card-heading {
+  align-items: center;
+  margin-bottom: 26px;
+  padding-bottom: 22px;
+}
+
+.member-profile-card-heading h3 {
+  font-size: 18px;
+  letter-spacing: -.35px;
+}
+
+.member-profile-card-heading p {
+  max-width: 500px;
+  font-size: 12px;
+}
+
+.member-profile-form {
+  gap: 23px 20px;
+}
+
+.member-profile-field label,
+.member-address-field label {
+  color: #454840;
+  font-size: 11px;
+  letter-spacing: .015em;
+}
+
+.member-profile-field input,
+.member-address-field input,
+.member-address-field select {
+  min-height: 48px;
+  padding: 12px 14px;
+  border-color: #e1dfd6;
+  border-radius: 3px;
+  font-size: 13px;
+}
+
+.member-profile-field input[readonly] {
+  color: #686b63;
+  background: #f3f2ed;
+  border-color: #e8e6de;
+}
+
+.member-profile-field input:focus,
+.member-address-field input:focus,
+.member-address-field select:focus {
+  border-color: #52666a;
+  box-shadow: 0 0 0 3px rgba(53, 74, 80, .075);
+}
+
+/* Address book */
+.member-address-heading {
+  gap: 20px;
+}
+
+.member-address-heading > .member-primary-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.member-address-form-card {
+  margin-bottom: 22px;
+  padding: 27px;
+  border-color: #e7e5dd;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(35, 39, 35, .03);
+}
+
+.member-address-form {
+  gap: 19px 18px;
+}
+
+.member-address-default-option {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  color: #454840;
+  background: #f7f6f1;
+  border: 1px solid #e9e7df;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.member-address-default-option input {
+  width: 16px;
+  height: 16px;
+  accent-color: #263c43;
+}
+
+.member-address-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.member-address-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 23px;
+  background: #fff;
+  border: 1px solid #e7e5dd;
+  border-radius: 3px;
+  box-shadow: 0 8px 24px rgba(35, 39, 35, .025);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.member-address-card:hover {
+  border-color: #c9c9bd;
+  box-shadow: 0 12px 28px rgba(35, 39, 35, .05);
+  transform: translateY(-2px);
+}
+
+.member-address-card-heading {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.member-address-recipient h3 {
+  margin: 0 0 5px;
+  color: #20231f;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.2px;
+}
+
+.member-address-recipient span {
+  color: #777970;
+  font-size: 12px;
+  letter-spacing: .015em;
+}
+
+.member-address-default-badge {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  color: #263c43;
+  background: #edf1ef;
+  border: 1px solid #dce5e1;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.member-address-type {
+  margin: 17px 0 7px;
+  color: #777970;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.member-address-detail {
+  flex: 1;
+  margin: 0;
+  color: #343831;
+  font-size: 12px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.member-address-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 17px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #eeede7;
+}
+
+.member-address-card-actions .member-text-button {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .025em;
+}
+
+/* Orders */
+.member-orders-section {
+  min-width: 0;
+  gap: 22px;
+}
+
+.member-orders-heading {
+  align-items: flex-end;
+  padding-bottom: 21px;
+  border-bottom: 1px solid #e8e6de;
+}
+
+.member-orders-heading h2 {
+  margin-bottom: 5px;
+}
+
+.member-orders-count {
+  min-width: 116px;
+  padding: 13px 16px;
+  background: #f2f1eb;
+  border: 1px solid #e7e5dd;
+  border-radius: 3px;
+}
+
+.member-orders-count span {
+  display: block;
+  color: #777970;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.member-orders-count strong {
+  display: block;
+  margin-top: 5px;
+  color: #263c43;
+  font-family: var(--member-font-display);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.member-orders-list {
+  gap: 16px;
+}
+
+.member-order-card {
+  min-width: 0;
+  padding: 25px;
+  background: #fff;
+  border: 1px solid #e7e5dd;
+  border-radius: 3px;
+  box-shadow: 0 8px 26px rgba(35, 39, 35, .025);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.member-order-card:hover {
+  border-color: #cfcec4;
+  box-shadow: 0 12px 30px rgba(35, 39, 35, .045);
+}
+
+.member-order-card-top {
+  gap: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eeede7;
+}
+
+.member-order-identity h3 {
+  color: #20231f;
+  font-size: 17px;
+  letter-spacing: -.35px;
+}
+
+.member-order-date {
+  color: #85877e;
+  font-size: 11px;
+}
+
+.member-order-badges {
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.member-order-status-badge,
+.member-order-payment-badge {
+  min-height: 25px;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .035em;
+}
+
+.member-order-products {
+  padding: 5px 0;
+}
+
+.member-order-product {
+  min-width: 0;
+  padding: 13px 0;
+  border-bottom: 1px solid #f0efe9;
+}
+
+.member-order-product:last-child {
+  border-bottom: 0;
+}
+
+.member-order-product-mark {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  color: #65736f;
+  background: #f2f1eb;
+  border: 1px solid #e8e6de;
+  font-family: var(--member-font-display);
+  font-size: 15px;
+  letter-spacing: -.08em;
+}
+
+.member-order-product-info {
+  min-width: 0;
+}
+
+.member-order-product-info h4 {
+  color: #292c27;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+
+.member-order-product-info p {
+  color: #85877e;
+  font-size: 10px;
+}
+
+.member-order-product > strong {
+  flex: 0 0 auto;
+  color: #343831;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.member-order-card-bottom {
+  align-items: flex-end;
+  gap: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #eeede7;
+}
+
+.member-order-total > span {
+  color: #777970;
+  font-size: 10px;
+}
+
+.member-order-total p {
+  margin: 9px 0 3px;
+  color: #777970;
+  font-size: 10px;
+}
+
+.member-order-total strong {
+  color: #20231f;
+  font-family: var(--member-font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -.3px;
+}
+
+.member-order-payment-button {
+  min-height: 43px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.member-payment-instruction {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid #e4e5dc;
+}
+
+.member-payment-instruction-heading {
+  gap: 12px;
+}
+
+.member-payment-detail {
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(38, 60, 67, .08);
+}
+
+.member-payment-detail strong {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* Empty and feedback states */
+.member-address-empty,
+.member-orders-empty,
+.member-orders-feedback {
+  border: 1px solid #e7e5dd;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.member-address-empty {
+  padding: 48px 24px;
+}
+
+.member-orders-empty {
+  padding: 58px 26px;
+  background:
+    radial-gradient(circle at 85% 12%, rgba(38,60,67,.045), transparent 34%),
+    #fff;
+}
+
+/* Responsive refinements */
+@media (max-width: 900px) {
+  .member-address-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .member-profile-card {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .member-profile-section .member-content-heading,
+  .member-address-section .member-content-heading,
+  .member-orders-heading {
+    align-items: flex-start;
+  }
+
+  .member-address-heading {
+    flex-direction: column;
+  }
+
+  .member-address-heading > .member-primary-button {
+    width: 100%;
+  }
+
+  .member-address-form-card {
+    padding: 20px;
+  }
+
+  .member-address-card {
+    padding: 19px;
+  }
+
+  .member-orders-heading {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .member-orders-count {
+    width: 100%;
+  }
+
+  .member-order-card {
+    padding: 19px;
+  }
+
+  .member-order-card-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .member-order-badges {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .member-profile-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+  }
+
+  .member-profile-card {
+    padding: 18px;
+  }
+
+  .member-profile-card-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .member-profile-card-heading > .member-secondary-button {
+    width: 100%;
+  }
+
+  .member-address-form-card {
+    padding: 17px;
+  }
+
+  .member-address-card-heading {
+    flex-direction: column;
+  }
+
+  .member-address-card-actions {
+    gap: 12px 15px;
+  }
+
+  .member-order-card {
+    padding: 16px;
+  }
+
+  .member-order-product {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .member-order-product-mark {
+    flex-basis: 42px;
+    width: 42px;
+    height: 52px;
+  }
+
+  .member-order-product > strong {
+    font-size: 11px;
+  }
+
+  .member-order-card-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .member-order-payment-button {
+    width: 100%;
+  }
+
+  .member-payment-instruction {
+    padding: 15px;
+  }
+
+  .member-payment-detail {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .member-payment-detail strong {
+    text-align: left;
+  }
+}
+
+
 /* =========================================================
    ICONDENIM — MEMBER ACCOUNT
    Design: Editorial / Minimal / Premium Denim
