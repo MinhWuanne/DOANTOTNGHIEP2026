@@ -15,7 +15,7 @@
 | Lệnh rút tiền | Cho phép chọn **tất cả lệnh rút tiền**, không lọc theo trạng thái. Nội dung và hành động Admin hiển thị tùy trạng thái thực tế. |
 | Quyền thao tác Admin | **Conditional**: chỉ hiển thị hành động phù hợp với loại yêu cầu, trạng thái nghiệp vụ và quyền của Admin. |
 | Đổi trả | **Existing**: chỉ chat về sự cố của yêu cầu đổi trả đã tồn tại. Tạo yêu cầu đổi trả mới phải đi qua phân hệ Đổi trả. |
-| Phối hợp Admin | **Assign**: mọi yêu cầu do Admin xử lý chung; có thể thêm Admin phối hợp hoặc bàn giao cho Admin khác. Không có phân tuyến/nhóm riêng riêng. Ticket, nội dung chat và lịch sử luôn được giữ nguyên. |
+| Phối hợp Admin | **Assign**: mọi yêu cầu do Admin xử lý chung; có thể thêm Admin phối hợp hoặc bàn giao cho Admin khác. Không có phân tuyến hoặc phòng ban riêng. Ticket, nội dung chat và lịch sử luôn được giữ nguyên. |
 
 Các quy tắc trên là quyết định đã duyệt, không phải đề xuất mặc định.
 
@@ -33,7 +33,7 @@ Các quy tắc trên là quyết định đã duyệt, không phải đề xuấ
 2. Admin có thể tra cứu nhanh trong chat hoặc mở phân hệ nghiệp vụ tương ứng để lọc đúng bản ghi.
 3. Hành động nghiệp vụ chỉ xuất hiện khi thỏa đồng thời điều kiện trạng thái và quyền truy cập.
 4. Chat không được tự ý thay thế quy trình hoàn tiền, đổi trả, điều chỉnh số dư, duyệt rút tiền hoặc xử lý hoa hồng.
-5. Admin chịu trách nhiệm xử lý mọi nhóm vấn đề. Khi cần phối hợp, Admin có thể thêm hoặc bàn giao cho Admin khác; không chuyển sang nhóm riêng riêng. Lịch sử phải được bảo toàn.
+5. Admin chịu trách nhiệm xử lý mọi nhóm vấn đề. Khi cần phối hợp, Admin có thể thêm hoặc bàn giao cho Admin khác; không chuyển sang nhóm riêng. Lịch sử phải được bảo toàn.
 6. Khi vấn đề đã được giải đáp và Member không còn câu hỏi, Admin đánh dấu hoàn tất/đóng ticket. Không xóa lịch sử.
 
 ### 2.3. Bảo toàn dữ liệu và lịch sử
@@ -250,12 +250,12 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - **Nội dung tự điền:** “Vấn đề của tôi chưa nằm trong các danh mục trên”.
 - **Admin xử lý:** Xác định nhóm nghiệp vụ sau khi tiếp nhận; cập nhật phân loại nội bộ và bàn giao cho Admin phụ trách phù hợp nếu cần.
 
-## 4. Quy tắc bàn giao cho Admin phụ trách và phân công
+## 4. Quy tắc phối hợp và bàn giao giữa Admin
 
-1. Admin chọn Admin nhận phù hợp với loại vấn đề.
+1. Admin đang xử lý có thể thêm Admin phối hợp hoặc bàn giao toàn bộ ticket cho một Admin khác.
 2. Khi chuyển, ticket giữ nguyên ID, Member, bản ghi nghiệp vụ liên quan, tệp đính kèm, toàn bộ tin nhắn và lịch sử thao tác.
-3. Ghi nhận người chuyển, Admin nhận, thời điểm và lý do chuyển.
-4. Ticket giữ nguyên lịch sử và chuyển người phụ trách sang Admin tiếp nhận; không tạo nhóm riêng hoặc luồng chuyển nhóm riêng.
+3. Ghi nhận Admin bàn giao, Admin tiếp nhận, thời điểm và lý do bàn giao.
+4. Ticket giữ nguyên lịch sử và chuyển người phụ trách sang Admin tiếp nhận; không tạo nhóm/phòng ban nghiệp vụ riêng.
 5. Admin cũ không còn là người phụ trách chính sau khi chuyển, nhưng vẫn có thể xem lịch sử theo quyền.
 6. Nếu không có Admin tiếp nhận phù hợp hoặc bàn giao thất bại, ticket không được mất phân công âm thầm; phải giữ trạng thái hiện tại và báo lỗi rõ ràng.
 7. Ticket chưa phân công phải hiển thị trong hàng đợi phù hợp để Admin có quyền tiếp nhận.
@@ -265,8 +265,8 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - Không dùng một bộ nút hành động cố định cho mọi ticket.
 - Mỗi hành động phải kiểm tra tối thiểu: loại ticket, trạng thái bản ghi nghiệp vụ, trạng thái ticket, quyền/role của Admin và điều kiện nghiệp vụ phía backend.
 - Ẩn hoặc vô hiệu hóa hành động không hợp lệ; backend vẫn phải xác thực lại, không chỉ dựa vào việc ẩn nút trên giao diện.
-- Chat được phép tra cứu, giải thích, yêu cầu bổ sung bằng chứng, bàn giao cho Admin phụ trách, đánh dấu chờ Member và hoàn tất ticket.
-- Những thao tác như hoàn tiền, duyệt đổi trả, điều chỉnh số dư, thay đổi số tiền hoa hồng, duyệt/từ chối rút tiền hoặc ghi có nạp tiền phải đi qua phân hệ nghiệp vụ chuyên trách và quyền tương ứng. Riêng luồng nạp tiền trong 24 giờ có thể cung cấp thao tác ghi có/từ chối theo quyết định đã duyệt, nhưng phải dùng chức năng thanh toán có kiểm soát và lưu vết.
+- Chat được phép tra cứu, giải thích, yêu cầu bổ sung bằng chứng, phối hợp/bàn giao giữa Admin, đánh dấu chờ Member và hoàn tất ticket.
+- Những thao tác như hoàn tiền, duyệt đổi trả, điều chỉnh số dư, thay đổi số tiền hoa hồng, duyệt/từ chối rút tiền phải đi qua phân hệ nghiệp vụ chuyên trách và quyền tương ứng. Riêng luồng nạp tiền trong 24 giờ có thể thao tác ngay tại ticket: ghi có chỉ khi đối chiếu được giao dịch ngân hàng thực tế khớp mã, số tiền, tài khoản nhận và thời hạn; từ chối bắt buộc có lý do. Backend phải khóa giao dịch và lệnh nạp để ngăn xử lý trùng.
 
 ## 6. Quy tắc bằng chứng và an toàn
 
@@ -280,7 +280,7 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 
 1. Admin tóm tắt kết quả và hướng xử lý đã cung cấp.
 2. Nếu cần Member bổ sung ảnh/chứng từ/thông tin, ticket ở trạng thái chờ Member, chưa đóng.
-3. Nếu đã bàn giao cho Admin phụ trách, ticket ở trạng thái chờ tiếp nhận/đang xử lý bởi Admin phụ trách mới.
+3. Nếu đã bàn giao cho Admin khác, ticket giữ nguyên lịch sử và chuyển người phụ trách sang Admin tiếp nhận.
 4. Nếu đã giải quyết và Member không còn câu hỏi, Admin đánh dấu hoàn tất/đóng.
 5. Ticket hoàn tất được thu gọn trong giao diện danh sách; không xóa nội dung hoặc lịch sử.
 6. Vấn đề mới phát sinh ở thời điểm khác nên tạo ticket mới thay vì nối vào một ticket cũ đã hoàn tất.
@@ -298,6 +298,6 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - Không có thao tác tài chính/đổi trả chuyên trách nào bị thực hiện âm thầm từ chat.
 - Nội dung hiển thị cho Member không để lộ ID nội bộ, thông tin nhạy cảm hoặc dữ liệu của Member khác.
 
-## 9. Phạm vi triển khai
+## 9. Trạng thái triển khai
 
-Tài liệu này là đặc tả nghiệp vụ đã duyệt. Chưa bao gồm thay đổi mã nguồn. Trước khi triển khai, cần rà soát schema/API và các phân hệ hiện có để ánh xạ từng chủ đề vào dữ liệu thực tế; không tự tạo trạng thái hoặc hành động nghiệp vụ chưa tồn tại. Nếu phát hiện xung đột giữa đặc tả và quy trình hiện hành, cần báo lại để thống nhất trước khi thay đổi hành vi hệ thống.
+Đặc tả đã được ánh xạ vào code trên nhánh `nichan_premium_icondenim`. Các luồng chọn bản ghi, kiểm tra điều kiện và đối soát nạp tiền đang được triển khai theo tài liệu này. Vẫn cần chạy build và kiểm thử tích hợp trên môi trường local trước khi nghiệm thu.
