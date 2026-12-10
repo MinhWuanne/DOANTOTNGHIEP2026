@@ -1494,3 +1494,32 @@
         flex-direction: column;
     }
 }
+
+
+.member-complaint-order-issue {
+    display: grid;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid #e1e8ef;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #fbfcfe, #f5f8fb);
+}
+.member-complaint-order-issue .member-complaint-section-heading h3 {
+    margin-bottom: 5px;
+}
+.member-complaint-order-issue-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.member-complaint-order-issue .member-complaint-order-current {
+    padding: 13px 15px;
+}
+.member-complaint-order-issue .member-complaint-order-current-heading {
+    align-items: center;
+}
+@media (max-width: 620px) {
+    .member-complaint-order-issue-grid {
+        grid-template-columns: 1fr;
+    }
+}
