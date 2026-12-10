@@ -25,6 +25,7 @@ CREATE TABLE `points_transactions` (
   `balanceAfter` INT NOT NULL,
   `referenceOrderId` BIGINT NULL,
   `sourceTransactionId` BIGINT NULL,
+  `createdByAdminId` BIGINT NULL,
   `expiresAt` DATETIME(3) NULL,
   `description` VARCHAR(255) NULL,
   `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
