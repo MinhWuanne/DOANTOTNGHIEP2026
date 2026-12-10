@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getMemberProfile } from "../../services/api/auth.api";
 import {
-    addMemberCartItem,
     clearMemberCart,
     getMemberCart,
     removeMemberCartItem,
@@ -92,7 +91,6 @@ export default function MemberCartPage() {
     const [busyItemId, setBusyItemId] = useState<string | null>(null);
     const [isClearing, setIsClearing] = useState(false);
     const [recommendations, setRecommendations] = useState<StorefrontProduct[]>([]);
-    const [addingRecommendationId, setAddingRecommendationId] = useState<string | null>(null);
     const [isRefreshingStock, setIsRefreshingStock] = useState(false);
 
     useEffect(() => {
@@ -204,28 +202,6 @@ export default function MemberCartPage() {
         }
     }
 
-    async function handleAddRecommendation(product: StorefrontProduct) {
-        if (!accountId || addingRecommendationId) return;
-        const variant = product.variants.find(
-            (candidate) => getProductAvailableQuantity(candidate) > 0,
-        );
-        if (!variant) return;
-
-        setAddingRecommendationId(product.id);
-        setPageError("");
-        setPageMessage("");
-        try {
-            await addMemberCartItem(accountId, { variantId: variant.id, quantity: 1 });
-            const latestCart = await getMemberCart(accountId);
-            setCart(latestCart);
-            setRecommendations((current) => current.filter((item) => item.id !== product.id));
-            setPageMessage(`Đã thêm ${product.name} vào giỏ hàng.`);
-        } catch (error) {
-            setPageError(getCartErrorMessage(error));
-        } finally {
-            setAddingRecommendationId(null);
-        }
-    }
 
     async function handleUpdateQuantity(
         item: MemberCartItem,
@@ -658,13 +634,12 @@ export default function MemberCartPage() {
                                                     <div className="member-cart-recommendation-info">
                                                         <Link to={`/products/${product.slug}`}>{product.name}</Link>
                                                         {variant && <strong>{formatCurrency(Number(variant.price))}</strong>}
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => void handleAddRecommendation(product)}
-                                                            disabled={!variant || addingRecommendationId !== null}
+                                                        <Link
+                                                            className="member-cart-recommendation-choose"
+                                                            to={`/products/${product.slug}`}
                                                         >
-                                                            {addingRecommendationId === product.id ? "ĐANG THÊM..." : "THÊM VÀO GIỎ"}
-                                                        </button>
+                                                            CHỌN PHÂN LOẠI
+                                                        </Link>
                                                     </div>
                                                 </article>
                                             );
