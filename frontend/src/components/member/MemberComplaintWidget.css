@@ -957,3 +957,187 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Conversation separation and compact completed tickets */
+.member-complaint-ticket-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.member-complaint-ticket-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.member-complaint-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #697687;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.member-complaint-group-heading strong,
+.member-complaint-completed-count {
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  place-items: center;
+  border: 1px solid #dce3e9;
+  border-radius: 999px;
+  background: #fff;
+  color: #53677c;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.member-complaint-completed-group {
+  overflow: hidden;
+  border: 1px solid #e0e4e8;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 68%);
+}
+
+.member-complaint-completed-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.member-complaint-completed-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.member-complaint-completed-group > summary > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.member-complaint-completed-group > summary strong {
+  color: #657181;
+  font-size: 9px;
+  letter-spacing: .1em;
+}
+
+.member-complaint-completed-group > summary small {
+  color: #929ba5;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.member-complaint-completed-group[open] > summary {
+  border-bottom: 1px solid #e8ebee;
+}
+
+.member-complaint-completed-group > .member-complaint-ticket-list {
+  padding: 11px;
+}
+
+.member-complaint-ticket-completed {
+  padding: 12px;
+  background: #fbfcfc;
+  box-shadow: none;
+}
+
+.member-complaint-ticket-completed > strong {
+  font-size: 12px;
+}
+
+/* Older messages are folded into a small history control */
+.member-complaint-history-toggle {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid #dfe5ea;
+  border-radius: 12px;
+  background: #fff;
+  color: #34465a;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.member-complaint-history-toggle:hover {
+  transform: translateY(-1px);
+  border-color: #b9c7d4;
+  background: #fbfcfd;
+}
+
+.member-complaint-history-toggle > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.member-complaint-history-toggle strong {
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.member-complaint-history-toggle small {
+  color: #8994a0;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.member-complaint-history-toggle > span:last-child {
+  color: #71849a;
+  font-size: 17px;
+}
+
+.member-complaint-history-icon {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 10px;
+  background: #edf2f6;
+  color: #526b84;
+  font-size: 15px;
+}
+
+.member-complaint-history-completed {
+  border-color: #d7e6dc;
+  background: #f8fbf8;
+}
+
+.member-complaint-history-completed .member-complaint-history-icon {
+  background: #e9f3ec;
+  color: #39724f;
+}
+
+.member-complaint-history-collapse {
+  display: block;
+  margin: 0 auto 12px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: #667b91;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.member-complaint-history-collapse:hover {
+  color: #263d58;
+  text-decoration: underline;
+}
