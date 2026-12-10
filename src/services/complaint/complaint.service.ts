@@ -2205,6 +2205,7 @@ export class ComplaintService {
                 id: true,
                 accountId: true,
                 category: true,
+                subject: true,
                 status: true,
                 details: true,
                 assignments: { where: { adminId: BigInt(actorAdminId) }, select: { adminId: true } },
@@ -2785,6 +2786,7 @@ export class ComplaintService {
                 where: { id: ticketId },
                 select: {
                     id: true,
+                    accountId: true,
                     status: true,
                     category: true,
                     details: true,
