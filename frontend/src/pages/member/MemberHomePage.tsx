@@ -806,6 +806,21 @@ function MemberHomePage() {
                     </button>
                   </div>
                 ) : profile ? (
+                  <>
+                  <section className="member-profile-hero">
+                    <div className="member-profile-avatar" aria-hidden="true">
+                      {profile.fullName.trim().split(/\s+/).slice(-2).map((part) => part[0]).join("").toUpperCase()}
+                    </div>
+                    <div className="member-profile-hero-copy">
+                      <p className="member-eyebrow">ICON DENIM · MEMBER PROFILE</p>
+                      <h3>{profile.fullName}</h3>
+                      <p>{memberAccount?.email || "Thông tin tài khoản thành viên"}</p>
+                    </div>
+                    <div className="member-profile-hero-status">
+                      <span className="member-profile-status-dot" />
+                      {memberAccount?.status === "ACTIVE" ? "Tài khoản hoạt động" : "Tài khoản thành viên"}
+                    </div>
+                  </section>
                   <div className="member-profile-card">
                     <div className="member-profile-card-heading">
                       <div>
@@ -918,6 +933,7 @@ function MemberHomePage() {
                       )}
                     </form>
                   </div>
+                  </>
                 ) : null}
               </div>
             ) : activeSection === "addresses" ? (
@@ -944,6 +960,10 @@ function MemberHomePage() {
                   )}
                 </div>
 
+                <div className="member-address-summary">
+                  <div><span className="member-eyebrow">SAVED LOCATIONS</span><strong>{addresses.length.toString().padStart(2, "0")}</strong><small>địa chỉ đã lưu</small></div>
+                  <p>Một địa chỉ nhận hàng phù hợp sẽ giúp mỗi đơn hàng được giao đến đúng nơi.</p>
+                </div>
                 {addressMessage && (
                   <p className="member-address-message">
                     {addressMessage}
@@ -986,12 +1006,21 @@ function MemberHomePage() {
                   <>
                     {isAddressFormOpen && (
                       <div className="member-address-form-card">
+                        <div className="member-address-form-intro">
+                          <p className="member-eyebrow">DELIVERY DETAILS</p>
+                          <h3>
+                            {editingAddressId !== null
+                              ? "Cập nhật địa chỉ"
+                              : "Địa chỉ nhận hàng mới"}
+                          </h3>
+                          <p>Thông tin người nhận và địa chỉ giao hàng.</p>
+                        </div>
                         <div className="member-profile-card-heading">
                           <div>
                             <h3>
                               {editingAddressId !== null
-                                ? "Chỉnh sửa địa chỉ"
-                                : "Thêm địa chỉ mới"}
+                                ? "Thông tin địa chỉ"
+                                : "Thông tin nhận hàng"}
                             </h3>
                             <p>
                               Vui lòng nhập đầy đủ thông tin nhận hàng.
@@ -1293,9 +1322,22 @@ function MemberHomePage() {
                   </div>
                 </div>
 
-                <div className="member-orders-tools">
-                  <label className="member-order-search"><span>Tìm đơn hàng</span><input type="search" value={orderSearch} onChange={(event) => setOrderSearch(event.target.value)} placeholder="Nhập mã đơn hoặc tên sản phẩm..." /></label>
-                  <label className="member-order-filter"><span>Lọc trạng thái</span><select value={orderStatusFilter} onChange={(event) => setOrderStatusFilter(event.target.value)}><option value="ALL">Tất cả đơn hàng</option><option value="PENDING">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="PROCESSING">Đang xử lý</option><option value="SHIPPING">Đang giao hàng</option><option value="DELIVERED">Đã giao hàng</option><option value="CANCELLED">Đã hủy</option><option value="RETURNED">Đã hoàn trả</option></select></label>
+                <div className="member-orders-toolbar">
+                  <div className="member-order-tabs" role="tablist" aria-label="Lọc đơn hàng">
+                    {[
+                      { value: "ALL", label: "Tất cả" },
+                      { value: "PENDING", label: "Chờ xác nhận" },
+                      { value: "PROCESSING", label: "Đang xử lý" },
+                      { value: "SHIPPING", label: "Đang giao" },
+                      { value: "DELIVERED", label: "Đã giao" },
+                      { value: "CANCELLED", label: "Đã hủy" },
+                    ].map((tab) => (
+                      <button key={tab.value} type="button" role="tab" aria-selected={orderStatusFilter === tab.value} className={orderStatusFilter === tab.value ? "is-active" : ""} onClick={() => setOrderStatusFilter(tab.value)}>
+                        {tab.label}<span>{tab.value === "ALL" ? memberOrders.length : memberOrders.filter((order) => tab.value === "SHIPPING" ? ["SHIPPING", "SHIPPED"].includes(order.status) : order.status === tab.value).length}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <label className="member-order-search"><span>Tìm kiếm đơn hàng</span><input type="search" value={orderSearch} onChange={(event) => setOrderSearch(event.target.value)} placeholder="Mã đơn hàng hoặc tên sản phẩm..." /></label>
                 </div>
                 {orderActionMessage && <p className="member-order-action-message" role="status">{orderActionMessage}</p>}
                 {memberOrdersLoading ? (
@@ -1419,11 +1461,9 @@ function MemberHomePage() {
                                 className="member-order-product"
                                 key={item.id}
                               >
-                                <div
-                                  className="member-order-product-mark"
-                                  aria-hidden="true"
-                                >
-                                  ID.
+                                <div className="member-order-product-mark" aria-hidden="true">
+                                  <span>ICON</span>
+                                  <strong>DENIM</strong>
                                 </div>
 
                                 <div className="member-order-product-info">
