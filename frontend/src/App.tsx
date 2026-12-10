@@ -68,6 +68,7 @@ import MemberWalletPage from "./pages/member/MemberWalletPage";
 
 import SuperAdminLayout from "./layouts/SuperAdminLayout";
 import SuperAdminDashboardPage from "./pages/super-admin/dashboard/SuperAdminDashboardPage";
+import SuperAdminAuditLogsPage from "./pages/super-admin/audit-logs/SuperAdminAuditLogsPage";
 function App() {
   return (
     <BrowserRouter>
@@ -555,6 +556,17 @@ function App() {
               <ProtectedRoute allowedRoles={["SUPER_ADMIN"]}>
                 <SuperAdminLayout>
                   <AdminPermissionsPage />
+                </SuperAdminLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/sadmin/audit-logs"
+            element={
+              <ProtectedRoute allowedRoles={["SUPER_ADMIN"]}>
+                <SuperAdminLayout>
+                  <SuperAdminAuditLogsPage />
                 </SuperAdminLayout>
               </ProtectedRoute>
             }
