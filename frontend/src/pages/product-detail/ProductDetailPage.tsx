@@ -12,6 +12,7 @@ import {
 
 import {
   getProductBySlug,
+  getProducts,
   type StorefrontProduct,
   type ProductVariant,
 } from "../../services/api/product.api";
@@ -98,6 +99,7 @@ export default function ProductDetailPage() {
 
   const [product, setProduct] =
     useState<StorefrontProduct | null>(null);
+  const [relatedProducts, setRelatedProducts] = useState<StorefrontProduct[]>([]);
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
@@ -139,6 +141,9 @@ export default function ProductDetailPage() {
         }
 
         setProduct(result);
+        void getProducts().then((items) => {
+          if (!cancelled) setRelatedProducts(items.filter((item) => item.id !== result.id && item.categoryId === result.categoryId).slice(0, 4));
+        }).catch(() => setRelatedProducts([]));
 
         const firstAvailableVariant =
           result.variants.find(
@@ -631,6 +636,24 @@ export default function ProductDetailPage() {
             </section>
           </div>
         )}
+        {!loading && !error && product && relatedProducts.length > 0 && (
+          <section className="product-detail-related" aria-label="Sản phẩm cùng danh mục">
+            <div className="product-detail-related-heading"><p>THE ICON DENIM EDIT</p><h2>Có thể bạn cũng thích</h2></div>
+            <div className="product-detail-related-grid">
+              {relatedProducts.map((item) => {
+                const firstImage = item.images.find((image) => image.isPrimary) ?? item.images[0];
+                const firstVariant = item.variants[0];
+                return <Link className="product-detail-related-card" to={`/products/${item.slug}`} key={item.id}>
+                  <div className="product-detail-related-image">{firstImage ? <img src={getImageUrl(firstImage.url)} alt={item.name} loading="lazy" /> : <span>ICON DENIM</span>}</div>
+                  <span className="product-detail-related-category">{item.category.name}</span>
+                  <strong>{item.name}</strong>
+                  {firstVariant && <span className="product-detail-related-price">{formatPrice(firstVariant.price)}</span>}
+                </Link>;
+              })}
+            </div>
+          </section>
+        )}
+
       </main>
 
       {zoomImage && images.length > 0 && (
