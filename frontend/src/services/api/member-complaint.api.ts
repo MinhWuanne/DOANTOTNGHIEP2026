@@ -73,8 +73,19 @@ export interface MemberComplaintReferenceOption {
   value: string;
   label: string;
   status?: string;
+  statusCode?: string;
   amount?: string;
   occurredAt?: string;
+  orderNumber?: string;
+  paymentStatus?: string;
+  paymentMethod?: string;
+  totalAmount?: string;
+  processingAt?: string;
+  shippingAt?: string;
+  shippedAt?: string;
+  deliveredAt?: string;
+  estimatedDeliveryAt?: string;
+  itemsSummary?: string;
 }
 
 export interface CreateMemberComplaintInput {
