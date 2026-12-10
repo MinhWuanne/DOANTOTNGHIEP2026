@@ -421,11 +421,15 @@ export default function MemberComplaintWidget() {
         (complaint) => isComplaintClosed(complaint.status),
     );
     const conversationMessages = selectedComplaint?.messages ?? [];
-    const olderMessages = conversationMessages.slice(
-        0,
-        Math.max(0, conversationMessages.length - 10),
+    const recentMessageCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const recentWindowMessages = conversationMessages.filter(
+        (item) => new Date(item.createdAt).getTime() >= recentMessageCutoff,
     );
-    const recentMessages = conversationMessages.slice(-10);
+    const recentMessages = recentWindowMessages.slice(-20);
+    const recentMessageIds = new Set(recentMessages.map((item) => item.id));
+    const olderMessages = conversationMessages.filter(
+        (item) => !recentMessageIds.has(item.id),
+    );
     const selectedIsClosed = selectedComplaint
         ? isComplaintClosed(selectedComplaint.status)
         : false;
