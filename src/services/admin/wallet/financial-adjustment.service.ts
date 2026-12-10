@@ -439,6 +439,39 @@ export class FinancialAdjustmentService {
             throw new Error("ADJUSTMENT_ALREADY_PROCESSED");
           }
 
+          const complaintLink = await tx.complaintHistory.findFirst({
+            where: {
+              action: "WALLET_ADJUSTMENT_CREATED",
+              newValue: { contains: normalizedCode },
+            },
+            select: { complaintId: true },
+          });
+          if (complaintLink) {
+            const linkedComplaint = await tx.complaint.findUnique({
+              where: { id: complaintLink.complaintId },
+              select: {
+                category: true,
+                status: true,
+                assignments: {
+                  where: { adminId: confirmerAdminId },
+                  select: { adminId: true },
+                },
+              },
+            });
+            if (!linkedComplaint || linkedComplaint.category !== "WALLET") {
+              throw new Error("COMPLAINT_NOT_FOUND");
+            }
+            if (
+              linkedComplaint.status === ComplaintStatus.RESOLVED ||
+              linkedComplaint.status === ComplaintStatus.REJECTED
+            ) {
+              throw new Error("COMPLAINT_ALREADY_RESOLVED");
+            }
+            if (linkedComplaint.assignments.length === 0) {
+              throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
+            }
+          }
+
           const now = new Date();
 
           if (now.getTime() >= adjustment.expiresAt.getTime()) {
@@ -565,13 +598,6 @@ export class FinancialAdjustmentService {
             },
           });
 
-          const complaintLink = await tx.complaintHistory.findFirst({
-            where: {
-              action: "WALLET_ADJUSTMENT_CREATED",
-              newValue: { contains: normalizedCode },
-            },
-            select: { complaintId: true },
-          });
           if (complaintLink) {
             await tx.complaintHistory.create({
               data: {
