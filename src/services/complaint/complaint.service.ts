@@ -226,7 +226,14 @@ export class ComplaintService {
                 updatedAt: true,
                 closedAt: true,
                 _count: {
-                    select: { messages: true },
+                    select: {
+                        messages: {
+                            where: {
+                                messageType: ComplaintMessageType.MESSAGE,
+                                deletedAt: null,
+                            },
+                        },
+                    },
                 },
             },
         });
@@ -1168,16 +1175,16 @@ export class ComplaintService {
             throw new Error("COMPLAINT_INVALID_ID");
         }
 
-        const normalizedContent = content?.trim();
-
-        if (
-            !normalizedContent ||
-            normalizedContent.length > MAX_CONTENT_LENGTH
-        ) {
-            throw new Error("COMPLAINT_INVALID_CONTENT");
-        }
+        // Attachment-only replies are supported by the member/admin UI.
+        // Keep a non-empty message body for the database record.
+        const normalizedContent =
+            content?.trim() || "Đã gửi tệp đính kèm.";
 
         try {
+            if (normalizedContent.length > MAX_CONTENT_LENGTH) {
+                throw new Error("COMPLAINT_INVALID_CONTENT");
+            }
+
             return await prisma.$transaction(async (tx) => {
                 const lockedRows = await tx.$queryRaw<
                     Array<{ id: bigint }>
@@ -1442,15 +1449,38 @@ export class ComplaintService {
                     },
                 });
 
-                await tx.complaint.update({
+                const updatedComplaint = await tx.complaint.update({
                     where: { id: ticketId },
                     data: {
                         firstResponseAt:
                             complaint.firstResponseAt ?? now,
                         lastAdminReplyAt: now,
                         responsePending: false,
+                        ...(complaint.status === ComplaintStatus.PENDING
+                            ? { status: ComplaintStatus.IN_PROGRESS }
+                            : {}),
+                    },
+                    select: {
+                        status: true,
                     },
                 });
+
+                if (complaint.status === ComplaintStatus.PENDING) {
+                    await tx.complaintHistory.create({
+                        data: {
+                            complaintId: ticketId,
+                            actorType: ComplaintActorType.ADMIN,
+                            actorAdminId: actorId,
+                            action: "STATUS_CHANGED",
+                            oldValue: JSON.stringify({
+                                status: ComplaintStatus.PENDING,
+                            }),
+                            newValue: JSON.stringify({
+                                status: updatedComplaint.status,
+                            }),
+                        },
+                    });
+                }
 
                 await tx.complaintHistory.create({
                     data: {
