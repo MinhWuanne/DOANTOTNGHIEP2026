@@ -448,7 +448,7 @@ export class FinancialAdjustmentService {
           const now = new Date();
 
           if (now.getTime() >= adjustment.expiresAt.getTime()) {
-            await tx.financialAdjustment.updateMany({
+            const expired = await tx.financialAdjustment.updateMany({
               where: {
                 id: adjustment.id,
                 status: FinancialAdjustmentStatus.PENDING,
@@ -457,6 +457,34 @@ export class FinancialAdjustmentService {
                 status: FinancialAdjustmentStatus.EXPIRED,
               },
             });
+
+            if (expired.count === 1) {
+              const complaintLink = await tx.complaintHistory.findFirst({
+                where: {
+                  action: "WALLET_ADJUSTMENT_CREATED",
+                  newValue: { contains: normalizedCode },
+                },
+                select: { complaintId: true },
+              });
+              if (complaintLink) {
+                await tx.complaintHistory.create({
+                  data: {
+                    complaintId: complaintLink.complaintId,
+                    actorType: ComplaintActorType.ADMIN,
+                    actorAdminId: confirmerAdminId,
+                    action: "WALLET_ADJUSTMENT_EXPIRED",
+                    oldValue: null,
+                    newValue: JSON.stringify({
+                      ticketCode: normalizedCode,
+                      direction: adjustment.direction,
+                      amount: adjustment.amount.toString(),
+                      status: FinancialAdjustmentStatus.EXPIRED,
+                      expiredAt: now.toISOString(),
+                    }),
+                  },
+                });
+              }
+            }
 
             return {
               expired: true as const,
