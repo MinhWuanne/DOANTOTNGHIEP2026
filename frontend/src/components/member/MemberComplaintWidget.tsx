@@ -165,6 +165,15 @@ function isComplaintClosed(status: ComplaintStatus): boolean {
 
 const ORDER_CONFIRMATION_MESSAGE = "__ORDER_CONFIRMATION_CARD__";
 
+function parseOrderResolutionRecord(value: string | null) {
+    if (!value) return null;
+    try {
+        const parsed = JSON.parse(value) as Record<string, unknown>;
+        if (typeof parsed.outcomeLabel !== "string" || typeof parsed.resultSummary !== "string") return null;
+        return parsed as { outcomeLabel: string; executionStatus: "PENDING" | "COMPLETED"; resultSummary: string; memberMessage: string };
+    } catch { return null; }
+}
+
 function getOrderTrackingMessage(statusCode?: string): string {
     const messages: Record<string, string> = {
         PENDING: "Đơn hàng đã được ghi nhận và đang chờ xác nhận.",
@@ -1150,6 +1159,23 @@ export default function MemberComplaintWidget() {
                                         <p>{selectedComplaint.resolutionReason}</p>
                                     </div>
                                 )}
+
+                                {selectedComplaint.category === "ORDER" && selectedComplaint.histories.filter((history) => history.action === "ORDER_RESOLUTION_RECORDED").map((history, index) => {
+                                    const resolution = parseOrderResolutionRecord(history.newValue);
+                                    if (!resolution) return null;
+                                    return (
+                                        <div className="member-complaint-order-resolution" key={history.createdAt + "-" + index}>
+                                            <div className="member-complaint-order-resolution-top">
+                                                <strong>Kết quả xử lý đơn hàng</strong>
+                                                <span className={resolution.executionStatus === "COMPLETED" ? "completed" : "pending"}>{resolution.executionStatus === "COMPLETED" ? "Đã hoàn tất" : "Đang tiếp tục xử lý"}</span>
+                                            </div>
+                                            <b>{resolution.outcomeLabel}</b>
+                                            <p>{resolution.resultSummary}</p>
+                                            {resolution.memberMessage && <div className="member-complaint-order-resolution-message">{resolution.memberMessage}</div>}
+                                            <small>Cập nhật {formatDate(history.createdAt)}</small>
+                                        </div>
+                                    );
+                                })}
 
                                 <div className="member-complaint-conversation-label">
                                     <span className="member-complaint-eyebrow">TRAO ĐỔI CỦA PHIẾU NÀY</span>
