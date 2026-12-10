@@ -374,7 +374,8 @@ function AdminInventoryIssuePage() {
                                     <th>Khách hàng</th>
                                     <th>Số mặt hàng</th>
                                     <th>Tổng số lượng</th>
-                                    <th>Ngày xuất</th>
+                                    <th>Ngày lập phiếu</th>
+                                    <th>Ngày giao hàng</th>
                                     <th>Trạng thái</th>
                                     <th>Thao tác</th>
                                 </tr>
@@ -415,12 +416,8 @@ function AdminInventoryIssuePage() {
                                                 {formatNumber(totalQuantity)}
                                             </td>
 
-                                            <td>
-                                                {formatDate(
-                                                    issue.order.deliveredAt ??
-                                                    issue.createdAt,
-                                                )}
-                                            </td>
+                                            <td>{formatDate(issue.createdAt)}</td>
+                                            <td>{formatDate(issue.order.deliveredAt)}</td>
 
                                             <td>
                                                 <span
