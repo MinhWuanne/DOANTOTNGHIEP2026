@@ -104,7 +104,7 @@ export class ComplaintService {
                 orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, type: true, status: true, expectedAmount: true, receivedAmount: true, transferContent: true, createdAt: true, order: { select: { orderNumber: true } } },
             });
-            return rows.map((row) => { const amount = row.receivedAmount ?? row.expectedAmount; const label = row.order ? `Thanh toán đơn hàng ${row.order.orderNumber}` : "Lệnh nạp tiền"; return { value: row.id.toString(), label: `${label} · ${money(amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: amount.toString(), occurredAt: row.createdAt.toISOString() }; });
+            return rows.map((row) => { const amount = row.receivedAmount ?? row.expectedAmount; const label = row.order ? `Thanh toán đơn hàng ${row.order.orderNumber}` : "Lệnh nạp tiền"; return { value: row.id.toString(), label: `${label} · ${money(amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: amount.toString(), occurredAt: row.createdAt.toISOString(), transferContent: row.transferContent }; });
         }
         if (category === "RETURN") {
             const rows = await prisma.returnRequest.findMany({
@@ -193,7 +193,7 @@ export class ComplaintService {
 
         const subject = input.subject?.trim();
         const content = input.content?.trim();
-        const allowedDetailKeys = ["reference", "referenceLabel", "referenceStatus", "amount", "occurredAt", "description"];
+        const allowedDetailKeys = ["reference", "referenceLabel", "referenceStatus", "referenceCode", "amount", "occurredAt", "description"];
         const details = Object.fromEntries(
             Object.entries(input.details ?? {})
                 .filter(([key, value]) => allowedDetailKeys.includes(key) && typeof value === "string")
@@ -247,6 +247,7 @@ export class ComplaintService {
             const selectedReference = ownedReferences.find((item: { value: string }) => item.value === details.reference);
             if (!selectedReference) throw new Error("COMPLAINT_REFERENCE_NOT_OWNED");
             details.referenceLabel = selectedReference.label;
+            if ("transferContent" in selectedReference && selectedReference.transferContent) details.referenceCode = selectedReference.transferContent;
             if ("status" in selectedReference && selectedReference.status) details.referenceStatus = selectedReference.status;
             if (selectedReference.amount) details.amount = selectedReference.amount;
             if ("occurredAt" in selectedReference && selectedReference.occurredAt) details.occurredAt = selectedReference.occurredAt;
