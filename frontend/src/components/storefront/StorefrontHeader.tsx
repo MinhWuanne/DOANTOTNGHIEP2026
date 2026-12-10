@@ -392,14 +392,12 @@ export default function StorefrontHeader() {
                     </Link>
 
                     <div className="home-mega-menu-quick-links">
-                      <Link
-                        to="/products?sale=true"
-                        onClick={handleCategoryClick}
-                      >
-                        Ưu đãi
-                      </Link>
-
-
+                      <Link to="/products" onClick={handleCategoryClick}>Sản phẩm mới</Link>
+                      <Link to="/products" onClick={handleCategoryClick}>Bán chạy nhất</Link>
+                      <span className="home-coming-soon-item">
+                        OUTLET
+                        <span className="home-coming-soon-badge">Premium Membership</span>
+                      </span>
                     </div>
                   </section>
 
@@ -423,19 +421,14 @@ export default function StorefrontHeader() {
               </div>
             </div>
 
-            <Link
-              to="/products?sale=true"
-              className="home-navigation-link"
-              onClick={closeMenus}
-            >
-              ƯU ĐÃI
-            </Link>
-
-
-            <span className="home-navigation-link home-coming-soon-item premium-membership-item" aria-label="Premium Membership, sắp ra mắt">
-              Premium Membership
-              <span className="home-coming-soon-badge">COMING SOON</span>
-            </span>
+            <Link to="/products" className="home-navigation-link" onClick={closeMenus}>HÀNG MỚI</Link>
+            <Link to="/products" className="home-navigation-link" onClick={closeMenus}>HÀNG BÁN CHẠY</Link>
+            {["DENIM", "OUTLET", "COLLECTION"].map((item) => (
+              <span key={item} className="home-navigation-link home-coming-soon-item" title={item + " sẽ được triển khai sau"}>
+                {item}
+                <span className="home-coming-soon-badge">Premium Membership</span>
+              </span>
+            ))}
 
           </nav>
 
@@ -458,26 +451,18 @@ export default function StorefrontHeader() {
               />
             </button>
 
-            <Link
-              to={memberName ? "/member" : "/login"}
-              className={`home-icon-button home-account-button ${memberName ? "has-member-session" : ""
-                }`}
-              title={memberName ? `Tài khoản: ${memberName}` : "Đăng nhập / Tài khoản"}
-              aria-label={
-                memberName
-                  ? `Tài khoản thành viên: ${memberName}`
-                  : "Tài khoản"
-              }
-              onClick={closeMenus}
-            >
-              <StorefrontIcon name="user" />
-
-              {memberName && (
-                <span className="home-member-greeting">
-                  Chào, {memberName}
-                </span>
-              )}
-            </Link>
+            {memberName ? (
+              <Link to="/member" className="home-icon-button home-account-button has-member-session"
+                title={"Tài khoản: " + memberName} aria-label={"Tài khoản thành viên: " + memberName} onClick={closeMenus}>
+                <StorefrontIcon name="user" />
+                <span className="home-member-greeting">Chào, {memberName}</span>
+              </Link>
+            ) : (
+              <div className="home-auth-actions" aria-label="Tài khoản thành viên">
+                <Link to="/login" className="home-auth-login" onClick={closeMenus}>ĐĂNG NHẬP</Link>
+                <Link to="/register" className="home-auth-register" onClick={closeMenus}>ĐĂNG KÝ</Link>
+              </div>
+            )}
 
             <button
               type="button"
