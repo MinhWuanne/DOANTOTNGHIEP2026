@@ -200,6 +200,7 @@ function AdminMemberSupportPage() {
   const [assignmentError, setAssignmentError] = useState("");
   const [assignmentSuccess, setAssignmentSuccess] = useState("");
   const currentAdminId = getAdminIdFromAccessToken(getAccessToken("ADMIN"));
+  const canRejoinSelectedComplaint = !!currentAdminId && !!selectedComplaint?.histories.some((history) => history.action === "ADMIN_LEFT" && history.actorAdminId === currentAdminId);
 
   const [messageContent, setMessageContent] = useState("");
   const [messageType, setMessageType] =
@@ -1112,7 +1113,7 @@ function AdminMemberSupportPage() {
               <div className="admin-support-assignment-header">
                 <strong>Người phụ trách</strong>
                 <span>
-                  {selectedComplaint.assignments.length}/2 Admin
+                  {selectedComplaint.assignments.length} Admin đang tham gia
                 </span>
               </div>
 
@@ -1148,7 +1149,7 @@ function AdminMemberSupportPage() {
               )}
 
               {!isComplaintClosed &&
-                selectedComplaint.assignments.length < 2 && (
+                (selectedComplaint.assignments.length < 2 || canRejoinSelectedComplaint) && (
                   <div className="admin-support-assignment-controls">
                     <select
                       value={selectedAdminId}
@@ -1166,7 +1167,13 @@ function AdminMemberSupportPage() {
                           (admin) =>
                             !selectedComplaint.assignments.some(
                               (assignment) => assignment.adminId === String(admin.id),
-                            ) && (selectedComplaint.assignments.length > 0 || String(admin.id) === currentAdminId),
+                            ) && (
+                              selectedComplaint.assignments.length === 0
+                                ? String(admin.id) === currentAdminId
+                                : canRejoinSelectedComplaint
+                                  ? String(admin.id) === currentAdminId
+                                  : selectedComplaint.assignments.length < 2
+                            ),
                         )
                         .map((admin) => (
                           <option
@@ -1185,7 +1192,11 @@ function AdminMemberSupportPage() {
                     >
                       {assignmentLoading
                         ? "Đang phân công..."
-                        : selectedComplaint.assignments.length === 0 ? "Nhận phụ trách" : "Phân công"}
+                        : canRejoinSelectedComplaint
+                          ? "Tham gia lại"
+                          : selectedComplaint.assignments.length === 0
+                            ? "Nhận phụ trách"
+                            : "Phân công"}
                     </button>
                   </div>
                 )}
