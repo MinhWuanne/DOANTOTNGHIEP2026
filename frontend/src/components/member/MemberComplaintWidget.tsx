@@ -37,7 +37,7 @@ const CATEGORY_OPTIONS: {
         { value: "COMMISSION", label: "Hoa hồng" },
         { value: "WITHDRAWAL", label: "Rút tiền" },
         { value: "ACCOUNT", label: "Tài khoản" },
-        { value: "REF", label: "Giới thiệu thành viên" },
+        { value: "REF", label: "Quyền lợi giới thiệu" },
         { value: "FEEDBACK", label: "Góp ý dịch vụ" },
         { value: "OTHER", label: "Vấn đề khác" },
     ];
@@ -50,7 +50,7 @@ const SUBJECT_SUGGESTIONS: Record<ComplaintCategory, string[]> = {
     COMMISSION: ["Hoa hồng chưa được ghi nhận", "Hoa hồng chưa được thanh toán", "Số tiền hoa hồng không chính xác"],
     WITHDRAWAL: ["Kiểm tra tình trạng rút tiền", "Đã rút tiền nhưng chưa nhận được tiền", "Lệnh rút tiền bị từ chối"],
     ACCOUNT: ["Không thể đăng nhập", "Tài khoản bị khóa hoặc hạn chế", "Cập nhật thông tin tài khoản"],
-    REF: ["Kiểm tra thành viên được giới thiệu", "Thành viên giới thiệu chưa được ghi nhận", "Quyền lợi giới thiệu chưa chính xác"],
+    REF: ["Quyền lợi giới thiệu của tôi chưa được ghi nhận", "Khoản thưởng giới thiệu của tôi chưa chính xác", "Kiểm tra điều kiện nhận quyền lợi giới thiệu"],
     FEEDBACK: ["Góp ý trải nghiệm mua sắm", "Góp ý chất lượng sản phẩm", "Góp ý dịch vụ chăm sóc khách hàng"],
     OTHER: ["Cần tư vấn thêm", "Lỗi khi sử dụng hệ thống", "Vấn đề chưa được phân loại"],
 };
@@ -78,9 +78,9 @@ function getDefaultComplaintContent(subject: string, referenceLabel = "") {
         "Không thể đăng nhập": "Tôi không thể đăng nhập vào tài khoản",
         "Tài khoản bị khóa hoặc hạn chế": "Tôi muốn kiểm tra tình trạng khóa hoặc hạn chế tài khoản",
         "Cập nhật thông tin tài khoản": "Tôi cần hỗ trợ cập nhật thông tin tài khoản",
-        "Kiểm tra thành viên được giới thiệu": "Tôi muốn kiểm tra thông tin thành viên được giới thiệu",
-        "Thành viên giới thiệu chưa được ghi nhận": "Thành viên tôi giới thiệu chưa được ghi nhận",
-        "Quyền lợi giới thiệu chưa chính xác": "Tôi muốn kiểm tra quyền lợi giới thiệu thành viên",
+        "Quyền lợi giới thiệu của tôi chưa được ghi nhận": "Tôi muốn kiểm tra quyền lợi giới thiệu trên tài khoản của mình",
+        "Khoản thưởng giới thiệu của tôi chưa chính xác": "Tôi muốn kiểm tra khoản thưởng giới thiệu được ghi nhận cho tài khoản của mình",
+        "Kiểm tra điều kiện nhận quyền lợi giới thiệu": "Tôi muốn được giải thích điều kiện nhận quyền lợi giới thiệu",
         "Góp ý trải nghiệm mua sắm": "Tôi muốn góp ý về trải nghiệm mua sắm",
         "Góp ý chất lượng sản phẩm": "Tôi muốn góp ý về chất lượng sản phẩm",
         "Góp ý dịch vụ chăm sóc khách hàng": "Tôi muốn góp ý về dịch vụ chăm sóc khách hàng",
@@ -1035,6 +1035,7 @@ export default function MemberComplaintWidget() {
                                     </section>
                                 )}
 
+                                {category !== "REF" && (
                                 <div className="member-complaint-context-card">
                                     <strong>Thông tin nghiệp vụ liên quan</strong>
                                     <p>Chọn giao dịch hoặc hồ sơ liên quan để hệ thống tự hiển thị thông tin dễ nhận biết. Bạn không cần nhập mã nội bộ.</p>
@@ -1087,6 +1088,7 @@ export default function MemberComplaintWidget() {
                                     )}
                                 </div>
 
+                                )}
                                 <div className="member-complaint-form-field">
                                     <div className="member-complaint-field-heading">
                                         <label htmlFor="member-complaint-content">
