@@ -2600,6 +2600,25 @@ export class ComplaintService {
                     }
                 }
 
+                if (complaint.category === "ACCOUNT") {
+                    if (outcomeCode === "ACCOUNT_UPDATED") {
+                        const profileUpdate = await tx.complaintHistory.findFirst({
+                            where: { complaintId: ticketId, action: "ACCOUNT_PROFILE_UPDATED_FROM_COMPLAINT" },
+                            select: { id: true },
+                        });
+                        if (!profileUpdate) throw new Error("COMPLAINT_ACCOUNT_PROFILE_NOT_UPDATED");
+                    }
+                    if (outcomeCode === "ACCESS_RESTORED") {
+                        const account = await tx.userAccount.findUnique({
+                            where: { id: BigInt(complaint.accountId) },
+                            select: { status: true },
+                        });
+                        if (!account || account.status !== "ACTIVE") {
+                            throw new Error("COMPLAINT_ACCOUNT_ACCESS_NOT_RESTORED");
+                        }
+                    }
+                }
+
                 if (complaint.category === "PAYMENT") {
                     const externalPaymentOutcomes = ["TOPUP_REFUNDED", "REFUND_INITIATED", "BANK_INVESTIGATION"];
                     if (externalPaymentOutcomes.includes(outcomeCode)) {
