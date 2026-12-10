@@ -976,6 +976,10 @@ function AdminMemberSupportPage() {
       setStatusError("Lệnh rút tiền vẫn đang xử lý. Hãy hoàn tất chi trả hoặc từ chối lệnh trước khi kết thúc khiếu nại.");
       return;
     }
+    if (selectedComplaint.category === "COMMISSION" && ["PENDING", "APPROVED"].includes(commissionActionStatus)) {
+      setStatusError("Hoa hồng vẫn đang chờ duyệt hoặc thanh toán. Hãy hoàn tất thao tác hoa hồng trước khi kết thúc khiếu nại.");
+      return;
+    }
     if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
       setStatusError("Chỉ Admin đang phụ trách mới có thể kết thúc phiếu.");
       return;
