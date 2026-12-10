@@ -28,8 +28,12 @@ export async function runOrderDeliveryScheduler() {
 
   try {
     if (Date.now() - lastLoyaltyExpiryRunAt >= LOYALTY_EXPIRY_CHECK_INTERVAL_MS) {
-      await loyaltyService.expireAllPoints();
-      lastLoyaltyExpiryRunAt = Date.now();
+      try {
+        await loyaltyService.expireAllPoints();
+        lastLoyaltyExpiryRunAt = Date.now();
+      } catch (expiryError) {
+        console.error("[OrderDeliveryScheduler] Loyalty expiry failed:", expiryError);
+      }
     }
 
     // COD delay uses real elapsed time because Order.createdAt
