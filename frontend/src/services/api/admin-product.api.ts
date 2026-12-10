@@ -300,6 +300,32 @@ export async function uploadAdminProductImage(
   return result.data;
 }
 
+export async function setAdminProductImageColor(
+  accessToken: string,
+  productId: string,
+  imageId: string,
+  color: string,
+): Promise<AdminProductImage> {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/products/${productId}/images/${imageId}/color`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ color }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(await getErrorMessage(response, "PRODUCT_IMAGE_COLOR_UPDATE_FAILED"));
+  }
+
+  const result = await response.json();
+  return result.data;
+}
+
 export async function setAdminProductPrimaryImage(
   accessToken: string,
   productId: string,
