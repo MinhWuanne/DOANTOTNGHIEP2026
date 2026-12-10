@@ -176,14 +176,14 @@ export class ComplaintService {
                 where: { wallet: { accountId: id } }, orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, amount: true, status: true, createdAt: true },
             });
-            return rows.map((row) => ({ value: row.id.toString(), label: `Lệnh rút tiền · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
+            return rows.map((row) => ({ value: row.id.toString(), label: `Lệnh rút tiền · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", statusCode: row.status, amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
         }
         if (category === "COMMISSION") {
             const rows = await prisma.commissionTransaction.findMany({
                 where: { accountId: id, platform }, orderBy: { createdAt: "desc" }, take: limit,
                 select: { id: true, amount: true, status: true, createdAt: true, order: { select: { orderNumber: true } } },
             });
-            return rows.map((row) => ({ value: row.id.toString(), label: `Hoa hồng từ đơn ${row.order.orderNumber} · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
+            return rows.map((row) => ({ value: row.id.toString(), label: `Hoa hồng từ đơn ${row.order.orderNumber} · ${money(row.amount)} VNĐ · ${dateTime(row.createdAt)}`, status: statusLabel[row.status] ?? "Đang được cập nhật", statusCode: row.status, amount: row.amount.toString(), occurredAt: row.createdAt.toISOString() }));
         }
         // Referral ancestry and referral codes are private account metadata.
         // Complaint context must never disclose them to the referred member.
@@ -301,6 +301,7 @@ export class ComplaintService {
             details.referenceLabel = selectedReference.label;
             if ("transferContent" in selectedReference && selectedReference.transferContent) details.referenceCode = selectedReference.transferContent;
             if ("status" in selectedReference && selectedReference.status) details.referenceStatus = selectedReference.status;
+            if ("statusCode" in selectedReference && selectedReference.statusCode) details.referenceStatusCode = String(selectedReference.statusCode);
             if (selectedReference.amount) details.amount = selectedReference.amount;
             if ("occurredAt" in selectedReference && selectedReference.occurredAt) details.occurredAt = selectedReference.occurredAt;
             if (input.category === "ORDER") {
