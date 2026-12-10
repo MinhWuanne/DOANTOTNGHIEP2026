@@ -22,6 +22,9 @@ import { authRoutes } from "./routes/auth/auth.route.js";
 
 import { adminRoutes } from "./routes/admin/admin.route.js";
 import { adminAuthRoutes } from "./routes/admin/auth/admin-auth.route.js";
+import { adminPermissionsRoutes } from "./routes/admin/admin-permissions.route.js";
+import { adminAuthMiddleware } from "./middlewares/admin/admin-auth.middleware.js";
+import { adminPermissionMiddleware } from "./middlewares/admin/admin-permission.middleware.js";
 import { adminUserAccountRoutes } from "./routes/admin/user-account/admin-user-account.route.js";
 import { adminMemberRoutes } from "./routes/admin/member/admin-member.route.js";
 import { adminFranchiseRoutes } from "./routes/admin/franchise/admin-franchise.route.js";
@@ -74,6 +77,23 @@ await app.register(cors, {
     "DELETE",
     "OPTIONS",
   ],
+});
+
+// ============================================================
+// ADMIN AUTHENTICATION + RBAC GUARD
+// Protect every /admin/* API, including routes missing local middleware.
+// ============================================================
+
+app.addHook("onRequest", async (request, reply) => {
+  const pathname = request.url.split("?")[0];
+  if (!pathname.startsWith("/admin/") || pathname === "/admin/auth/login") return;
+  await adminAuthMiddleware(request, reply);
+});
+
+app.addHook("preHandler", async (request, reply) => {
+  const pathname = request.url.split("?")[0];
+  if (!pathname.startsWith("/admin/") || pathname === "/admin/auth/login") return;
+  await adminPermissionMiddleware(request, reply);
 });
 
 // ============================================================
@@ -269,6 +289,7 @@ app.register(authRoutes);
 
 app.register(adminRoutes);
 app.register(adminAuthRoutes);
+app.register(adminPermissionsRoutes);
 app.register(adminUserAccountRoutes);
 app.register(adminMemberRoutes);
 app.register(adminFranchiseAnalyticsRoutes);
