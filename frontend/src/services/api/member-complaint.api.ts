@@ -69,6 +69,13 @@ export interface MemberComplaintDetail extends MemberComplaintListItem {
   }[];
 }
 
+export interface MemberComplaintReferenceOption {
+  value: string;
+  label: string;
+  amount?: string;
+  occurredAt?: string;
+}
+
 export interface CreateMemberComplaintInput {
   category: ComplaintCategory;
   subject: string;
