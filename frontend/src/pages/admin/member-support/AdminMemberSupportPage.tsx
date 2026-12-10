@@ -29,6 +29,7 @@ import { approveAdminReturn, rejectAdminReturn } from "../../../services/api/adm
 import { approveAdminWithdrawal, rejectAdminWithdrawal, completeAdminWithdrawal } from "../../../services/api/admin-withdrawal.api";
 import { approveAdminCommission, payAdminCommission } from "../../../services/api/admin-commission.api";
 import { updateAdminOrderStatus, type OrderStatus } from "../../../services/api/admin-order.api";
+import { lockAdminMember, unlockAdminMember } from "../../../services/api/admin-member.api";
 import { getAccessToken } from "../../../utils/auth";
 import "./AdminMemberSupportPage.css";
 
@@ -672,7 +673,7 @@ function AdminMemberSupportPage() {
     const reference = selectedComplaint.details?.reference;
     const category = selectedComplaint.category;
     const isReferenceAction = ["ORDER", "RETURN", "WITHDRAWAL", "COMMISSION"].includes(category);
-    if (isReferenceAction && (!reference || !/^[1-9]\\d*$/.test(reference))) {
+    if (isReferenceAction && (!reference || !/^[1-9]\d*$/.test(reference))) {
       setBusinessActionError("Phiếu chưa liên kết với bản ghi hợp lệ. Vui lòng yêu cầu Member bổ sung mã tham chiếu.");
       return;
     }
@@ -690,6 +691,8 @@ function AdminMemberSupportPage() {
       approveCommission: "Bạn có chắc chắn muốn duyệt khoản hoa hồng này?",
       payCommission: "Xác nhận thanh toán khoản hoa hồng này?",
       updateOrder: `Cập nhật trạng thái đơn hàng sang ${orderTargetStatus}?`,
+      lockMember: "Khóa tài khoản thành viên này? Thành viên sẽ không thể đăng nhập.",
+      unlockMember: "Mở khóa tài khoản thành viên này?",
     };
     if (confirmation[action] && !window.confirm(confirmation[action])) return;
 
@@ -705,6 +708,8 @@ function AdminMemberSupportPage() {
       else if (action === "approveCommission") await approveAdminCommission(token, reference!);
       else if (action === "payCommission") await payAdminCommission(token, reference!);
       else if (action === "updateOrder") await updateAdminOrderStatus(token, reference!, { status: orderTargetStatus });
+      else if (action === "lockMember") await lockAdminMember(token, selectedComplaint.accountId);
+      else if (action === "unlockMember") await unlockAdminMember(token, selectedComplaint.accountId);
       else return;
 
       setBusinessActionSuccess("Đã gửi thao tác nghiệp vụ. Dữ liệu được cập nhật từ phân hệ gốc.");
@@ -1327,6 +1332,13 @@ function AdminMemberSupportPage() {
                 <div className="admin-support-business-action-row">
                   <button type="button" onClick={() => void handleComplaintBusinessAction("approveCommission")} disabled={businessActionLoading}>Duyệt hoa hồng</button>
                   <button type="button" onClick={() => void handleComplaintBusinessAction("payCommission")} disabled={businessActionLoading}>Xác nhận thanh toán</button>
+                </div>
+              )}
+
+              {selectedComplaint.category === "ACCOUNT" && (
+                <div className="admin-support-business-action-row">
+                  <button type="button" onClick={() => void handleComplaintBusinessAction("lockMember")} disabled={businessActionLoading}>Khóa tài khoản</button>
+                  <button type="button" onClick={() => void handleComplaintBusinessAction("unlockMember")} disabled={businessActionLoading}>Mở khóa tài khoản</button>
                 </div>
               )}
 
