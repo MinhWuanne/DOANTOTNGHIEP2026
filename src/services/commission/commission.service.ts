@@ -13,7 +13,6 @@ import {
 } from "../../generated/prisma/enums.js";
 
 import { PrismaClient } from "../../generated/prisma/client.js";
-import { demoClockService } from "../demo-clock/demo-clock.service.js";
 
 type PrismaTransactionClient = Parameters<
   Parameters<PrismaClient["$transaction"]>[0]
@@ -485,8 +484,6 @@ export class CommissionService {
   // ============================================================
 
   async payEligibleCommissions() {
-    const now = await demoClockService.getNow();
-
     const commissions =
       await prisma.commissionTransaction.findMany({
         where: {
@@ -495,9 +492,6 @@ export class CommissionService {
             is: {
               status: OrderStatus.DELIVERED,
               paymentStatus: PaymentStatus.PAID,
-              commissionEligibleAt: {
-                lte: now,
-              },
             },
           },
         },
