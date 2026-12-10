@@ -32,6 +32,13 @@ import {
 } from "../../../services/api/admin-withdrawal.api";
 
 import {
+  getAdminWalletByAccountId,
+  getAdminWalletTransactions,
+  type AdminWalletDetail,
+  type AdminWalletTransaction,
+} from "../../../services/api/admin-wallet.api";
+
+import {
   getAdminOrders,
   type AdminOrderListItem,
 } from "../../../services/api/admin-order.api";
@@ -313,11 +320,16 @@ function AdminFranchisesPage() {
     useState<AdminCommission[]>([]);
   const [franchiseWithdrawals, setFranchiseWithdrawals] =
     useState<AdminWithdrawal[]>([]);
+  const [franchiseWallet, setFranchiseWallet] =
+    useState<AdminWalletDetail | null>(null);
+  const [franchiseWalletTransactions, setFranchiseWalletTransactions] =
+    useState<AdminWalletTransaction[]>([]);
   const [franchiseComplaints, setFranchiseComplaints] =
     useState<AdminComplaintListItem[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
   const [performanceError, setPerformanceError] = useState("");
   const [financeError, setFinanceError] = useState("");
+  const [walletError, setWalletError] = useState("");
   const [supportError, setSupportError] = useState("");
 
   const [search, setSearch] = useState("");
@@ -399,9 +411,12 @@ function AdminFranchisesPage() {
     setFranchiseOrders([]);
     setFranchiseCommissions([]);
     setFranchiseWithdrawals([]);
+    setFranchiseWallet(null);
+    setFranchiseWalletTransactions([]);
     setFranchiseComplaints([]);
     setPerformanceError("");
     setFinanceError("");
+    setWalletError("");
     setSupportError("");
 
     try {
@@ -428,12 +443,22 @@ function AdminFranchisesPage() {
         getAdminOrders(token),
         getAdminCommissions(token),
         getAdminWithdrawals(token),
+        getAdminWalletByAccountId(token, id),
+        getAdminWalletTransactions(token, id),
         getAllAdminComplaints(token),
       ]);
 
       if (requestId !== detailRequestId.current) return;
 
-      const [analyticsResult, ordersResult, commissionsResult, withdrawalsResult, complaintsResult] = results;
+      const [
+        analyticsResult,
+        ordersResult,
+        commissionsResult,
+        withdrawalsResult,
+        walletResult,
+        walletTransactionsResult,
+        complaintsResult,
+      ] = results;
 
       if (analyticsResult.status === "fulfilled") {
         setFranchiseAnalytics(analyticsResult.value);
@@ -487,6 +512,29 @@ function AdminFranchisesPage() {
         );
       }
 
+      if (walletResult.status === "fulfilled") {
+        setFranchiseWallet(walletResult.value);
+      } else {
+        setWalletError(
+          walletResult.reason instanceof Error
+            ? walletResult.reason.message
+            : "Không thể tải số dư ví.",
+        );
+      }
+
+      if (walletTransactionsResult.status === "fulfilled") {
+        setFranchiseWalletTransactions(
+          walletTransactionsResult.value
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+            .slice(0, 10),
+        );
+      } else {
+        setWalletError((current) =>
+          [current, walletTransactionsResult.reason instanceof Error ? walletTransactionsResult.reason.message : "Không thể tải giao dịch ví."]
+            .filter(Boolean).join(" · "),
+        );
+      }
+
       if (complaintsResult.status === "fulfilled") {
         setFranchiseComplaints(
           complaintsResult.value
@@ -529,10 +577,13 @@ function AdminFranchisesPage() {
     setFranchiseOrders([]);
     setFranchiseCommissions([]);
     setFranchiseWithdrawals([]);
+    setFranchiseWallet(null);
+    setFranchiseWalletTransactions([]);
     setFranchiseComplaints([]);
     setActivityLoading(false);
     setPerformanceError("");
     setFinanceError("");
+    setWalletError("");
     setSupportError("");
     setDetailTab("NETWORK");
     setError("");
@@ -1770,8 +1821,16 @@ function AdminFranchisesPage() {
             {financeError && (
               <div className="admin-franchise-360-error">{financeError}</div>
             )}
+            {walletError && (
+              <div className="admin-franchise-360-error">{walletError}</div>
+            )}
 
             <div className="admin-franchise-360-grid">
+              <article className="admin-card admin-franchise-360-stat">
+                <span>Số dư ví hiện tại</span>
+                <strong>{franchiseWallet ? formatCurrency(franchiseWallet.balance) : "—"}</strong>
+                <small>{franchiseWallet ? "Số dư tài khoản ví Franchise" : "Chưa có dữ liệu ví"}</small>
+              </article>
               <article className="admin-card admin-franchise-360-stat">
                 <span>Tổng hoa hồng trong danh sách</span>
                 <strong>{formatCurrency(commissionTotal)}</strong>
@@ -1819,6 +1878,34 @@ function AdminFranchisesPage() {
                       <small className="admin-franchise-360-note">
                         {item.rule?.name ?? item.sourceType}
                       </small>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </article>
+
+            <article className="admin-card admin-franchise-360-panel">
+              <div className="admin-franchise-360-panel-heading">
+                <div>
+                  <h4>Lịch sử giao dịch ví</h4>
+                  <p>Tối đa 10 giao dịch mới nhất.</p>
+                </div>
+              </div>
+              {franchiseWalletTransactions.length === 0 ? (
+                <div className="admin-franchise-360-empty">Chưa có giao dịch ví.</div>
+              ) : (
+                <div className="admin-franchise-360-list">
+                  {franchiseWalletTransactions.map((item) => (
+                    <div className="admin-franchise-360-item" key={item.id}>
+                      <div className="admin-franchise-360-item-head">
+                        <strong>{item.type.replaceAll("_", " ")}</strong>
+                        <strong>{formatCurrency(item.amount)}</strong>
+                      </div>
+                      <div className="admin-franchise-360-meta">
+                        <span>Sau giao dịch: {formatCurrency(item.balanceAfter)}</span>
+                        <span>{formatDate(item.createdAt)}</span>
+                      </div>
+                      {item.description && <small className="admin-franchise-360-note">{item.description}</small>}
                     </div>
                   ))}
                 </div>
