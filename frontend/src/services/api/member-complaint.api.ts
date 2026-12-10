@@ -72,6 +72,7 @@ export interface MemberComplaintDetail extends MemberComplaintListItem {
 export interface MemberComplaintReferenceOption {
   value: string;
   label: string;
+  status?: string;
   amount?: string;
   occurredAt?: string;
 }
