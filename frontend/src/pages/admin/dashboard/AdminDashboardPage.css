@@ -344,6 +344,11 @@
   gap: 10px;
 }
 
+.admin-dashboard-v13__bars.is-short {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+}
+
 .admin-dashboard-v13__bar-column {
   display: flex;
   min-width: 0;
