@@ -35,6 +35,22 @@ export async function adminMemberRoutes(
     },
   );
 
+
+  // GET MEMBER 360 SUMMARY - scoped server-side queries
+  app.get(
+    "/admin/members/:id/360",
+    adminAuth,
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const summary = await adminMemberController.getMember360Summary(params.id);
+        return reply.send({ success: true, data: summary });
+      } catch (error) {
+        return handleAdminMemberError(reply, error);
+      }
+    },
+  );
+
   // GET MEMBER DETAIL
   app.get(
     "/admin/members/:id",
