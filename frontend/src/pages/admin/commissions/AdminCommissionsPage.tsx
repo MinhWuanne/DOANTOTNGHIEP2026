@@ -660,8 +660,7 @@ function AdminCommissionsPage() {
                   <td>
                     {commission.status === "PAID" ? (
                       <span className="admin-commission-action-muted">Đã thanh toán</span>
-                    ) : commission.status === "APPROVED" &&
-                      !commission.reviewCompletedAt ? (
+                    ) : commission.status === "APPROVED" ? (
                       <button
                         type="button"
                         className="admin-commission-approve-button"
@@ -670,10 +669,8 @@ function AdminCommissionsPage() {
                       >
                         {approvingCommissionId === commission.id
                           ? "Đang xử lý..."
-                          : "Thanh toán thủ công"}
+                          : "Thanh toán hoa hồng"}
                       </button>
-                    ) : commission.status === "APPROVED" ? (
-                      <span className="admin-commission-action-muted">Đã xác nhận</span>
                     ) : commission.order.commissionReviewUntil &&
                       new Date(commission.order.commissionReviewUntil).getTime() > Date.now() ? (
                       <span className="admin-commission-review-lock">
