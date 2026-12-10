@@ -781,6 +781,13 @@ export default function MemberComplaintWidget() {
                                                 : "Không tìm thấy giao dịch liên quan trong danh mục này; bạn vẫn có thể gửi yêu cầu và mô tả chi tiết."}
                                         </span>
                                     </div>
+                                    {category === "RETURN" && !reference && (
+                                        <div className="member-complaint-self-service-note">
+                                            <strong>Đổi trả được thực hiện trong tài khoản thành viên</strong>
+                                            <p>Bạn có thể chọn đơn hàng và gửi yêu cầu đổi trả trực tiếp. Chỉ tạo cuộc trò chuyện hỗ trợ nếu đã có yêu cầu đổi trả nhưng phát sinh vấn đề cần xác minh.</p>
+                                            <a href="/member/returns">Đi đến mục Đổi trả →</a>
+                                        </div>
+                                    )}
                                     {orderCanUseMemberReturns && (
                                         <div className="member-complaint-self-service-note">
                                             <strong>Đơn hàng đã được giao thành công</strong>
