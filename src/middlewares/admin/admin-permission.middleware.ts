@@ -28,7 +28,7 @@ function getPermissionForRequest(request: FastifyRequest): string | null {
   const pathname = request.url.split("?")[0].toLowerCase();
   const parts = pathname.split("/").filter(Boolean);
   const resource = parts[1] ?? "";
-  const actionPart = parts.at(-1) ?? "";
+  const actionPart = parts.length ? parts[parts.length - 1] : "";
   const method = request.method.toUpperCase();
 
   const groupByResource: Record<string, string> = {
