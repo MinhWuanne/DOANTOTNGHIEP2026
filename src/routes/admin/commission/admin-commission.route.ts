@@ -102,6 +102,7 @@ function handleAdminCommissionError(
     : error.message === "ORDER_NOT_FOUND" ? 404
     : error.message === "COMMISSION_ORDER_NOT_DELIVERED" ? 409
     : error.message === "COMMISSION_ORDER_NOT_PAID" ? 409
+    : error.message === "COMMISSION_ORDER_NOT_ELIGIBLE" ? 409
     : error.message === "COMMISSION_REVIEW_LOCK_ACTIVE" ? 409
     : error.message === "INVALID_COMMISSION_STATUS_TRANSITION" ? 409
     : 500;
