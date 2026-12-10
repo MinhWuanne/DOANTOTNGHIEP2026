@@ -3033,7 +3033,10 @@ export class ComplaintService {
                         select: { status: true },
                     });
                     if (!instruction) throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
-                    if (instruction.status === "WAITING" || instruction.status === "PARTIALLY_PAID") {
+                    if (
+                        instruction.status === "PARTIALLY_PAID" ||
+                        (instruction.status === "WAITING" && !["NO_DEBIT_FOUND", "PAYMENT_NOT_FOUND"].includes(normalizedOrderResolution?.outcomeCode ?? ""))
+                    ) {
                         throw new Error("COMPLAINT_PAYMENT_PENDING");
                     }
                 }
