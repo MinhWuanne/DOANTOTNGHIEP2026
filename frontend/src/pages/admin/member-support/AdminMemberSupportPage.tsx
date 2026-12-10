@@ -891,15 +891,6 @@ function AdminMemberSupportPage() {
       return;
     }
     if (
-      selectedComplaint.category === "PAYMENT" &&
-      selectedComplaint.subject === "Kiểm tra nạp tiền" &&
-      ["TOPUP_CONFIRMED", "TOPUP_REJECTED"].includes(outcome.value) &&
-      !topUpActionCompleted
-    ) {
-      setOrderResolutionError("Hãy xác nhận hoặc từ chối lệnh nạp tiền trong phân hệ giao dịch trước khi ghi nhận kết quả này.");
-      return;
-    }
-    if (
       selectedComplaint.category === "COMMISSION" &&
       outcome.value === "COMMISSION_PAID" &&
       commissionActionStatus !== "PAID"
