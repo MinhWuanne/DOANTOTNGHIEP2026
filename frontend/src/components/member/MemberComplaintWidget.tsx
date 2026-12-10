@@ -302,7 +302,7 @@ export default function MemberComplaintWidget() {
         }
 
         if (!subject.trim() || !initialContent.trim()) {
-            setError("Vui lòng nhập tiêu đề và nội dung khiếu nại.");
+            setError("Vui lòng chọn một chủ đề và mô tả nội dung cần hỗ trợ.");
             return;
         }
 
