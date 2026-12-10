@@ -2936,28 +2936,41 @@ export class ComplaintService {
                                     where: { ticketCode: adjustmentData.ticketCode },
                                     select: { id: true, status: true, expiresAt: true, direction: true, amount: true },
                                 });
-                                if (adjustment?.status === "PENDING" && adjustment.expiresAt <= now) {
-                                    await tx.financialAdjustment.updateMany({
+                                if (!adjustment) {
+                                    throw new Error("COMPLAINT_WALLET_ADJUSTMENT_STATE_INVALID");
+                                }
+                                if (adjustment.status === "PENDING" && adjustment.expiresAt <= now) {
+                                    const expired = await tx.financialAdjustment.updateMany({
                                         where: { id: adjustment.id, status: "PENDING" },
                                         data: { status: "EXPIRED" },
                                     });
-                                    await tx.complaintHistory.create({
-                                        data: {
-                                            complaintId: ticketId,
-                                            actorType: ComplaintActorType.ADMIN,
-                                            actorAdminId: actorId,
-                                            action: "WALLET_ADJUSTMENT_EXPIRED",
-                                            oldValue: null,
-                                            newValue: JSON.stringify({
-                                                ticketCode: adjustmentData.ticketCode,
-                                                direction: adjustment.direction,
-                                                amount: adjustment.amount.toString(),
-                                                status: "EXPIRED",
-                                                expiredAt: now.toISOString(),
-                                            }),
-                                        },
-                                    });
-                                } else if (adjustment?.status === "PENDING") {
+                                    if (expired.count === 1) {
+                                        await tx.complaintHistory.create({
+                                            data: {
+                                                complaintId: ticketId,
+                                                actorType: ComplaintActorType.ADMIN,
+                                                actorAdminId: actorId,
+                                                action: "WALLET_ADJUSTMENT_EXPIRED",
+                                                oldValue: null,
+                                                newValue: JSON.stringify({
+                                                    ticketCode: adjustmentData.ticketCode,
+                                                    direction: adjustment.direction,
+                                                    amount: adjustment.amount.toString(),
+                                                    status: "EXPIRED",
+                                                    expiredAt: now.toISOString(),
+                                                }),
+                                            },
+                                        });
+                                    } else {
+                                        const refreshed = await tx.financialAdjustment.findUnique({
+                                            where: { id: adjustment.id },
+                                            select: { status: true },
+                                        });
+                                        if (refreshed?.status === "PENDING") {
+                                            throw new Error("COMPLAINT_WALLET_ADJUSTMENT_PENDING");
+                                        }
+                                    }
+                                } else if (adjustment.status === "PENDING") {
                                     throw new Error("COMPLAINT_WALLET_ADJUSTMENT_PENDING");
                                 }
                             }
