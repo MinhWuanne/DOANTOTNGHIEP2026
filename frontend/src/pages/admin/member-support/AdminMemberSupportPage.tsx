@@ -2041,7 +2041,7 @@ function AdminMemberSupportPage() {
                   <label htmlFor="order-resolution-summary">Kết quả xác minh / việc đã thực hiện</label>
                   <textarea id="order-resolution-summary" rows={3} value={orderResolutionSummary} onChange={(event) => setOrderResolutionSummary(event.target.value)} placeholder="Ví dụ: Đã đối soát dữ liệu giao dịch, xác nhận trạng thái và thực hiện điều chỉnh cần thiết..." disabled={orderResolutionSaving} />
                   <label htmlFor="order-resolution-member-message">Nội dung thông báo cho thành viên</label>
-                  <textarea id="order-resolution-member-message" rows={3} value={orderResolutionMemberMessage} onChange={(event) => setOrderResolutionMemberMessage(event.target.value)} placeholder="Nội dung thành viên sẽ nhìn thấy trong phiếu kết quả..." disabled={orderResolutionSaving} />
+                  <textarea id="order-resolution-member-message" rows={3} value={orderResolutionMemberMessage} onChange={(event) => setOrderResolutionMemberMessage(event.target.value)} placeholder="Tin nhắn này sẽ được gửi trực tiếp vào khung chat của thành viên..." disabled={orderResolutionSaving} />
                   <label htmlFor="order-resolution-internal-note">Ghi chú nội bộ (không hiển thị cho thành viên)</label>
                   <textarea id="order-resolution-internal-note" rows={2} value={orderResolutionInternalNote} onChange={(event) => setOrderResolutionInternalNote(event.target.value)} placeholder="Thông tin đối soát, mã vận đơn, người liên hệ..." disabled={orderResolutionSaving} />
                   {orderResolutionError && <p className="admin-support-error" role="alert">{orderResolutionError}</p>}
