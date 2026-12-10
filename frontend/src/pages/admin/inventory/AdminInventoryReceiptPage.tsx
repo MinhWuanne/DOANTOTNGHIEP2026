@@ -115,6 +115,7 @@ function AdminInventoryReceiptPage() {
 
     const [submitting, setSubmitting] = useState(false);
     const [actionLoading, setActionLoading] = useState(false);
+    const [pendingReceiptAction, setPendingReceiptAction] = useState<"CONFIRM" | "CANCEL" | null>(null);
 
     const [note, setNote] = useState("");
     const [draftItems, setDraftItems] = useState<ReceiptItemDraft[]>([]);
@@ -356,14 +357,6 @@ function AdminInventoryReceiptPage() {
             return;
         }
 
-        const confirmed = window.confirm(
-            `Xác nhận nhập hàng cho phiếu ${selectedReceipt.receiptNumber}? Tồn kho sẽ được cộng ngay sau khi xác nhận.`,
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
         try {
             setActionLoading(true);
             setActionError(null);
@@ -379,6 +372,7 @@ function AdminInventoryReceiptPage() {
             );
 
             setSelectedReceipt(updated);
+            setPendingReceiptAction(null);
             await loadReceipts(page, limit);
             await loadInventories();
         } catch (err) {
@@ -402,14 +396,6 @@ function AdminInventoryReceiptPage() {
             return;
         }
 
-        const confirmed = window.confirm(
-            `Bạn có chắc muốn hủy phiếu ${selectedReceipt.receiptNumber}?`,
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
         try {
             setActionLoading(true);
             setActionError(null);
@@ -425,6 +411,7 @@ function AdminInventoryReceiptPage() {
             );
 
             setSelectedReceipt(updated);
+            setPendingReceiptAction(null);
             await loadReceipts(page, limit);
         } catch (err) {
             setActionError(
@@ -1001,7 +988,7 @@ function AdminInventoryReceiptPage() {
                                 <button
                                     type="button"
                                     className="admin-button admin-button-danger"
-                                    onClick={() => void handleCancelReceipt()}
+                                    onClick={() => { setActionError(null); setPendingReceiptAction("CANCEL"); }}
                                     disabled={actionLoading}
                                 >
                                     {actionLoading ? "Đang xử lý..." : "Hủy phiếu"}
@@ -1009,7 +996,7 @@ function AdminInventoryReceiptPage() {
                                 <button
                                     type="button"
                                     className="admin-button admin-button-primary"
-                                    onClick={() => void handleConfirmReceipt()}
+                                    onClick={() => { setActionError(null); setPendingReceiptAction("CONFIRM"); }}
                                     disabled={actionLoading}
                                 >
                                     {actionLoading
@@ -1031,6 +1018,63 @@ function AdminInventoryReceiptPage() {
                             </div>
                         )}
                     </aside>
+                </div>
+            )}
+
+            {pendingReceiptAction && selectedReceipt && (
+                <div
+                    className="admin-modal-backdrop admin-inventory-receipt-confirm-backdrop"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget && !actionLoading) {
+                            setPendingReceiptAction(null);
+                            setActionError(null);
+                        }
+                    }}
+                >
+                    <div className="admin-modal admin-inventory-receipt-confirm-modal" role="dialog" aria-modal="true">
+                        <div className="admin-modal-header">
+                            <div>
+                                <span className="admin-inventory-receipt-eyebrow">XÁC NHẬN NGHIỆP VỤ</span>
+                                <h2>{pendingReceiptAction === "CONFIRM" ? "Xác nhận nhập kho" : "Hủy phiếu nhập"}</h2>
+                            </div>
+                            <button
+                                type="button"
+                                className="admin-modal-close"
+                                onClick={() => setPendingReceiptAction(null)}
+                                disabled={actionLoading}
+                                aria-label="Đóng"
+                            >×</button>
+                        </div>
+                        <div className="admin-modal-body">
+                            <p className="admin-inventory-receipt-confirm-message">
+                                {pendingReceiptAction === "CONFIRM"
+                                    ? "Sau khi xác nhận, số lượng hàng trong phiếu sẽ được cộng vào tồn kho. Thao tác này không thể hoàn tác bằng cách chỉnh sửa phiếu nháp."
+                                    : "Phiếu nháp sẽ được chuyển sang trạng thái đã hủy và không làm thay đổi số lượng tồn kho."}
+                            </p>
+                            <div className="admin-inventory-receipt-confirm-summary">
+                                <div><span>Mã phiếu</span><strong>{selectedReceipt.receiptNumber}</strong></div>
+                                <div><span>Số mặt hàng</span><strong>{formatNumber(selectedReceipt.items.length)}</strong></div>
+                                <div><span>Tổng số lượng</span><strong>{formatNumber(selectedReceipt.items.reduce((total, item) => total + item.quantity, 0))}</strong></div>
+                            </div>
+                            {actionError && <div className="admin-alert admin-alert-error">{actionError}</div>}
+                        </div>
+                        <div className="admin-modal-footer">
+                            <button
+                                type="button"
+                                className="admin-button admin-button-secondary"
+                                onClick={() => { setPendingReceiptAction(null); setActionError(null); }}
+                                disabled={actionLoading}
+                            >Quay lại</button>
+                            <button
+                                type="button"
+                                className={pendingReceiptAction === "CANCEL" ? "admin-button admin-button-danger" : "admin-button admin-button-primary"}
+                                onClick={() => pendingReceiptAction === "CONFIRM" ? void handleConfirmReceipt() : void handleCancelReceipt()}
+                                disabled={actionLoading}
+                            >
+                                {actionLoading ? "Đang xử lý..." : pendingReceiptAction === "CONFIRM" ? "Xác nhận nhập kho" : "Xác nhận hủy phiếu"}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>
