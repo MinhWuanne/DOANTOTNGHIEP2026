@@ -1075,3 +1075,7 @@
         padding: 9px;
     }
 }
+
+.member-cart-stock-blocker{margin:16px 0;padding:14px 16px;border:1px solid #e6b7b7;background:#fff8f7;color:#8f2929}
+.member-cart-stock-blocker strong{display:block;font-size:13px}
+.member-cart-stock-blocker p{margin:6px 0 0;font-size:12px;line-height:1.6}
