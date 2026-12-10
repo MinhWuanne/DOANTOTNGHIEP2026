@@ -23,6 +23,7 @@ import { authRoutes } from "./routes/auth/auth.route.js";
 import { adminRoutes } from "./routes/admin/admin.route.js";
 import { adminAuthRoutes } from "./routes/admin/auth/admin-auth.route.js";
 import { adminPermissionsRoutes } from "./routes/admin/admin-permissions.route.js";
+import { adminAuditLogRoutes } from "./routes/admin/admin-audit-log.route.js";
 import { adminAuthMiddleware } from "./middlewares/admin/admin-auth.middleware.js";
 import { adminPermissionMiddleware } from "./middlewares/admin/admin-permission.middleware.js";
 import { adminUserAccountRoutes } from "./routes/admin/user-account/admin-user-account.route.js";
@@ -94,6 +95,36 @@ app.addHook("preHandler", async (request, reply) => {
   const pathname = request.url.split("?")[0];
   if (!pathname.startsWith("/admin/") || pathname === "/admin/auth/login") return;
   await adminPermissionMiddleware(request, reply);
+});
+
+// Capture authenticated ADMIN write operations; request bodies are deliberately excluded.
+app.addHook("onResponse", async (request, reply) => {
+  const pathname = request.url.split("?")[0];
+  if (!pathname.startsWith("/admin/") || pathname === "/admin/auth/login") return;
+  if (["GET", "HEAD", "OPTIONS"].includes(request.method)) return;
+  if (!request.adminAuth?.adminId) return;
+  try {
+    const admin = await prisma.adminAccount.findUnique({
+      where: { id: BigInt(request.adminAuth.adminId) },
+      select: { username: true },
+    });
+    await prisma.adminAuditLog.create({
+      data: {
+        adminId: BigInt(request.adminAuth.adminId),
+        adminUsername: admin?.username ?? "unknown",
+        adminRole: String(request.adminAuth.role),
+        action: request.method.toUpperCase(),
+        module: pathname.split("/")[2] ?? "system",
+        method: request.method.toUpperCase(),
+        path: pathname.slice(0, 500),
+        statusCode: reply.statusCode,
+        ipAddress: (request.ip ?? "").slice(0, 64) || null,
+        userAgent: String(request.headers["user-agent"] ?? "").slice(0, 500) || null,
+      },
+    });
+  } catch (error) {
+    request.log.error({ err: error }, "Failed to persist admin audit log");
+  }
 });
 
 // ============================================================
@@ -290,6 +321,7 @@ app.register(authRoutes);
 app.register(adminRoutes);
 app.register(adminAuthRoutes);
 app.register(adminPermissionsRoutes);
+app.register(adminAuditLogRoutes);
 app.register(adminUserAccountRoutes);
 app.register(adminMemberRoutes);
 app.register(adminFranchiseAnalyticsRoutes);
