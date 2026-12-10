@@ -741,3 +741,42 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.admin-commission-approve-button {
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: #172554;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms ease, opacity 160ms ease;
+}
+
+.admin-commission-approve-button:hover:not(:disabled) {
+  background: #1e40af;
+}
+
+.admin-commission-approve-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.admin-commission-review-lock {
+  display: inline-block;
+  max-width: 190px;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.admin-commission-action-muted {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
