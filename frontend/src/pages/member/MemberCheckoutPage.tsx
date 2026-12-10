@@ -6,6 +6,7 @@ import {
   getMemberAddresses,
   type MemberAddress,
 } from "../../services/api/member-address.api";
+import { getMemberCart, type MemberCart } from "../../services/api/member-cart.api";
 
 import {
   checkoutMemberCart,
@@ -39,6 +40,16 @@ const PAYMENT_METHODS: {
       description: "Thanh toán trực tiếp từ số dư ví thành viên.",
     },
   ];
+
+function getCartStockIssues(cart: MemberCart): string[] {
+  return cart.items.flatMap((item) => {
+    const available = item.variant.inventory
+      ? Math.max(0, item.variant.inventory.quantity - item.variant.inventory.reservedQty)
+      : 0;
+    if (item.quantity <= available) return [];
+    return [`${item.variant.product.name} (${item.variant.name || item.variant.sku}): đang có ${item.quantity}, chỉ còn ${available} sản phẩm khả dụng.`];
+  });
+}
 
 function getErrorMessage(error: unknown): string {
   const code =
@@ -92,6 +103,8 @@ export default function MemberCheckoutPage() {
   const [successOrderId, setSuccessOrderId] = useState("");
   const [loyalty, setLoyalty] = useState<MemberLoyaltySummary | null>(null);
   const [redeemPoints, setRedeemPoints] = useState("0");
+  const [stockIssues, setStockIssues] = useState<string[]>([]);
+  const [stockCheckLoading, setStockCheckLoading] = useState(false);
 
   const [successPaymentMethod, setSuccessPaymentMethod] =
     useState<MemberPaymentMethod | "">("");
@@ -120,9 +133,10 @@ export default function MemberCheckoutPage() {
 
         const currentAccountId = String(memberAccount.id);
 
-        const [memberAddresses, loyaltyData] = await Promise.all([
+        const [memberAddresses, loyaltyData, memberCart] = await Promise.all([
           getMemberAddresses(currentAccountId),
           getMemberLoyalty().catch(() => null),
+          getMemberCart(currentAccountId),
         ]);
 
         if (cancelled) {
@@ -132,6 +146,7 @@ export default function MemberCheckoutPage() {
         setAccountId(currentAccountId);
         setAddresses(memberAddresses);
         setLoyalty(loyaltyData);
+        setStockIssues(getCartStockIssues(memberCart));
 
         const defaultAddress = memberAddresses.find(
           (address) => address.isDefault,
@@ -197,6 +212,17 @@ export default function MemberCheckoutPage() {
     setPageError("");
 
     try {
+      setStockCheckLoading(true);
+      const latestCart = await getMemberCart(accountId);
+      const latestStockIssues = getCartStockIssues(latestCart);
+      setStockIssues(latestStockIssues);
+      setStockCheckLoading(false);
+      if (latestStockIssues.length > 0) {
+        setPageError("Tồn kho không đủ cho số lượng trong giỏ. Vui lòng quay lại giỏ hàng để điều chỉnh.");
+        setSubmitting(false);
+        return;
+      }
+
       const order = await checkoutMemberCart(accountId, {
         addressId: selectedAddressId,
         paymentMethod,
@@ -213,7 +239,11 @@ export default function MemberCheckoutPage() {
       }
     } catch (error) {
       setPageError(getErrorMessage(error));
+      if (error instanceof Error && error.message === "INSUFFICIENT_AVAILABLE_STOCK") {
+        setStockIssues(["Tồn kho vừa thay đổi trong lúc thanh toán. Vui lòng quay lại giỏ hàng để kiểm tra và điều chỉnh."]);
+      }
     } finally {
+      setStockCheckLoading(false);
       setSubmitting(false);
     }
   }
@@ -500,6 +530,13 @@ export default function MemberCheckoutPage() {
               Đơn hàng sẽ được tính tiền và kiểm tra tồn kho trên hệ thống
               trước khi xác nhận tạo đơn.
             </p>
+            {stockIssues.length > 0 && (
+              <div className="member-checkout-stock-alert" role="alert">
+                <strong>Không đủ tồn kho — chưa thể đặt hàng</strong>
+                <ul>{stockIssues.map((issue, index) => <li key={`${index}-${issue}`}>{issue}</li>)}</ul>
+                <Link to="/member/cart">ĐIỀU CHỈNH GIỎ HÀNG</Link>
+              </div>
+            )}
 
             <div className="member-checkout-summary-notice">
               <strong>Lưu ý</strong>
@@ -515,13 +552,15 @@ export default function MemberCheckoutPage() {
               className="member-checkout-primary-button member-checkout-submit"
               disabled={
                 submitting ||
+                stockCheckLoading ||
+                stockIssues.length > 0 ||
                 addresses.length === 0 ||
                 !selectedAddressId ||
                 !accountId
               }
               onClick={() => void handleCheckout()}
             >
-              {submitting ? "ĐANG XỬ LÝ..." : "XÁC NHẬN ĐẶT HÀNG"}
+              {stockCheckLoading ? "ĐANG KIỂM TRA TỒN KHO..." : submitting ? "ĐANG XỬ LÝ..." : stockIssues.length > 0 ? "KHÔNG ĐỦ TỒN KHO" : "XÁC NHẬN ĐẶT HÀNG"}
             </button>
 
             <Link
