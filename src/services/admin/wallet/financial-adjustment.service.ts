@@ -166,6 +166,10 @@ export class FinancialAdjustmentService {
           id: true,
           accountId: true,
           status: true,
+          assignments: {
+            where: { adminId: createdByAdminId },
+            select: { adminId: true },
+          },
         },
       });
 
@@ -175,6 +179,10 @@ export class FinancialAdjustmentService {
 
       if (complaint.accountId !== recipientAccountId) {
         throw new Error("COMPLAINT_RECIPIENT_MISMATCH");
+      }
+
+      if (complaint.assignments.length === 0) {
+        throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
       }
 
       if (complaint.status === ComplaintStatus.RESOLVED) {
