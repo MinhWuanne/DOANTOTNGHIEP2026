@@ -955,3 +955,40 @@
     transition: none;
   }
 }
+
+
+/* ICONDENIM PREMIUM — RETURNS / EXCHANGE EXPERIENCE */
+.member-returns-page{--mr-ink:#202724;--mr-bg:#f7f6f2;--mr-border:#e4e2d9;background:var(--mr-bg);font-family:Arial,Helvetica,sans-serif}
+.member-returns-container{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:22px 24px;width:min(1240px,100%)}
+.member-returns-breadcrumb,.member-returns-header,.member-returns-alert{grid-column:1/-1}
+.member-returns-breadcrumb{margin-bottom:2px}
+.member-returns-header{align-items:flex-end;margin:0;padding:0 0 25px;border-color:#d8d6cc}
+.member-returns-header h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,4vw,48px);font-weight:500;letter-spacing:-1.5px}
+.member-returns-header>div>p:last-child{font-size:12px}
+.member-returns-panel{align-self:start;margin:0;padding:25px;background:#fff;border:1px solid #e6e4dc;border-radius:2px;box-shadow:0 8px 26px rgba(31,37,33,.025)}
+.member-returns-panel:nth-of-type(1){grid-column:1}
+.member-returns-panel:nth-of-type(2){grid-column:2}
+.member-returns-section-heading{align-items:flex-start;margin-bottom:20px;padding-bottom:17px;border-color:#eeece5}
+.member-returns-section-heading h2{font-family:Georgia,'Times New Roman',serif;font-size:23px;font-weight:500;letter-spacing:-.4px}
+.member-returns-section-heading p{font-size:11px}
+.member-returns-form{gap:10px}
+.member-returns-form label{margin-top:8px;font-size:10px;font-weight:700;letter-spacing:.055em;text-transform:uppercase}
+.member-returns-form select,.member-returns-form textarea{padding:13px 14px;background:#faf9f6;border-color:#e4e2d9;border-radius:2px;font-size:12px}
+.member-returns-form select{min-height:48px}
+.member-returns-form textarea{min-height:135px}
+.member-returns-field-hint,.member-returns-policy-note{background:#f5f4ef;border-left-color:#53666a}
+.member-returns-submit{min-height:47px!important;padding:13px 20px!important;background:#263536;border-color:#263536!important;letter-spacing:.035em}
+.member-returns-submit:hover:not(:disabled){background:#3b5051;border-color:#3b5051!important}
+.member-returns-list{gap:10px;max-height:690px;overflow:auto;padding-right:3px}
+.member-returns-card{gap:13px;padding:18px;background:#fff;border-color:#e8e6de;border-radius:2px}
+.member-returns-card-main h3{font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:500}
+.member-returns-card-meta{padding-top:12px}
+.member-returns-card-meta>strong{font-family:Georgia,'Times New Roman',serif;font-size:18px;font-weight:500}
+.member-returns-detail{grid-column:1/-1!important}
+.member-returns-detail .member-returns-section-heading h2{font-family:Georgia,'Times New Roman',serif;font-size:25px;font-weight:500}
+.member-returns-detail-grid>div{background:#fbfaf7}
+.member-returns-items-heading{font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:500}
+.member-returns-detail-note{background:#f6f5f0}
+.member-returns-empty{min-height:250px;background:#faf9f6}
+@media(max-width:900px){.member-returns-container{grid-template-columns:minmax(0,1fr)}.member-returns-panel:nth-of-type(1),.member-returns-panel:nth-of-type(2),.member-returns-detail{grid-column:1/-1}.member-returns-list{max-height:none}}
+@media(max-width:600px){.member-returns-page{padding:22px 15px 42px}.member-returns-container{gap:15px}.member-returns-header h1{font-size:32px}.member-returns-panel{padding:18px}.member-returns-section-heading h2{font-size:20px}.member-returns-list{gap:9px}}
