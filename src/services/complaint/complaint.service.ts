@@ -2194,6 +2194,8 @@ export class ComplaintService {
                     status: true,
                     category: true,
                     resolutionReason: true,
+                    firstResponseAt: true,
+                    lastAdminReplyAt: true,
                     closedAt: true,
                     assignments: {
                         where: { adminId: actorId },
@@ -2246,9 +2248,13 @@ export class ComplaintService {
                         ? normalizedReason
                         : null,
                     closedAt: isClosing ? now : null,
-                    responsePending: isClosing
+                    responsePending: normalizedOrderResolution || isClosing
                         ? false
                         : undefined,
+                    ...(normalizedOrderResolution ? {
+                        firstResponseAt: complaint.firstResponseAt ?? now,
+                        lastAdminReplyAt: now,
+                    } : {}),
                 },
                 select: {
                     id: true,
