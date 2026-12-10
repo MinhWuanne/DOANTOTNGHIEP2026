@@ -952,3 +952,56 @@
 .member-wallet-footer{margin-top:0;padding-top:18px;border-top:1px solid #deddd5}
 @media(max-width:860px){.member-wallet-container{grid-template-columns:minmax(0,1fr)}.member-wallet-withdrawal,.member-wallet-topup{grid-column:1/-1}.member-wallet-summary{grid-template-columns:1fr 1fr}.member-wallet-balance-main{grid-column:1/-1}}
 @media(max-width:600px){.member-wallet-page{padding:22px 15px 42px}.member-wallet-container{gap:15px}.member-wallet-header{align-items:flex-start;flex-direction:column;gap:16px}.member-wallet-header h1{font-size:34px}.member-wallet-summary{grid-template-columns:1fr}.member-wallet-balance-main{grid-column:auto}.member-wallet-balance-card{min-height:125px;padding:19px}.member-wallet-withdrawal,.member-wallet-topup,.member-wallet-history{padding:18px}.member-wallet-history-header{align-items:flex-start;flex-direction:column;gap:10px}.member-wallet-footer{align-items:flex-start;flex-direction:column;gap:9px}}
+
+
+/* FINAL POLISH — consistent typography and always-visible refresh action */
+.member-wallet-page,
+.member-wallet-page button,
+.member-wallet-page input,
+.member-wallet-page select,
+.member-wallet-page textarea,
+.member-wallet-page table{
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+.member-wallet-page h1,
+.member-wallet-page h2,
+.member-wallet-page h3,
+.member-wallet-page strong{
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+.member-wallet-header .member-wallet-refresh-button,
+.member-wallet-header .member-wallet-refresh-button:link,
+.member-wallet-header .member-wallet-refresh-button:visited{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:10px 17px;
+  color:#fff!important;
+  background:#263536!important;
+  border:1px solid #263536!important;
+  border-radius:2px;
+  opacity:1!important;
+  visibility:visible!important;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  font-size:11px;
+  font-weight:650;
+  line-height:1.3;
+  text-decoration:none;
+  box-shadow:none;
+}
+.member-wallet-header .member-wallet-refresh-button:hover:not(:disabled){
+  color:#263536!important;
+  background:#fff!important;
+  border-color:#263536!important;
+}
+.member-wallet-header .member-wallet-refresh-button:focus-visible{
+  outline:2px solid #718b88;
+  outline-offset:3px;
+}
+.member-wallet-header .member-wallet-refresh-button:disabled{
+  color:#fff!important;
+  background:#526465!important;
+  opacity:.72!important;
+  cursor:wait;
+}
