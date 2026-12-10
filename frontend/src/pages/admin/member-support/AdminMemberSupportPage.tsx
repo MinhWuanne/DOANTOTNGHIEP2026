@@ -1955,22 +1955,6 @@ function AdminMemberSupportPage() {
                 <div><span>TRẠNG THÁI PHIẾU</span><strong>{getComplaintStatusLabel(selectedComplaint.status)}</strong></div>
                 <div><span>NGÀY TẠO</span><strong>{formatComplaintTime(selectedComplaint.createdAt)}</strong></div>
               </section>
-              {selectedComplaint.category === "ORDER" && selectedComplaint.details?.orderNumber && (
-                <section className="admin-support-processing-data admin-support-order-data">
-                  <h3>Thông tin đơn hàng liên quan</h3>
-                  <dl>
-                    <div><dt>Mã đơn hàng</dt><dd>{selectedComplaint.details.orderNumber}</dd></div>
-                    <div><dt>Trạng thái đơn</dt><dd>{selectedComplaint.details.referenceStatus ?? selectedComplaint.details.orderStatusCode ?? "Đang cập nhật"}</dd></div>
-                    <div><dt>Thanh toán</dt><dd>{selectedComplaint.details.orderPaymentStatus ?? "—"} · {selectedComplaint.details.orderPaymentMethod ?? "—"}</dd></div>
-                    <div><dt>Giá trị đơn</dt><dd>{selectedComplaint.details.amount ? `${Number(selectedComplaint.details.amount).toLocaleString("vi-VN")} VNĐ` : "—"}</dd></div>
-                    <div><dt>Sản phẩm</dt><dd>{selectedComplaint.details.orderItemsSummary ?? "—"}</dd></div>
-                    <div><dt>Ngày đặt</dt><dd>{selectedComplaint.details.orderCreatedAt ? formatComplaintTime(selectedComplaint.details.orderCreatedAt) : "—"}</dd></div>
-                    {selectedComplaint.details.orderShippedAt && <div><dt>Bàn giao vận chuyển</dt><dd>{formatComplaintTime(selectedComplaint.details.orderShippedAt)}</dd></div>}
-                    {selectedComplaint.details.orderDeliveredAt && <div><dt>Hệ thống ghi nhận đã giao</dt><dd>{formatComplaintTime(selectedComplaint.details.orderDeliveredAt)}</dd></div>}
-                    {selectedComplaint.details.orderEstimatedDeliveryAt && <div><dt>Dự kiến giao</dt><dd>{formatComplaintTime(selectedComplaint.details.orderEstimatedDeliveryAt)}</dd></div>}
-                  </dl>
-                </section>
-              )}
               {selectedComplaint.category === "ORDER" && selectedComplaint.histories.some((history) => history.action === "ORDER_RESOLUTION_RECORDED") && (
                 <section className="admin-support-processing-data admin-support-order-resolution-history">
                   <h3>Kết quả xử lý đã ghi nhận</h3>
@@ -2026,6 +2010,22 @@ function AdminMemberSupportPage() {
                   <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleSaveOrderResolution()} disabled={orderResolutionSaving}>
                     {orderResolutionSaving ? "Đang lưu kết quả..." : orderResolutionExecution === "COMPLETED" ? "Lưu và hoàn tất phiếu" : "Lưu kết quả, tiếp tục theo dõi"}
                   </button>
+                </section>
+              )}
+              {selectedComplaint.category === "ORDER" && selectedComplaint.details?.orderNumber && (
+                <section className="admin-support-processing-data admin-support-order-data">
+                  <h3>Thông tin đơn hàng liên quan</h3>
+                  <dl>
+                    <div><dt>Mã đơn hàng</dt><dd>{selectedComplaint.details.orderNumber}</dd></div>
+                    <div><dt>Trạng thái đơn</dt><dd>{selectedComplaint.details.referenceStatus ?? selectedComplaint.details.orderStatusCode ?? "Đang cập nhật"}</dd></div>
+                    <div><dt>Thanh toán</dt><dd>{selectedComplaint.details.orderPaymentStatus ?? "—"} · {selectedComplaint.details.orderPaymentMethod ?? "—"}</dd></div>
+                    <div><dt>Giá trị đơn</dt><dd>{selectedComplaint.details.amount ? `${Number(selectedComplaint.details.amount).toLocaleString("vi-VN")} VNĐ` : "—"}</dd></div>
+                    <div><dt>Sản phẩm</dt><dd>{selectedComplaint.details.orderItemsSummary ?? "—"}</dd></div>
+                    <div><dt>Ngày đặt</dt><dd>{selectedComplaint.details.orderCreatedAt ? formatComplaintTime(selectedComplaint.details.orderCreatedAt) : "—"}</dd></div>
+                    {selectedComplaint.details.orderShippedAt && <div><dt>Bàn giao vận chuyển</dt><dd>{formatComplaintTime(selectedComplaint.details.orderShippedAt)}</dd></div>}
+                    {selectedComplaint.details.orderDeliveredAt && <div><dt>Hệ thống ghi nhận đã giao</dt><dd>{formatComplaintTime(selectedComplaint.details.orderDeliveredAt)}</dd></div>}
+                    {selectedComplaint.details.orderEstimatedDeliveryAt && <div><dt>Dự kiến giao</dt><dd>{formatComplaintTime(selectedComplaint.details.orderEstimatedDeliveryAt)}</dd></div>}
+                  </dl>
                 </section>
               )}
               {selectedComplaint.category === "ORDER" && selectedComplaint.details?.orderIssueType && (
