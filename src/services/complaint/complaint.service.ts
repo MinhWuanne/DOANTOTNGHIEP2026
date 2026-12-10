@@ -1335,6 +1335,9 @@ export class ComplaintService {
             if (complaint.assignments.length === 0) {
                 throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
             }
+            if (normalizedOrderResolution && complaint.category !== "ORDER") {
+                throw new Error("COMPLAINT_ORDER_RESOLUTION_NOT_ALLOWED");
+            }
 
             const actor = await tx.adminAccount.findUnique({
                 where: { id: actorId },
@@ -2110,6 +2113,14 @@ export class ComplaintService {
         actorAdminId: string,
         status: "IN_PROGRESS" | "RESOLVED" | "REJECTED",
         resolutionReason?: string,
+        resolutionDetails?: {
+            outcomeCode: string;
+            outcomeLabel: string;
+            executionStatus: "PENDING" | "COMPLETED";
+            resultSummary: string;
+            memberMessage: string;
+            internalNote?: string;
+        },
     ) {
         if (!/^[1-9]\d*$/.test(complaintId)) {
             throw new Error("INVALID_COMPLAINT_ID");
@@ -2139,6 +2150,30 @@ export class ComplaintService {
             throw new Error("COMPLAINT_RESOLUTION_REASON_REQUIRED");
         }
 
+        const normalizedOrderResolution = resolutionDetails ? {
+            outcomeCode: resolutionDetails.outcomeCode?.trim().slice(0, 80) ?? "",
+            outcomeLabel: resolutionDetails.outcomeLabel?.trim().slice(0, 160) ?? "",
+            executionStatus: resolutionDetails.executionStatus,
+            resultSummary: resolutionDetails.resultSummary?.trim().slice(0, 2000) ?? "",
+            memberMessage: resolutionDetails.memberMessage?.trim().slice(0, 2000) ?? "",
+            internalNote: resolutionDetails.internalNote?.trim().slice(0, 2000) ?? "",
+        } : null;
+        if (normalizedOrderResolution && (
+            !normalizedOrderResolution.outcomeCode ||
+            !normalizedOrderResolution.outcomeLabel ||
+            !normalizedOrderResolution.resultSummary ||
+            !normalizedOrderResolution.memberMessage ||
+            !["PENDING", "COMPLETED"].includes(normalizedOrderResolution.executionStatus)
+        )) {
+            throw new Error("COMPLAINT_ORDER_RESOLUTION_INVALID");
+        }
+        if (normalizedOrderResolution && (
+            (normalizedOrderResolution.executionStatus === "COMPLETED" && status !== "RESOLVED") ||
+            (normalizedOrderResolution.executionStatus === "PENDING" && status !== "IN_PROGRESS")
+        )) {
+            throw new Error("COMPLAINT_ORDER_RESOLUTION_STATUS_MISMATCH");
+        }
+
         return prisma.$transaction(async (tx) => {
             const ticketId = BigInt(complaintId);
             const actorId = BigInt(actorAdminId);
@@ -2155,6 +2190,7 @@ export class ComplaintService {
                 select: {
                     id: true,
                     status: true,
+                    category: true,
                     resolutionReason: true,
                     closedAt: true,
                     assignments: {
@@ -2241,6 +2277,22 @@ export class ComplaintService {
                     }),
                 },
             });
+
+            if (normalizedOrderResolution) {
+                await tx.complaintHistory.create({
+                    data: {
+                        complaintId: ticketId,
+                        actorType: ComplaintActorType.ADMIN,
+                        actorAdminId: actorId,
+                        action: "ORDER_RESOLUTION_RECORDED",
+                        oldValue: null,
+                        newValue: JSON.stringify({
+                            ...normalizedOrderResolution,
+                            recordedAt: now.toISOString(),
+                        }),
+                    },
+                });
+            }
 
             return updated;
         });
