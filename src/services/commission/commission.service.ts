@@ -1,6 +1,5 @@
 import { prisma } from "../../lib/prisma.js";
 import { Prisma } from "../../generated/prisma/client.js";
-import { commissionEligibilityService } from "./commission-eligibility.service.js";
 import { walletService } from "../wallet/wallet.service.js";
 import {
   AccountPlatform,
