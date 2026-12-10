@@ -43,17 +43,55 @@ const CATEGORY_OPTIONS: {
     ];
 
 const SUBJECT_SUGGESTIONS: Record<ComplaintCategory, string[]> = {
-    ORDER: ["Kiểm tra tình trạng đơn hàng", "Đơn hàng chưa được cập nhật", "Vấn đề khi nhận hàng"],
-    PAYMENT: ["Kiểm tra khoản thanh toán", "Đã chuyển tiền nhưng chưa ghi nhận", "Giao dịch thanh toán có sai lệch"],
-    RETURN: ["Kiểm tra yêu cầu đổi trả", "Tôi gặp vấn đề khi đổi trả", "Kiểm tra tình trạng hoàn tiền"],
-    WALLET: ["Kiểm tra số dư ví", "Giao dịch ví có sai lệch", "Tôi không nhận ra giao dịch này"],
-    COMMISSION: ["Kiểm tra khoản hoa hồng", "Hoa hồng chưa được ghi nhận", "Số tiền hoa hồng chưa chính xác"],
-    WITHDRAWAL: ["Kiểm tra yêu cầu rút tiền", "Tôi chưa nhận được tiền", "Thông tin rút tiền chưa chính xác"],
-    ACCOUNT: ["Không thể đăng nhập tài khoản", "Thông tin tài khoản chưa chính xác", "Tôi cần hỗ trợ bảo mật tài khoản"],
-    REF: ["Kiểm tra liên kết giới thiệu", "Thành viên giới thiệu chưa được ghi nhận", "Quyền lợi giới thiệu chưa chính xác"],
-    FEEDBACK: ["Góp ý về trải nghiệm mua sắm", "Đề xuất cải thiện dịch vụ", "Góp ý về chất lượng sản phẩm"],
-    OTHER: ["Tôi cần tư vấn thêm", "Vấn đề khác cần hỗ trợ", "Tôi cần được hướng dẫn sử dụng"],
+    ORDER: ["Theo dõi tiến trình đơn hàng", "Vấn đề khi nhận hàng", "Sai sót thông tin đơn hàng"],
+    PAYMENT: ["Kiểm tra nạp tiền", "Đã thanh toán nhưng đơn hàng chưa cập nhật", "Bị trừ tiền nhưng giao dịch chưa được ghi nhận"],
+    RETURN: ["Kiểm tra tình trạng yêu cầu đổi trả", "Yêu cầu đổi trả bị từ chối hoặc xử lý sai", "Vấn đề trong quá trình đổi trả"],
+    WALLET: ["Kiểm tra biến động số dư ví", "Số dư ví không chính xác", "Giao dịch ví không rõ nguồn gốc"],
+    COMMISSION: ["Hoa hồng chưa được ghi nhận", "Hoa hồng chưa được thanh toán", "Số tiền hoa hồng không chính xác"],
+    WITHDRAWAL: ["Kiểm tra tình trạng rút tiền", "Đã rút tiền nhưng chưa nhận được tiền", "Lệnh rút tiền bị từ chối"],
+    ACCOUNT: ["Không thể đăng nhập", "Tài khoản bị khóa hoặc hạn chế", "Cập nhật thông tin tài khoản"],
+    REF: ["Kiểm tra thành viên được giới thiệu", "Thành viên giới thiệu chưa được ghi nhận", "Quyền lợi giới thiệu chưa chính xác"],
+    FEEDBACK: ["Góp ý trải nghiệm mua sắm", "Góp ý chất lượng sản phẩm", "Góp ý dịch vụ chăm sóc khách hàng"],
+    OTHER: ["Cần tư vấn thêm", "Lỗi khi sử dụng hệ thống", "Vấn đề chưa được phân loại"],
 };
+
+function getDefaultComplaintContent(category: ComplaintCategory, subject: string, referenceLabel = "") {
+    const subjectText: Record<string, string> = {
+        "Theo dõi tiến trình đơn hàng": "Tôi muốn kiểm tra tiến trình đơn hàng",
+        "Vấn đề khi nhận hàng": "Tôi muốn phản ánh vấn đề sau khi nhận hàng",
+        "Sai sót thông tin đơn hàng": "Tôi muốn kiểm tra thông tin đơn hàng",
+        "Kiểm tra nạp tiền": "Tôi muốn kiểm tra lệnh nạp tiền vào ví",
+        "Đã thanh toán nhưng đơn hàng chưa cập nhật": "Tôi đã thanh toán nhưng đơn hàng chưa được cập nhật",
+        "Bị trừ tiền nhưng giao dịch chưa được ghi nhận": "Tài khoản thanh toán của tôi đã bị trừ tiền nhưng giao dịch chưa được ghi nhận",
+        "Kiểm tra tình trạng yêu cầu đổi trả": "Tôi muốn kiểm tra tình trạng yêu cầu đổi trả",
+        "Yêu cầu đổi trả bị từ chối hoặc xử lý sai": "Tôi muốn khiếu nại kết quả xử lý yêu cầu đổi trả",
+        "Vấn đề trong quá trình đổi trả": "Tôi đang gặp vấn đề trong quá trình đổi trả",
+        "Kiểm tra biến động số dư ví": "Tôi muốn kiểm tra biến động số dư ví",
+        "Số dư ví không chính xác": "Số dư ví của tôi có vẻ không chính xác",
+        "Giao dịch ví không rõ nguồn gốc": "Tôi không nhận ra giao dịch này trên ví",
+        "Hoa hồng chưa được ghi nhận": "Tôi muốn kiểm tra hoa hồng chưa được ghi nhận",
+        "Hoa hồng chưa được thanh toán": "Tôi muốn kiểm tra tình trạng thanh toán hoa hồng",
+        "Số tiền hoa hồng không chính xác": "Tôi muốn kiểm tra cách tính hoa hồng",
+        "Kiểm tra tình trạng rút tiền": "Tôi muốn kiểm tra tình trạng lệnh rút tiền",
+        "Đã rút tiền nhưng chưa nhận được tiền": "Lệnh rút tiền của tôi đã được xử lý nhưng tôi chưa nhận được tiền",
+        "Lệnh rút tiền bị từ chối": "Tôi muốn biết lý do lệnh rút tiền bị từ chối",
+        "Không thể đăng nhập": "Tôi không thể đăng nhập vào tài khoản",
+        "Tài khoản bị khóa hoặc hạn chế": "Tôi muốn kiểm tra tình trạng khóa hoặc hạn chế tài khoản",
+        "Cập nhật thông tin tài khoản": "Tôi cần hỗ trợ cập nhật thông tin tài khoản",
+        "Kiểm tra thành viên được giới thiệu": "Tôi muốn kiểm tra thông tin thành viên được giới thiệu",
+        "Thành viên giới thiệu chưa được ghi nhận": "Thành viên tôi giới thiệu chưa được ghi nhận",
+        "Quyền lợi giới thiệu chưa chính xác": "Tôi muốn kiểm tra quyền lợi giới thiệu thành viên",
+        "Góp ý trải nghiệm mua sắm": "Tôi muốn góp ý về trải nghiệm mua sắm",
+        "Góp ý chất lượng sản phẩm": "Tôi muốn góp ý về chất lượng sản phẩm",
+        "Góp ý dịch vụ chăm sóc khách hàng": "Tôi muốn góp ý về dịch vụ chăm sóc khách hàng",
+        "Cần tư vấn thêm": "Tôi cần được tư vấn thêm",
+        "Lỗi khi sử dụng hệ thống": "Tôi gặp lỗi khi sử dụng hệ thống",
+        "Vấn đề chưa được phân loại": "Vấn đề của tôi chưa nằm trong các danh mục trên",
+    };
+    const prefix = subjectText[subject] ?? "Tôi cần hỗ trợ về vấn đề này";
+    const referenceSuffix = referenceLabel ? ` liên quan đến ${referenceLabel}` : "";
+    return `${prefix}${referenceSuffix}.`;
+}
 
 const STATUS_LABELS: Record<ComplaintStatus, string> = {
     PENDING: "Chờ tiếp nhận",
@@ -208,7 +246,7 @@ export default function MemberComplaintWidget() {
         let cancelled = false;
         setReferencesLoading(true);
         setReferenceOptions([]);
-        void getMemberComplaintReferences(token, category)
+        void getMemberComplaintReferences(token, category, subject || undefined)
             .then((options: MemberComplaintReferenceOption[]) => {
                 if (!cancelled) setReferenceOptions(options);
             })
@@ -219,7 +257,7 @@ export default function MemberComplaintWidget() {
                 if (!cancelled) setReferencesLoading(false);
             });
         return () => { cancelled = true; };
-    }, [isOpen, view, category]);
+    }, [isOpen, view, category, subject]);
 
 
     useEffect(() => {
@@ -738,7 +776,7 @@ export default function MemberComplaintWidget() {
                                     <select
                                         id="member-complaint-subject"
                                         value={subject}
-                                        onChange={(event) => setSubject(event.target.value)}
+                                        onChange={(event) => { setSubject(event.target.value); setInitialContent(getDefaultComplaintContent(category, event.target.value)); }}
                                         disabled={isSubmitting}
                                         required
                                     >
