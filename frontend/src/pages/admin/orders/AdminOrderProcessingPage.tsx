@@ -165,6 +165,7 @@ function AdminOrderProcessingPage() {
   const [detailError, setDetailError] = useState<string | null>(null);
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
+  const [pendingStatus, setPendingStatus] = useState<OrderActionStatus | null>(null);
 
   async function loadOrders() {
     const accessToken = getAccessToken("ADMIN");
@@ -324,12 +325,14 @@ function AdminOrderProcessingPage() {
     setSelectedOrder(null);
     setDetailError(null);
     setStatusError(null);
+    setPendingStatus(null);
   }
 
   return (
     <div className="admin-page admin-order-processing-page">
       <div className="admin-page-header">
         <div>
+          <span className="admin-order-processing-eyebrow">COMMERCE / FULFILLMENT</span>
           <h1>Xử lý đơn hàng</h1>
           <p>Theo dõi và xử lý các đơn hàng đang trong quy trình vận hành.</p>
         </div>
@@ -592,6 +595,74 @@ function AdminOrderProcessingPage() {
               </aside>
             </div>
           )}
+          {pendingStatus && selectedOrder && (
+            <div
+              className="admin-order-confirm-backdrop"
+              role="presentation"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget && !statusUpdating) {
+                  setPendingStatus(null);
+                }
+              }}
+            >
+              <section
+                className="admin-order-confirm-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="admin-order-confirm-title"
+              >
+                <div className="admin-order-confirm-mark">
+                  {pendingStatus === "CANCELLED" ? "!" : "↗"}
+                </div>
+                <span className="admin-order-confirm-eyebrow">ORDER STATUS UPDATE</span>
+                <h3 id="admin-order-confirm-title">
+                  {pendingStatus === "CANCELLED" ? "Xác nhận hủy đơn hàng?" : "Xác nhận cập nhật đơn hàng?"}
+                </h3>
+                <p>
+                  Bạn đang thay đổi trạng thái đơn <strong>{selectedOrder.orderNumber}</strong>.
+                  Vui lòng kiểm tra lại trước khi tiếp tục.
+                </p>
+                <div className="admin-order-confirm-transition">
+                  <div>
+                    <span>Trạng thái hiện tại</span>
+                    <strong>{getOrderStatusLabel(selectedOrder.status)}</strong>
+                  </div>
+                  <span className="admin-order-confirm-arrow">→</span>
+                  <div>
+                    <span>Trạng thái mới</span>
+                    <strong>{getOrderStatusLabel(pendingStatus)}</strong>
+                  </div>
+                </div>
+                {pendingStatus === "CANCELLED" && (
+                  <p className="admin-order-confirm-warning">
+                    Hành động hủy đơn có ảnh hưởng đến quy trình đơn hàng. Chỉ xác nhận nếu đã kiểm tra đầy đủ thông tin.
+                  </p>
+                )}
+                <div className="admin-order-confirm-actions">
+                  <button
+                    type="button"
+                    className="admin-button admin-button-secondary"
+                    disabled={statusUpdating}
+                    onClick={() => setPendingStatus(null)}
+                  >
+                    Quay lại
+                  </button>
+                  <button
+                    type="button"
+                    className={pendingStatus === "CANCELLED" ? "admin-button admin-button-danger" : "admin-button"}
+                    disabled={statusUpdating}
+                    onClick={() => {
+                      const nextStatus = pendingStatus;
+                      setPendingStatus(null);
+                      void handleUpdateStatus(nextStatus);
+                    }}
+                  >
+                    {statusUpdating ? "Đang cập nhật..." : "Xác nhận"}
+                  </button>
+                </div>
+              </section>
+            </div>
+          )}
         </>
       )}
     </div>
@@ -637,7 +708,7 @@ function ProcessingOrderDetail({
                       : "admin-button"
                   }
                   disabled={statusUpdating}
-                  onClick={() => onUpdateStatus(nextStatus)}
+                  onClick={() => setPendingStatus(nextStatus)}
                 >
                   {statusUpdating
                     ? "Đang cập nhật..."
