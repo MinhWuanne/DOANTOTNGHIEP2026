@@ -509,7 +509,6 @@ export default function ProductDetailPage() {
                             <button
                               key={color}
                               type="button"
-                              disabled={!colorHasStock}
                               className={`product-detail-color-swatch ${selectedColor === color ? "is-selected" : ""} ${!colorHasStock ? "is-unavailable" : ""}`}
                               onClick={() => {
                                 const next =
@@ -520,7 +519,11 @@ export default function ProductDetailPage() {
                                   ) ??
                                   parsedVariants.find((item) =>
                                     item.color === color && getAvailableQuantity(item.variant) > 0,
-                                  );
+                                  ) ??
+                                  parsedVariants.find((item) =>
+                                    item.color === color && item.size === selectedSize,
+                                  ) ??
+                                  parsedVariants.find((item) => item.color === color);
 
                                 if (!next) return;
 
