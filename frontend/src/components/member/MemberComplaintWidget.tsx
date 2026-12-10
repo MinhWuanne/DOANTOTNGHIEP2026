@@ -314,7 +314,7 @@ export default function MemberComplaintWidget() {
                 category,
                 subject: subject.trim(),
                 content: initialContent.trim(),
-                details: { reference, amount, occurredAt, requestedResolution, description: initialContent.trim() },
+                details: { reference, referenceLabel: referenceOptions.find((option) => option.value === reference)?.label ?? "", amount, occurredAt, requestedResolution, description: initialContent.trim() },
             });
 
             setSubject("");
