@@ -144,18 +144,22 @@ function ChevronIcon({ open }: { open: boolean }) {
   );
 }
 
-type ComingSoonSubmenuItemProps = {
+type PremiumAdminSubmenuItemProps = {
   label: string;
 };
 
-function ComingSoonSubmenuItem({ label }: ComingSoonSubmenuItemProps) {
+function PremiumAdminSubmenuItem({ label }: PremiumAdminSubmenuItemProps) {
   return (
     <div
-      className="admin-sidebar-submenu-link admin-sidebar-link-disabled"
+      className="admin-sidebar-submenu-link admin-sidebar-link-disabled admin-sidebar-premium-item"
       aria-disabled="true"
+      title={`${label} – Premium Admin`}
     >
-      <span>{label}</span>
-      <span className="admin-sidebar-coming-soon">Sắp tới</span>
+      <span className="admin-sidebar-premium-label">{label}</span>
+      <span className="admin-sidebar-premium-badge">
+        <span aria-hidden="true">✦</span>
+        Premium Admin
+      </span>
     </div>
   );
 }
@@ -412,8 +416,8 @@ function AdminSidebar() {
                 Khiếu nại thành viên
               </NavLink>
 
-              <ComingSoonSubmenuItem label="Khiếu nại đại lý" />
-              <ComingSoonSubmenuItem label="Chat trực tiếp" />
+              <PremiumAdminSubmenuItem label="Khiếu nại đại lý" />
+              <PremiumAdminSubmenuItem label="Chat trực tiếp" />
             </div>
           </div>
 
