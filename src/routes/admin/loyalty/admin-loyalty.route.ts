@@ -24,7 +24,7 @@ export async function adminLoyaltyRoutes(app: FastifyInstance) {
     try {
       const { accountId } = request.params as { accountId: string };
       if (!/^\d+$/.test(accountId)) return reply.code(400).send({ success: false, error: "INVALID_ID" });
-      const data = await loyaltyService.getAdminMemberDetail(accountId);
+      const data = await loyaltyService.getAdminMemberDetail(BigInt(accountId));
       return reply.send({ success: true, data });
     } catch (error) {
       const message = error instanceof Error ? error.message : "INTERNAL_SERVER_ERROR";
@@ -37,7 +37,7 @@ export async function adminLoyaltyRoutes(app: FastifyInstance) {
       const { accountId } = request.params as { accountId: string };
       const body = request.body as { delta?: number; reason?: string };
       if (!/^\d+$/.test(accountId)) return reply.code(400).send({ success: false, error: "INVALID_ID" });
-      const data = await loyaltyService.adjustPoints(accountId, Number(body.delta), String(body.reason ?? ""), request.adminAuth.adminId);
+      const data = await loyaltyService.adjustPoints(BigInt(accountId), Number(body.delta), String(body.reason ?? ""), request.adminAuth.adminId);
       return reply.code(201).send({ success: true, data });
     } catch (error) {
       const message = error instanceof Error ? error.message : "INTERNAL_SERVER_ERROR";
