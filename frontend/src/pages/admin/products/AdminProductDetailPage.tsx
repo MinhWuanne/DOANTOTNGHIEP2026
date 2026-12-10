@@ -29,6 +29,21 @@ import { getAccessToken } from "../../../utils/auth";
 
 import "./AdminProductDetailPage.css";
 
+
+const KNOWN_VARIANT_SIZES = ["XXXS", "XXS", "XXXL", "3XL", "XXL", "2XL", "XL", "XS", "S", "M", "L", "4XL", "5XL"];
+
+function splitVariantName(name: string | null | undefined) {
+    const value = (name ?? "").trim();
+    const match = value.match(/^(.*?)\\s*[-–—]\\s*(XXXS|XXS|XXXL|3XL|XXL|2XL|XL|XS|S|M|L|4XL|5XL)$/i);
+    if (match) return { color: match[1].trim(), size: match[2].toUpperCase() };
+    if (KNOWN_VARIANT_SIZES.includes(value.toUpperCase())) return { color: "", size: value.toUpperCase() };
+    return { color: value, size: "" };
+}
+
+function composeVariantName(color: string, size: string) {
+    return [color.trim(), size.trim()].filter(Boolean).join(" - ");
+}
+
 function formatMoney(value: number) {
     return new Intl.NumberFormat("vi-VN", {
         style: "currency",
@@ -123,7 +138,8 @@ function AdminProductDetailPage() {
 
     const [showCreateVariant, setShowCreateVariant] = useState(false);
 
-    const [variantName, setVariantName] = useState("");
+    const [variantColor, setVariantColor] = useState("");
+    const [variantSize, setVariantSize] = useState("");
     const [variantSku, setVariantSku] = useState("");
     const [variantPrice, setVariantPrice] = useState("");
     const [variantCompareAtPrice, setVariantCompareAtPrice] =
@@ -144,7 +160,8 @@ function AdminProductDetailPage() {
     const [editingVariantId, setEditingVariantId] =
         useState<string | null>(null);
 
-    const [editVariantName, setEditVariantName] = useState("");
+    const [editVariantColor, setEditVariantColor] = useState("");
+    const [editVariantSize, setEditVariantSize] = useState("");
     const [editVariantSku, setEditVariantSku] = useState("");
     const [editVariantPrice, setEditVariantPrice] = useState("");
     const [editVariantCompareAtPrice, setEditVariantCompareAtPrice] =
@@ -481,7 +498,8 @@ function AdminProductDetailPage() {
     // ========================================
 
     function openCreateVariant() {
-        setVariantName("");
+        setVariantColor("");
+        setVariantSize("");
         setVariantSku("");
         setVariantPrice("");
         setVariantCompareAtPrice("");
@@ -509,14 +527,14 @@ function AdminProductDetailPage() {
             return;
         }
 
-        const trimmedName = variantName.trim();
+        const trimmedName = composeVariantName(variantColor, variantSize);
         const trimmedSku = variantSku.trim();
         const trimmedPrice = variantPrice.trim();
         const trimmedCompareAtPrice =
             variantCompareAtPrice.trim();
 
-        if (!trimmedName) {
-            setVariantCreateError("Vui lòng nhập tên mẫu mã.");
+        if (!variantColor.trim() && !variantSize.trim()) {
+            setVariantCreateError("Vui lòng nhập màu sắc hoặc kích cỡ.");
             return;
         }
 
@@ -613,7 +631,9 @@ function AdminProductDetailPage() {
     function openEditVariant(variant: AdminProductVariant) {
         setEditingVariantId(variant.id);
 
-        setEditVariantName(variant.name ?? "");
+        const parsedVariant = splitVariantName(variant.name);
+        setEditVariantColor(parsedVariant.color);
+        setEditVariantSize(parsedVariant.size);
         setEditVariantSku(variant.sku ?? "");
         setEditVariantPrice(String(variant.price ?? ""));
 
@@ -649,15 +669,15 @@ function AdminProductDetailPage() {
         }
 
         // Chuáº©n hÃ³a dá»¯ liá»‡u Ä‘á»ƒ trÃ¡nh gá»i trim() trÃªn null/undefined.
-        const trimmedName = String(editVariantName ?? "").trim();
+        const trimmedName = composeVariantName(editVariantColor, editVariantSize);
         const trimmedSku = String(editVariantSku ?? "").trim();
         const trimmedPrice = String(editVariantPrice ?? "").trim();
         const trimmedCompareAtPrice = String(
             editVariantCompareAtPrice ?? "",
         ).trim();
 
-        if (!trimmedName) {
-            setVariantEditError("Vui lòng nhập tên mẫu mã.");
+        if (!editVariantColor.trim() && !editVariantSize.trim()) {
+            setVariantEditError("Vui lòng nhập màu sắc hoặc kích cỡ.");
             return;
         }
 
@@ -1636,24 +1656,23 @@ function AdminProductDetailPage() {
                                 </div>
                             )}
 
-                            <div className="product-detail-form-group">
-                                <label htmlFor="create-variant-name">
-                                    Tên mẫu mã
-                                </label>
-
-                                <input
-                                    id="create-variant-name"
-                                    className="product-detail-input"
-                                    type="text"
-                                    value={variantName}
-                                    onChange={(event) =>
-                                        setVariantName(
-                                            event.target.value,
-                                        )
-                                    }
-                                    disabled={creatingVariant}
-                                    placeholder="Ví dụ: Áo thun đen - M"
-                                />
+                            <div className="product-detail-form-grid">
+                                <div className="product-detail-form-group">
+                                    <label htmlFor="create-variant-color">Màu sắc</label>
+                                    <input id="create-variant-color" className="product-detail-input" type="text"
+                                        value={variantColor} onChange={(event) => setVariantColor(event.target.value)}
+                                        disabled={creatingVariant} placeholder="Ví dụ: Sọc Xanh Be" />
+                                </div>
+                                <div className="product-detail-form-group">
+                                    <label htmlFor="create-variant-size">Kích cỡ</label>
+                                    <input id="create-variant-size" className="product-detail-input" type="text"
+                                        value={variantSize} onChange={(event) => setVariantSize(event.target.value)}
+                                        disabled={creatingVariant} placeholder="Ví dụ: XL (có thể để trống)" />
+                                </div>
+                            </div>
+                            <div className="product-detail-field-help">
+                                Hệ thống sẽ ghép thành tên mẫu mã lưu theo định dạng Màu sắc - Kích cỡ.
+                                Có thể chỉ nhập màu hoặc chỉ nhập kích cỡ.
                             </div>
 
                             <div className="product-detail-form-group">
@@ -1868,23 +1887,22 @@ function AdminProductDetailPage() {
                                 </div>
                             )}
 
-                            <div className="product-detail-form-group">
-                                <label htmlFor="edit-variant-name">
-                                    Tên mẫu mã
-                                </label>
-
-                                <input
-                                    id="edit-variant-name"
-                                    className="product-detail-input"
-                                    type="text"
-                                    value={editVariantName}
-                                    onChange={(event) =>
-                                        setEditVariantName(
-                                            event.target.value,
-                                        )
-                                    }
-                                    disabled={updatingVariant}
-                                />
+                            <div className="product-detail-form-grid">
+                                <div className="product-detail-form-group">
+                                    <label htmlFor="edit-variant-color">Màu sắc</label>
+                                    <input id="edit-variant-color" className="product-detail-input" type="text"
+                                        value={editVariantColor} onChange={(event) => setEditVariantColor(event.target.value)}
+                                        disabled={updatingVariant} placeholder="Ví dụ: Sọc Xanh Be" />
+                                </div>
+                                <div className="product-detail-form-group">
+                                    <label htmlFor="edit-variant-size">Kích cỡ</label>
+                                    <input id="edit-variant-size" className="product-detail-input" type="text"
+                                        value={editVariantSize} onChange={(event) => setEditVariantSize(event.target.value)}
+                                        disabled={updatingVariant} placeholder="Ví dụ: XL (có thể để trống)" />
+                                </div>
+                            </div>
+                            <div className="product-detail-field-help">
+                                Tên lưu: {composeVariantName(editVariantColor, editVariantSize) || "Chưa nhập màu/kích cỡ"}
                             </div>
 
                             <div className="product-detail-form-group">
