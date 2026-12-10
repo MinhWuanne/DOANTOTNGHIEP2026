@@ -48,10 +48,17 @@ function LoginPage() {
         return;
       }
 
-      const input: LoginInput = {
-        email: identifier,
-        password,
-      };
+      const normalizedIdentifier = identifier.trim();
+
+      if (!normalizedIdentifier) {
+        setError("Vui lòng nhập email hoặc số điện thoại.");
+        return;
+      }
+
+      // Gửi đúng trường mà backend yêu cầu: email hoặc phone.
+      const input: LoginInput = normalizedIdentifier.includes("@")
+        ? { email: normalizedIdentifier, password }
+        : { phone: normalizedIdentifier, password };
 
       const result = await loginMember(input);
       saveAuthSession(result.accessToken, "MEMBER");
