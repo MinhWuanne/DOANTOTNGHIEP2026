@@ -2832,18 +2832,31 @@ export class ComplaintService {
                     }
                 }
 
-                if (complaint.category === "WITHDRAWAL" && ["WITHDRAWAL_COMPLETED", "WITHDRAWAL_REJECTED"].includes(outcomeCode)) {
-                    const withdrawal = referenceForResolution ? await tx.withdrawalRequest.findUnique({
-                        where: { id: referenceForResolution },
-                        select: { status: true },
-                    }) : null;
-                    if (!withdrawal) throw new Error("COMPLAINT_WITHDRAWAL_NOT_FOUND");
-                    if (outcomeCode === "WITHDRAWAL_COMPLETED" && withdrawal.status !== "COMPLETED") {
-                        throw new Error("COMPLAINT_WITHDRAWAL_NOT_COMPLETED");
+                if (complaint.category === "WITHDRAWAL") {
+                    const unsupportedWithdrawalOutcomes = ["BANK_TRACE", "TRANSFER_REISSUED", "WITHDRAWAL_REOPENED", "DETAILS_CORRECTION"];
+                    if (unsupportedWithdrawalOutcomes.includes(outcomeCode)) {
+                        throw new Error("COMPLAINT_WITHDRAWAL_EXTERNAL_OPERATION_REQUIRED");
                     }
-                    if (outcomeCode === "WITHDRAWAL_REJECTED" && withdrawal.status !== "REJECTED") {
-                        throw new Error("COMPLAINT_WITHDRAWAL_NOT_COMPLETED");
+                    if (["WITHDRAWAL_PROCESSING", "PAYOUT_PENDING"].includes(outcomeCode)) {
+                        throw new Error("COMPLAINT_WITHDRAWAL_MUST_REMAIN_IN_PROGRESS");
                     }
+                    if (["WITHDRAWAL_COMPLETED", "WITHDRAWAL_REJECTED", "TRANSFER_CONFIRMED", "REJECTION_EXPLAINED"].includes(outcomeCode)) {
+                        const withdrawal = referenceForResolution ? await tx.withdrawalRequest.findUnique({
+                            where: { id: referenceForResolution },
+                            select: { status: true },
+                        }) : null;
+                        if (!withdrawal) throw new Error("COMPLAINT_WITHDRAWAL_NOT_FOUND");
+                        if (["WITHDRAWAL_COMPLETED", "TRANSFER_CONFIRMED"].includes(outcomeCode) && withdrawal.status !== "COMPLETED") {
+                            throw new Error("COMPLAINT_WITHDRAWAL_NOT_COMPLETED");
+                        }
+                        if (["WITHDRAWAL_REJECTED", "REJECTION_EXPLAINED"].includes(outcomeCode) && withdrawal.status !== "REJECTED") {
+                            throw new Error("COMPLAINT_WITHDRAWAL_NOT_COMPLETED");
+                        }
+                    }
+                }
+
+                if (complaint.category === "COMMISSION" && ["COMMISSION_ADJUSTED", "PAYOUT_REVIEW", "ELIGIBILITY_REVIEW"].includes(outcomeCode)) {
+                    throw new Error("COMPLAINT_COMMISSION_EXTERNAL_OPERATION_REQUIRED");
                 }
 
                 if (complaint.category === "ACCOUNT") {
