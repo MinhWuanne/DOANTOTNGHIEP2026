@@ -957,7 +957,7 @@ function AdminProductDetailPage() {
                                 <span>Gán ảnh cho màu</span>
                                 <select value={uploadImageColor} onChange={(event) => setUploadImageColor(event.target.value)} disabled={uploadingImage}>
                                     <option value="">Ảnh dùng chung</option>
-                                    {[...new Set(variants.map((variant) => splitVariantName(variant.name).color).filter(Boolean))].map((color) => <option key={color} value={color}>{color}</option>)}
+                                    {[...new Set(variants.filter((variant) => variant.status === "ACTIVE").map((variant) => splitVariantName(variant.name).color).filter(Boolean))].map((color) => <option key={color} value={color}>{color}</option>)}
                                 </select>
                             </label>
                             <label
@@ -1080,7 +1080,7 @@ function AdminProductDetailPage() {
                                                     <span>Màu của ảnh</span>
                                                     <select value={decodeURIComponent(image.url.split("#color=")[1] ?? "")} onChange={(event) => void handleSetImageColor(image.id, event.target.value)} disabled={imageActionId !== null || uploadingImage}>
                                                         <option value="">Ảnh dùng chung</option>
-                                                        {[...new Set(variants.map((variant) => splitVariantName(variant.name).color).filter(Boolean))].map((color) => <option key={color} value={color}>{color}</option>)}
+                                                        {[...new Set(variants.filter((variant) => variant.status === "ACTIVE").map((variant) => splitVariantName(variant.name).color).filter(Boolean))].map((color) => <option key={color} value={color}>{color}</option>)}
                                                     </select>
                                                 </label>
                                                 {!image.isPrimary && (
