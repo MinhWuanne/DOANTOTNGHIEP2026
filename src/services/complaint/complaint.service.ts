@@ -296,6 +296,9 @@ export class ComplaintService {
         if (!allowedCategories.includes(input.category)) {
             throw new Error("COMPLAINT_INVALID_CATEGORY");
         }
+        if (input.category === "RETURN") {
+            throw new Error("COMPLAINT_RETURN_USES_DEDICATED_WORKFLOW");
+        }
 
         const accountId = BigInt(input.accountId);
         const referenceRequired = input.category === "RETURN" || (input.category === "ORDER" && (subject === "Theo dõi tiến trình đơn hàng" || subject === "Vấn đề khi nhận hàng" || subject === "Sai sót thông tin đơn hàng")) || (input.category === "PAYMENT" && (subject === "Kiểm tra nạp tiền" || subject === "Đã thanh toán nhưng đơn hàng chưa cập nhật"));
@@ -870,6 +873,9 @@ export class ComplaintService {
 
             if (!complaint) {
                 throw new Error("COMPLAINT_NOT_FOUND");
+            }
+            if (normalizedOrderResolution && complaint.category === "RETURN") {
+                throw new Error("COMPLAINT_RETURN_USES_DEDICATED_WORKFLOW");
             }
 
             if (
