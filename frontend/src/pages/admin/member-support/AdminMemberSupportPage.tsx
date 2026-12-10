@@ -1342,6 +1342,14 @@ function AdminMemberSupportPage() {
                 </div>
               )}
 
+              {["ORDER", "RETURN", "WITHDRAWAL", "COMMISSION"].includes(selectedComplaint.category) && !selectedComplaint.details?.reference && (
+                <p className="admin-support-business-action-note">Phiếu chưa liên kết bản ghi nghiệp vụ. Admin cần yêu cầu Member bổ sung thông tin tham chiếu trước khi thực hiện thao tác trực tiếp.</p>
+              )}
+
+              {selectedComplaint.category === "REF" && (
+                <p className="admin-support-business-action-note">Đối chiếu mã giới thiệu và quan hệ tuyến dưới trong hồ sơ thành viên. Phân hệ hiện tại chưa hỗ trợ chỉnh sửa trực tiếp quan hệ giới thiệu từ phiếu khiếu nại.</p>
+              )}
+
               {selectedComplaint.category === "PAYMENT" && (
                 <p className="admin-support-business-action-note">Đối soát thanh toán cần xác minh giao dịch ngân hàng. Hãy dùng phân hệ thanh toán để xử lý; hệ thống không cho phép tự đánh dấu đã thanh toán khi chưa có giao dịch xác thực.</p>
               )}
