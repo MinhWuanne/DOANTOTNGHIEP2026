@@ -422,7 +422,7 @@ function AdminMemberSupportPage() {
 
       setSelectedComplaint(detail);
       const walletAdjustmentHistory = [...detail.histories]
-        .filter((history) => ["WALLET_ADJUSTMENT_CREATED", "WALLET_ADJUSTMENT_COMPLETED"].includes(history.action))
+        .filter((history) => ["WALLET_ADJUSTMENT_CREATED", "WALLET_ADJUSTMENT_COMPLETED", "WALLET_ADJUSTMENT_EXPIRED"].includes(history.action))
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       const latestWalletAdjustment = walletAdjustmentHistory[0];
       if (latestWalletAdjustment?.newValue) {
@@ -440,10 +440,14 @@ function AdminMemberSupportPage() {
             history.action === "WALLET_ADJUSTMENT_COMPLETED" &&
             !!history.newValue?.includes(adjustment.ticketCode ?? ""),
           );
+          const walletAdjustmentWasExpired = walletAdjustmentHistory.some((history) =>
+            history.action === "WALLET_ADJUSTMENT_EXPIRED" &&
+            !!history.newValue?.includes(adjustment.ticketCode ?? ""),
+          );
           setWalletAdjustmentStatus(
             walletAdjustmentWasCompleted
               ? "COMPLETED"
-              : adjustment.expiresAt && new Date(adjustment.expiresAt).getTime() <= Date.now()
+              : walletAdjustmentWasExpired || (adjustment.expiresAt && new Date(adjustment.expiresAt).getTime() <= Date.now())
                 ? "EXPIRED"
                 : "PENDING",
           );
@@ -863,6 +867,9 @@ function AdminMemberSupportPage() {
           : "Phiếu điều chỉnh chưa được hoàn tất.",
       );
     } catch (err) {
+      if (err instanceof Error && err.message === "ADJUSTMENT_EXPIRED" && selectedComplaint) {
+        await loadComplaintDetail(selectedComplaint.id);
+      }
       setWalletAdjustmentError(err instanceof Error ? err.message : "Không thể xác nhận điều chỉnh ví.");
     } finally {
       setWalletAdjustmentLoading(false);
@@ -2483,6 +2490,9 @@ function AdminMemberSupportPage() {
                       )}
                       {walletAdjustmentStatus === "COMPLETED" && (
                         <p role="status">Đã hoàn tất điều chỉnh ví. Mã phiếu: {walletAdjustmentTicketCode}</p>
+                      )}
+                      {walletAdjustmentStatus === "EXPIRED" && (
+                        <p role="status">Phiếu điều chỉnh {walletAdjustmentTicketCode} đã hết hạn. Số dư không thay đổi; Admin có thể tạo phiếu mới sau khi rà soát lại số tiền và căn cứ điều chỉnh.</p>
                       )}
                       {walletAdjustmentError && <p className="admin-support-error" role="alert">{walletAdjustmentError}</p>}
                     </div>
