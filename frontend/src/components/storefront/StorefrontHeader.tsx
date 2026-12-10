@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getAccessToken, getAuthRole } from "../../utils/auth";
 
@@ -7,6 +7,7 @@ import { getMemberProfile } from "../../services/api/auth.api";
 import { getMemberCart, type MemberCart } from "../../services/api/member-cart.api";
 import { getApiAssetUrl } from "../../services/api/api-config";
 import "./StorefrontMiniCart.css";
+import "./StorefrontHeaderPremium.css";
 import StorefrontIcon from "./StorefrontIcon";
 import {
   getCategories,
@@ -78,11 +79,10 @@ const categoryMenuGroups: CategoryMenuGroup[] = [
   },
 ];
 
-const comingSoonItems = ["DENIM", "OUTLET", "COLLECTION"];
-
 export default function StorefrontHeader() {
 
   const navigate = useNavigate();
+  const headerRef = useRef<HTMLDivElement>(null);
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
@@ -201,7 +201,9 @@ export default function StorefrontHeader() {
       return;
     }
 
-    window.location.href = `/products?search=${encodeURIComponent(keyword)}`;
+    setSearchOpen(false);
+    closeMenus();
+    navigate(`/products?search=${encodeURIComponent(keyword)}`);
   }
 
   async function handleCartClick() {
@@ -237,6 +239,29 @@ export default function StorefrontHeader() {
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
   }, [miniCartOpen]);
+
+  useEffect(() => {
+    function handleHeaderEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setSearchOpen(false);
+        closeMenus();
+      }
+    }
+
+    function handleOutsidePointer(event: PointerEvent) {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
+        setSearchOpen(false);
+        closeMenus();
+      }
+    }
+
+    document.addEventListener("keydown", handleHeaderEscape);
+    document.addEventListener("pointerdown", handleOutsidePointer);
+    return () => {
+      document.removeEventListener("keydown", handleHeaderEscape);
+      document.removeEventListener("pointerdown", handleOutsidePointer);
+    };
+  }, []);
 
   function closeMenus() {
     setMobileMenuOpen(false);
@@ -281,7 +306,7 @@ export default function StorefrontHeader() {
   }
 
   return (
-    <div className="home-storefront-sticky">
+    <div className="home-storefront-sticky" ref={headerRef}>
       <div className="home-announcement">
         <p>PHONG CÁCH CỦA BẠN · CHẤT DENIM CỦA BẠN</p>
       </div>
@@ -384,12 +409,7 @@ export default function StorefrontHeader() {
                         Bán chạy nhất
                       </Link>
 
-                      <span className="home-coming-soon-item">
-                        OUTLET
-                        <span className="home-coming-soon-badge">
-                          Coming soon
-                        </span>
-                      </span>
+
                     </div>
                   </section>
 
@@ -430,22 +450,10 @@ export default function StorefrontHeader() {
             </Link>
 
 
-            {comingSoonItems.map((item) => (
-              <Link
-                key={item}
-                to="/products"
-                className="home-navigation-link home-coming-soon-item"
-                title={`${item} sẽ được triển khai sau`}
-                onClick={(event) => {
-                  event.preventDefault();
-                }}
-              >
-                {item}
-                <span className="home-coming-soon-badge">
-                  Coming soon
-                </span>
-              </Link>
-            ))}
+            <span className="home-navigation-link home-coming-soon-item premium-membership-item" aria-label="Premium Membership, sắp ra mắt">
+              PREMIUM MEMBERSHIP
+              <span className="home-coming-soon-badge">COMING SOON</span>
+            </span>
 
           </nav>
 
@@ -458,7 +466,10 @@ export default function StorefrontHeader() {
                 searchOpen ? "Đóng tìm kiếm" : "Tìm kiếm sản phẩm"
               }
               aria-expanded={searchOpen}
-              onClick={() => setSearchOpen((current) => !current)}
+              onClick={() => {
+                setSearchOpen((current) => !current);
+                closeMenus();
+              }}
             >
               <StorefrontIcon
                 name={searchOpen ? "close" : "search"}
@@ -469,6 +480,7 @@ export default function StorefrontHeader() {
               to={memberName ? "/member" : "/login"}
               className={`home-icon-button home-account-button ${memberName ? "has-member-session" : ""
                 }`}
+              title={memberName ? `Tài khoản: ${memberName}` : "Đăng nhập / Tài khoản"}
               aria-label={
                 memberName
                   ? `Tài khoản thành viên: ${memberName}`
