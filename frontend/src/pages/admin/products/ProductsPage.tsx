@@ -112,6 +112,13 @@ function ProductsPage() {
     const next = new URLSearchParams(searchParams);
     if (!value) next.delete(key);
     else next.set(key, value);
+
+    // Changing category starts a fresh category browse instead of retaining an old keyword.
+    if (key === "category") {
+      next.delete("search");
+      setSearchValue("");
+    }
+
     setSearchParams(next);
   }
   function handleSearchSubmit(event: React.FormEvent<HTMLFormElement>) {
