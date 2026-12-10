@@ -391,8 +391,7 @@ function AdminProductsPage() {
             );
 
             setPage(1);
-
-            await loadCategories();
+            await loadProducts();
 
             setTimeout(() => {
                 setShowCreateProduct(false);
