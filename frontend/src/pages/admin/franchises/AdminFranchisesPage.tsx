@@ -1847,7 +1847,7 @@ function AdminFranchisesPage() {
                 <small>Trong các bản ghi đang hiển thị</small>
               </article>
               <article className="admin-card admin-franchise-360-stat">
-                <span>Tổng yêu cầu rút tiền</span>
+                <span>Tổng giá trị rút tiền</span>
                 <strong>{formatCurrency(withdrawalTotal)}</strong>
                 <small>{franchiseWithdrawals.length} yêu cầu gần nhất</small>
               </article>
