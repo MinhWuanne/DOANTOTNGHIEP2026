@@ -2661,3 +2661,34 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+/* Contextual processing modal — follows the Admin Categories modal pattern. */
+.admin-support-processing-launch{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0;padding:15px 17px;border:1px solid #dfe6ef;border-radius:13px;background:linear-gradient(135deg,#f8fafc,#fff)}
+.admin-support-processing-launch>div{display:grid;gap:4px}
+.admin-support-processing-launch>div>span,.admin-support-processing-modal-header>div>span{color:#718096;font-size:9px;font-weight:800;letter-spacing:.13em}
+.admin-support-processing-launch strong{color:#26364b;font-size:13px}
+.admin-support-processing-launch small{color:#7b8798;font-size:11px;line-height:1.5}
+.admin-support-processing-launch button,.admin-support-processing-modal-footer button{min-height:38px;padding:0 14px;border:1px solid #263b5d;border-radius:9px;background:#263b5d;color:#fff;font-size:11px;font-weight:750;cursor:pointer}
+.admin-support-modal-backdrop{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:24px;background:rgb(15 23 42 / 52%);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.admin-support-processing-modal{display:flex;flex-direction:column;width:min(780px,100%);max-height:calc(100vh - 48px);overflow:hidden;border:1px solid #e2e8f0;border-radius:17px;background:#fff;box-shadow:0 28px 90px rgb(15 23 42 / 28%)}
+.admin-support-processing-modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:21px 24px 18px;border-bottom:1px solid #edf0f5}
+.admin-support-processing-modal-header h2{margin:6px 0 4px;color:#172033;font-size:19px;font-weight:780}
+.admin-support-processing-modal-header p{margin:0;color:#778196;font-size:12px}
+.admin-support-processing-close{width:34px;height:34px;border:1px solid transparent;border-radius:8px;background:transparent;color:#718096;font-size:23px;cursor:pointer}
+.admin-support-processing-close:hover{border-color:#e4e9f1;background:#f7f9fc;color:#172033}
+.admin-support-processing-modal-body{display:grid;gap:16px;padding:20px 24px;overflow-y:auto}
+.admin-support-processing-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.admin-support-processing-summary>div{display:grid;gap:5px;padding:12px;border:1px solid #e8edf3;border-radius:10px;background:#f8fafc}
+.admin-support-processing-summary span{color:#8591a2;font-size:9px;font-weight:800;letter-spacing:.1em}
+.admin-support-processing-summary strong{color:#2d4058;font-size:12px;overflow-wrap:anywhere}
+.admin-support-processing-data{padding:15px;border:1px solid #e3e9f0;border-radius:12px}
+.admin-support-processing-data h3{margin:0 0 12px;color:#2d4058;font-size:13px}
+.admin-support-processing-data dl{display:grid;gap:9px;margin:0}
+.admin-support-processing-data dl>div{display:grid;grid-template-columns:minmax(140px,.36fr) 1fr;gap:12px}
+.admin-support-processing-data dt{color:#7b8998;font-size:11px}
+.admin-support-processing-data dd{margin:0;color:#34465a;font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.admin-support-processing-empty{padding:16px;border:1px dashed #d6dee8;border-radius:11px;color:#778196;font-size:12px}
+.admin-support-processing-modal .admin-support-topup-review{margin:0}
+.admin-support-processing-modal-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 24px;border-top:1px solid #edf0f5;background:#fbfcfe}
+.admin-support-processing-modal-footer span{color:#8490a1;font-size:10px;line-height:1.5}
+@media(max-width:640px){.admin-support-modal-backdrop{padding:10px}.admin-support-processing-modal{max-height:calc(100vh - 20px);border-radius:13px}.admin-support-processing-modal-header,.admin-support-processing-modal-body,.admin-support-processing-modal-footer{padding-left:15px;padding-right:15px}.admin-support-processing-summary{grid-template-columns:1fr}.admin-support-processing-data dl>div{grid-template-columns:1fr;gap:3px}.admin-support-processing-modal-footer{align-items:stretch;flex-direction:column}.admin-support-processing-modal-footer button{width:100%}.admin-support-processing-launch{align-items:stretch;flex-direction:column}}
