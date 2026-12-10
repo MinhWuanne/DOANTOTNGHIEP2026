@@ -1141,3 +1141,146 @@
   color: #263d58;
   text-decoration: underline;
 }
+
+
+/* Refined complaint form typography and title presets */
+.member-complaint-create-form {
+  gap: 16px;
+}
+
+.member-complaint-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.member-complaint-form-field > label,
+.member-complaint-field-heading label {
+  margin: 0;
+  color: #344253;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.member-complaint-field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.member-complaint-field-heading > span,
+.member-complaint-field-hint {
+  color: #84909d;
+  font-size: 11px;
+  font-weight: 450;
+  line-height: 1.55;
+}
+
+.member-complaint-create-form .member-complaint-form-field input,
+.member-complaint-create-form .member-complaint-form-field select,
+.member-complaint-create-form .member-complaint-form-field textarea {
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid #d8e0e7;
+  border-radius: 10px;
+  background: #fff;
+  color: #273648;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.6;
+}
+
+.member-complaint-create-form .member-complaint-form-field textarea {
+  min-height: 142px;
+  resize: vertical;
+}
+
+.member-complaint-create-form .member-complaint-form-field input::placeholder,
+.member-complaint-create-form .member-complaint-form-field textarea::placeholder {
+  color: #9aa5b1;
+  font-size: 12px;
+}
+
+.member-complaint-subject-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.member-complaint-subject-suggestions button {
+  max-width: 100%;
+  min-height: 31px;
+  padding: 6px 10px;
+  border: 1px solid #e0e6eb;
+  border-radius: 7px;
+  background: #f7f9fb;
+  color: #59697a;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.member-complaint-subject-suggestions button:hover:not(:disabled) {
+  border-color: #aab9c8;
+  background: #f0f4f7;
+  color: #263c52;
+}
+
+.member-complaint-subject-suggestions button.is-selected {
+  border-color: #7d93a8;
+  background: #edf2f6;
+  color: #263c52;
+  box-shadow: inset 0 0 0 1px rgb(78 104 128 / 8%);
+}
+
+.member-complaint-subject-suggestions button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.member-complaint-create-form .member-complaint-form-footer {
+  margin-top: 0;
+  padding-top: 13px;
+  border-top: 1px solid #edf0f3;
+}
+
+.member-complaint-create-form .member-complaint-form-footer > span {
+  max-width: 58%;
+  color: #87919c;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@media (max-width: 420px) {
+  .member-complaint-subject-suggestions {
+    gap: 6px;
+  }
+
+  .member-complaint-subject-suggestions button {
+    font-size: 10px;
+  }
+
+  .member-complaint-create-form .member-complaint-form-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .member-complaint-create-form .member-complaint-form-footer > span {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-complaint-subject-suggestions button {
+    transition: none;
+  }
+}
