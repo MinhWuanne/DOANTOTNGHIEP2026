@@ -13,8 +13,6 @@ import {
   sendAdminComplaintMessageWithAttachment,
   downloadAdminComplaintAttachment,
   getPendingAdminBankTransactions,
-  manuallyApproveWalletTopUp,
-  rejectWalletTopUp,
   executeAdminComplaintAccountAction,
   executeAdminComplaintOrderAction,
   approveAdminComplaintPayment,
@@ -498,7 +496,7 @@ function AdminMemberSupportPage() {
         setWithdrawalActionStatus("");
       }
 
-      if (detail.category === "PAYMENT" && detail.subject === "Kiểm tra nạp tiền" && detail.details?.reference) {
+      if (detail.category === "PAYMENT" && detail.details?.reference) {
         setTopUpTransactionsLoading(true);
         try {
           const transactions = await getPendingAdminBankTransactions(accessToken);
