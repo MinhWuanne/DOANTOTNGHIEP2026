@@ -8,6 +8,7 @@ import {
     getAdminProductImages,
     uploadAdminProductImage,
     setAdminProductPrimaryImage,
+    setAdminProductImageColor,
     deleteAdminProductImage,
     type AdminProduct,
     type AdminProductImage,
@@ -89,6 +90,7 @@ function AdminProductDetailPage() {
     const [imageActionId, setImageActionId] = useState<string | null>(null);
     const [imageError, setImageError] = useState("");
     const [imageSuccess, setImageSuccess] = useState("");
+    const [uploadImageColor, setUploadImageColor] = useState("");
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -289,11 +291,14 @@ function AdminProductDetailPage() {
                 throw new Error("ADMIN_TOKEN_REQUIRED");
             }
 
-            await uploadAdminProductImage(
+            const uploadedImage = await uploadAdminProductImage(
                 accessToken,
                 id,
                 file,
             );
+            if (uploadImageColor.trim()) {
+                await setAdminProductImageColor(accessToken, id, uploadedImage.id, uploadImageColor.trim());
+            }
 
             await refreshProductImages();
 
@@ -306,6 +311,24 @@ function AdminProductDetailPage() {
             );
         } finally {
             setUploadingImage(false);
+        }
+    }
+
+    async function handleSetImageColor(imageId: string, color: string) {
+        if (!id) return;
+        try {
+            setImageActionId(imageId);
+            setImageError("");
+            setImageSuccess("");
+            const accessToken = getAccessToken("ADMIN");
+            if (!accessToken) throw new Error("ADMIN_TOKEN_REQUIRED");
+            await setAdminProductImageColor(accessToken, id, imageId, color);
+            await refreshProductImages();
+            setImageSuccess(color ? `Đã gán ảnh cho màu ${color}.` : "Đã chuyển ảnh về nhóm ảnh dùng chung.");
+        } catch (err) {
+            setImageError(err instanceof Error ? err.message : "Không thể cập nhật màu ảnh.");
+        } finally {
+            setImageActionId(null);
         }
     }
 
@@ -930,6 +953,13 @@ function AdminProductDetailPage() {
                                 </p>
                             </div>
 
+                            <label className="product-detail-image-color-select-label">
+                                <span>Gán ảnh cho màu</span>
+                                <select value={uploadImageColor} onChange={(event) => setUploadImageColor(event.target.value)} disabled={uploadingImage}>
+                                    <option value="">Ảnh dùng chung</option>
+                                    {[...new Set(variants.map((variant) => splitVariantName(variant.name).color).filter(Boolean))].map((color) => <option key={color} value={color}>{color}</option>)}
+                                </select>
+                            </label>
                             <label
                                 className={`product-detail-primary-button product-detail-image-upload-button ${uploadingImage ? "is-disabled" : ""
                                     }`}
@@ -1046,6 +1076,13 @@ function AdminProductDetailPage() {
                                             </div>
 
                                             <div className="product-detail-image-actions">
+                                                <label className="product-detail-image-color-assignment">
+                                                    <span>Màu của ảnh</span>
+                                                    <select value={decodeURIComponent(image.url.split("#color=")[1] ?? "")} onChange={(event) => void handleSetImageColor(image.id, event.target.value)} disabled={imageActionId !== null || uploadingImage}>
+                                                        <option value="">Ảnh dùng chung</option>
+                                                        {[...new Set(variants.map((variant) => splitVariantName(variant.name).color).filter(Boolean))].map((color) => <option key={color} value={color}>{color}</option>)}
+                                                    </select>
+                                                </label>
                                                 {!image.isPrimary && (
                                                     <button
                                                         type="button"
