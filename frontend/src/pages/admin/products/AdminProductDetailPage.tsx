@@ -52,7 +52,7 @@ function createVariantSku(productName: string, color: string, size: string) {
             .toLocaleLowerCase("vi-VN")
             .replace(/đ/g, "d")
             .normalize("NFD")
-            .replace(/[\\u0300-\\u036f]/g, "")
+            .replace(/[\u0300-\u036f]/g, "")
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/^-+|-+$/g, "")
             .toUpperCase();
