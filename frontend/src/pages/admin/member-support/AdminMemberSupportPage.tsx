@@ -2660,10 +2660,9 @@ function AdminMemberSupportPage() {
                       <button type="button" onClick={() => void handleOrderStatusAction("SHIPPING")} disabled={orderActionLoading}>Xác nhận bàn giao vận chuyển</button>
                       <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>
                     </>}
-                    {orderActionStatus === "SHIPPING" && <>
+                    {orderActionStatus === "SHIPPING" && (
                       <button type="button" onClick={() => void handleOrderStatusAction("DELIVERED")} disabled={orderActionLoading}>Xác nhận đã giao hàng</button>
-                      <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>
-                    </>}
+                    )}
                     {["DELIVERED", "CANCELLED", "RETURNED"].includes(orderActionStatus) && <p>Đơn hàng đã ở trạng thái kết thúc; không có thao tác chuyển trạng thái thông thường.</p>}
                   </div>
                   {orderActionError && <p className="admin-support-error" role="alert">{orderActionError}</p>}
