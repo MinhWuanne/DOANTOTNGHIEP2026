@@ -118,7 +118,15 @@ export class ComplaintService {
             return rows.map((row) => ({
                 value: row.id.toString(),
                 label: `Đơn hàng ${row.orderNumber} · ${money(row.totalAmount)} VNĐ · ${dateTime(row.createdAt)}`,
-                status: statusLabel[row.status] ?? "Đang được cập nhật",
+                status: ({
+                    PENDING: "Chờ xác nhận",
+                    CONFIRMED: "Đã xác nhận",
+                    PROCESSING: "Đang chuẩn bị hàng",
+                    SHIPPED: "Đang giao hàng",
+                    DELIVERED: "Đã giao hàng",
+                    CANCELLED: "Đã hủy",
+                    RETURNED: "Đã hoàn trả",
+                } as Record<string, string>)[row.status] ?? "Đang được cập nhật",
                 statusCode: row.status,
                 amount: row.totalAmount.toString(),
                 occurredAt: row.createdAt.toISOString(),
