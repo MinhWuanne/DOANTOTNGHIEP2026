@@ -655,7 +655,7 @@ function AdminMemberSupportPage() {
 
   async function handleCreateWalletAdjustment() {
     if (!selectedComplaint || selectedComplaint.category !== "WALLET") return;
-    if (!/^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$/.test(walletAdjustmentAmount.trim()) || Number(walletAdjustmentAmount) <= 0) {
+    if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(walletAdjustmentAmount.trim()) || Number(walletAdjustmentAmount) <= 0) {
       setWalletAdjustmentError("Vui lòng nhập số tiền hợp lệ, tối đa 2 chữ số thập phân.");
       return;
     }
@@ -679,7 +679,7 @@ function AdminMemberSupportPage() {
         recipientAccountId: selectedComplaint.accountId,
         complaintId: selectedComplaint.id,
         direction: walletAdjustmentDirection,
-        amount: Number(walletAdjustmentAmount),
+        amount: walletAdjustmentAmount.trim(),
         reason: walletAdjustmentReason,
         note: walletAdjustmentNote.trim() || undefined,
       });
@@ -734,6 +734,14 @@ function AdminMemberSupportPage() {
     const options = getBusinessResolutionOptions(selectedComplaint.category, selectedComplaint.subject);
     const outcome = options.find((option) => option.value === orderResolutionOutcome);
     if (!outcome) { setOrderResolutionError("Vui lòng chọn kết quả xử lý."); return; }
+    if (
+      selectedComplaint.category === "WALLET" &&
+      ["ADJUSTMENT_MADE", "BALANCE_CORRECTED", "TRANSACTION_REVERSED"].includes(outcome.value) &&
+      walletAdjustmentStatus !== "COMPLETED"
+    ) {
+      setOrderResolutionError("Bạn cần thực hiện và xác nhận điều chỉnh ví thành công trước khi ghi nhận nghiệp vụ này là đã xử lý.");
+      return;
+    }
     if (!orderResolutionSummary.trim() || !orderResolutionMemberMessage.trim()) {
       setOrderResolutionError("Vui lòng nhập kết quả thực tế và nội dung thông báo cho thành viên."); return;
     }
