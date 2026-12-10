@@ -15,7 +15,7 @@
 | Lệnh rút tiền | Cho phép chọn **tất cả lệnh rút tiền**, không lọc theo trạng thái. Nội dung và hành động Admin hiển thị tùy trạng thái thực tế. |
 | Quyền thao tác Admin | **Conditional**: chỉ hiển thị hành động phù hợp với loại yêu cầu, trạng thái nghiệp vụ và quyền của Admin. |
 | Đổi trả | **Existing**: chỉ chat về sự cố của yêu cầu đổi trả đã tồn tại. Tạo yêu cầu đổi trả mới phải đi qua phân hệ Đổi trả. |
-| Phối hợp Admin | **Assign**: mọi yêu cầu do Admin xử lý chung; có thể thêm Admin phối hợp hoặc bàn giao cho Admin khác. Không có phân tuyến/phòng ban riêng. Ticket, nội dung chat và lịch sử luôn được giữ nguyên. |
+| Phối hợp Admin | **Assign**: mọi yêu cầu do Admin xử lý chung; có thể thêm Admin phối hợp hoặc bàn giao cho Admin khác. Không có phân tuyến/nhóm riêng riêng. Ticket, nội dung chat và lịch sử luôn được giữ nguyên. |
 
 Các quy tắc trên là quyết định đã duyệt, không phải đề xuất mặc định.
 
@@ -33,7 +33,7 @@ Các quy tắc trên là quyết định đã duyệt, không phải đề xuấ
 2. Admin có thể tra cứu nhanh trong chat hoặc mở phân hệ nghiệp vụ tương ứng để lọc đúng bản ghi.
 3. Hành động nghiệp vụ chỉ xuất hiện khi thỏa đồng thời điều kiện trạng thái và quyền truy cập.
 4. Chat không được tự ý thay thế quy trình hoàn tiền, đổi trả, điều chỉnh số dư, duyệt rút tiền hoặc xử lý hoa hồng.
-5. Admin chịu trách nhiệm xử lý mọi nhóm vấn đề. Khi cần phối hợp, Admin có thể thêm hoặc bàn giao cho Admin khác; không chuyển sang phòng ban riêng. Lịch sử phải được bảo toàn.
+5. Admin chịu trách nhiệm xử lý mọi nhóm vấn đề. Khi cần phối hợp, Admin có thể thêm hoặc bàn giao cho Admin khác; không chuyển sang nhóm riêng riêng. Lịch sử phải được bảo toàn.
 6. Khi vấn đề đã được giải đáp và Member không còn câu hỏi, Admin đánh dấu hoàn tất/đóng ticket. Không xóa lịch sử.
 
 ### 2.3. Bảo toàn dữ liệu và lịch sử
@@ -67,7 +67,7 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - **Bản ghi liên quan:** Chọn đơn hàng có liên quan; danh sách có thể gồm các đơn ở mọi trạng thái nếu chủ đề yêu cầu đối chiếu thông tin.
 - **Nội dung tự điền:** “Tôi muốn kiểm tra thông tin đơn hàng [mã hiển thị]”.
 - **Admin xử lý:** Đối chiếu sản phẩm, số lượng, giá, phí, địa chỉ/ghi chú giao hàng và lịch sử cập nhật. Không tự sửa dữ liệu đơn qua chat nếu việc sửa thuộc phân hệ đơn hàng hoặc cần quyền chuyên biệt.
-- **Chuyển bộ phận:** Nếu cần can thiệp dữ liệu hoặc xử lý vận hành, chuyển ticket cho bộ phận đơn hàng/vận hành.
+- **Phối hợp Admin:** Nếu cần can thiệp dữ liệu hoặc xử lý vận hành, chuyển ticket cho Admin phụ trách đơn hàng/vận hành.
 
 ### 3.2. Thanh toán
 
@@ -85,14 +85,14 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - **Bản ghi liên quan:** Chọn đơn hàng đang chờ xác nhận thanh toán/chưa ghi nhận thanh toán.
 - **Nội dung tự điền:** “Tôi đã thanh toán nhưng đơn hàng [mã hiển thị] chưa được cập nhật”.
 - **Admin xử lý:** Yêu cầu bằng chứng thanh toán; đối chiếu số tiền, thời điểm, mã giao dịch và đơn hàng.
-- **Hành động:** Chỉ xác nhận/cập nhật thanh toán nếu có quyền và hệ thống có thao tác chuyên trách cho phép. Nếu không đủ căn cứ hoặc giao dịch chưa đối soát được, chuyển bộ phận thanh toán.
+- **Hành động:** Chỉ xác nhận/cập nhật thanh toán nếu có quyền và hệ thống có thao tác chuyên trách cho phép. Nếu không đủ căn cứ hoặc giao dịch chưa đối soát được, bàn giao cho Admin phụ trách thanh toán.
 - **Kết thúc:** Thông báo kết quả đối soát và bước tiếp theo; không tự đánh dấu đã thanh toán chỉ dựa trên lời khai.
 
 #### C. Bị trừ tiền nhưng đơn hàng/giao dịch không được ghi nhận
 - **Bản ghi liên quan:** Chọn đơn hàng hoặc giao dịch thanh toán có liên quan; nếu chưa có bản ghi, cho phép gửi yêu cầu kèm thông tin giao dịch/bằng chứng.
 - **Nội dung tự điền:** “Tài khoản thanh toán của tôi đã bị trừ tiền nhưng hệ thống chưa ghi nhận [đơn hàng/giao dịch]”.
 - **Admin xử lý:** Thu thập bằng chứng và đối chiếu trạng thái cổng thanh toán, giao dịch và đơn hàng.
-- **Chuyển bộ phận:** Bắt buộc chuyển bộ phận thanh toán/kỹ thuật nếu cần truy vết callback, giao dịch treo hoặc sai lệch đối soát. Không ghi có/hoàn tiền tùy tiện trong chat.
+- **Phối hợp Admin:** Bắt buộc bàn giao cho Admin phụ trách thanh toán/kỹ thuật nếu cần truy vết callback, giao dịch treo hoặc sai lệch đối soát. Không ghi có/hoàn tiền tùy tiện trong chat.
 
 ### 3.3. Ví thành viên
 
@@ -106,13 +106,13 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - **Bản ghi liên quan:** Có thể chọn giao dịch liên quan; cho phép gửi yêu cầu không có mã giao dịch nếu Member không xác định được.
 - **Nội dung tự điền:** “Số dư ví của tôi có vẻ không chính xác”.
 - **Admin xử lý:** Đối chiếu sổ cái, lịch sử cộng/trừ, giao dịch chờ và các khoản liên quan.
-- **Chuyển bộ phận:** Nếu cần điều chỉnh, chuyển bộ phận tài chính và thực hiện trong phân hệ điều chỉnh tài chính có lý do, người thực hiện và audit log. Không điều chỉnh trực tiếp qua chat.
+- **Phối hợp Admin:** Nếu cần điều chỉnh, bàn giao cho Admin phụ trách tài chính và thực hiện trong phân hệ điều chỉnh tài chính có lý do, người thực hiện và audit log. Không điều chỉnh trực tiếp qua chat.
 
 #### C. Giao dịch ví không rõ nguồn gốc
 - **Bản ghi liên quan:** Chọn giao dịch đáng ngờ.
 - **Nội dung tự điền:** “Tôi không nhận ra giao dịch [mã hiển thị] trên ví”.
 - **Admin xử lý:** Kiểm tra nguồn, loại giao dịch và liên kết nghiệp vụ. Không tiết lộ dữ liệu nhạy cảm của người khác.
-- **Chuyển bộ phận:** Chuyển tài chính/bảo mật khi có dấu hiệu bất thường; hướng dẫn Member bảo vệ tài khoản nếu cần.
+- **Phối hợp Admin:** Chuyển tài chính/bảo mật khi có dấu hiệu bất thường; hướng dẫn Member bảo vệ tài khoản nếu cần.
 
 ### 3.4. Hoa hồng
 
@@ -120,13 +120,13 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - **Bản ghi liên quan:** Chọn đơn hàng hoặc bản ghi hoa hồng liên quan.
 - **Nội dung tự điền:** “Tôi muốn kiểm tra hoa hồng của đơn hàng [mã hiển thị]”.
 - **Admin xử lý:** Kiểm tra điều kiện hưởng, trạng thái đơn, quan hệ giới thiệu và trạng thái ghi nhận hoa hồng.
-- **Kết quả:** Nêu rõ điều kiện nào đã/ chưa thỏa; chuyển bộ phận phụ trách nếu sai lệch dữ liệu.
+- **Kết quả:** Nêu rõ điều kiện nào đã/ chưa thỏa; bàn giao cho Admin phụ trách phụ trách nếu sai lệch dữ liệu.
 
 #### B. Hoa hồng chưa được thanh toán
 - **Bản ghi liên quan:** Chọn bản ghi hoa hồng đã ghi nhận/đang chờ thanh toán hoặc kỳ thanh toán liên quan.
 - **Nội dung tự điền:** “Tôi muốn kiểm tra tình trạng thanh toán hoa hồng [mã/kỳ hiển thị]”.
 - **Admin xử lý:** Kiểm tra trạng thái duyệt, kỳ thanh toán, lịch sử chi trả và lý do chờ.
-- **Chuyển bộ phận:** Chuyển tài chính nếu cần đối soát hoặc xử lý khoản chi.
+- **Phối hợp Admin:** Chuyển tài chính nếu cần đối soát hoặc xử lý khoản chi.
 
 #### C. Số tiền hoa hồng không chính xác
 - **Bản ghi liên quan:** Chọn bản ghi hoa hồng/đơn hàng.
@@ -146,7 +146,7 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - **Bản ghi liên quan:** Chọn lệnh rút tiền ở bất kỳ trạng thái nào; ưu tiên các lệnh đã duyệt/đã đánh dấu hoàn tất để đối chiếu.
 - **Nội dung tự điền:** “Lệnh rút tiền [mã hiển thị] đã được xử lý nhưng tôi chưa nhận được tiền”.
 - **Admin xử lý:** Kiểm tra trạng thái chuyển khoản, mã tham chiếu, thời điểm, thông tin người nhận đã che một phần và bằng chứng chi trả.
-- **Chuyển bộ phận:** Chuyển tài chính/kế toán nếu cần tra soát ngân hàng. Không yêu cầu Member gửi mật khẩu, OTP hoặc mã xác thực.
+- **Phối hợp Admin:** Chuyển tài chính/kế toán nếu cần tra soát ngân hàng. Không yêu cầu Member gửi mật khẩu, OTP hoặc mã xác thực.
 
 #### C. Lệnh rút tiền bị từ chối
 - **Bản ghi liên quan:** Chọn lệnh rút tiền bị từ chối; bộ chọn vẫn tuân thủ quy tắc cho phép xem tất cả lệnh rút tiền.
@@ -185,7 +185,7 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - **Bản ghi liên quan:** Chọn bản ghi giới thiệu nếu có; cho phép gửi yêu cầu không có bản ghi.
 - **Nội dung tự điền:** “Thành viên tôi giới thiệu chưa được ghi nhận”.
 - **Admin xử lý:** Đối chiếu mã giới thiệu, thời điểm đăng ký và quan hệ liên kết.
-- **Chuyển bộ phận:** Chuyển kỹ thuật/vận hành nếu lỗi liên kết hoặc dữ liệu đăng ký.
+- **Phối hợp Admin:** Chuyển kỹ thuật/vận hành nếu lỗi liên kết hoặc dữ liệu đăng ký.
 
 #### C. Quyền lợi giới thiệu chưa chính xác
 - **Bản ghi liên quan:** Chọn quyền lợi/hoa hồng/ giao dịch liên quan nếu có.
@@ -222,13 +222,13 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - **Bản ghi liên quan:** Bắt buộc chọn yêu cầu đổi trả hiện hữu.
 - **Nội dung tự điền:** “Tôi muốn khiếu nại kết quả xử lý yêu cầu đổi trả [mã hiển thị]”.
 - **Admin xử lý:** Kiểm tra lý do từ chối, bằng chứng, lịch sử thao tác và chính sách áp dụng.
-- **Chuyển bộ phận:** Chuyển người/bộ phận phụ trách Đổi trả để rà soát. Chat không tự thay đổi quyết định hoặc phát sinh hoàn tiền.
+- **Phối hợp Admin:** Chuyển người/Admin phụ trách phụ trách Đổi trả để rà soát. Chat không tự thay đổi quyết định hoặc phát sinh hoàn tiền.
 
 #### C. Vấn đề trong quá trình đổi trả
 - **Bản ghi liên quan:** Bắt buộc chọn yêu cầu đổi trả hiện hữu.
 - **Nội dung tự điền:** “Tôi đang gặp vấn đề với yêu cầu đổi trả [mã hiển thị]”.
 - **Admin xử lý:** Kiểm tra tiến trình nhận hàng hoàn, vận chuyển, kiểm tra sản phẩm và hoàn tiền/đổi hàng theo trạng thái.
-- **Chuyển bộ phận:** Chuyển đúng bộ phận đang phụ trách công đoạn bị vướng.
+- **Phối hợp Admin:** Chuyển đúng Admin phụ trách đang xử lý công đoạn bị vướng.
 
 **Quy tắc loại trừ:** Nếu Member chưa tạo yêu cầu đổi trả, giao diện không mở form chat cho yêu cầu đổi trả mới. Chỉ hiển thị hướng dẫn và liên kết đến phân hệ Đổi trả. Đơn đã giao khi chọn ở luồng đơn hàng cũng phải được hướng dẫn sang phân hệ này.
 
@@ -243,21 +243,21 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - **Bản ghi liên quan:** Không bắt buộc; có thể chọn đơn/giao dịch liên quan.
 - **Nội dung tự điền:** “Tôi gặp lỗi khi sử dụng hệ thống”.
 - **Thông tin cần thu thập:** Màn hình/chức năng gặp lỗi, mô tả thao tác, thời điểm, ảnh/video lỗi và thiết bị/trình duyệt nếu cần.
-- **Chuyển bộ phận:** Chuyển kỹ thuật khi lỗi cần kiểm tra log hoặc sửa hệ thống.
+- **Phối hợp Admin:** Chuyển kỹ thuật khi lỗi cần kiểm tra log hoặc sửa hệ thống.
 
 #### C. Vấn đề chưa được phân loại
 - **Bản ghi liên quan:** Không bắt buộc.
 - **Nội dung tự điền:** “Vấn đề của tôi chưa nằm trong các danh mục trên”.
-- **Admin xử lý:** Xác định nhóm nghiệp vụ sau khi tiếp nhận; cập nhật phân loại nội bộ và chuyển bộ phận phù hợp nếu cần.
+- **Admin xử lý:** Xác định nhóm nghiệp vụ sau khi tiếp nhận; cập nhật phân loại nội bộ và bàn giao cho Admin phụ trách phù hợp nếu cần.
 
-## 4. Quy tắc chuyển bộ phận và phân công
+## 4. Quy tắc bàn giao cho Admin phụ trách và phân công
 
-1. Admin chọn bộ phận/người nhận phù hợp với loại vấn đề.
+1. Admin chọn Admin nhận phù hợp với loại vấn đề.
 2. Khi chuyển, ticket giữ nguyên ID, Member, bản ghi nghiệp vụ liên quan, tệp đính kèm, toàn bộ tin nhắn và lịch sử thao tác.
-3. Ghi nhận người chuyển, người/bộ phận nhận, thời điểm và lý do chuyển.
-4. Ticket chuyển thành trạng thái chờ tiếp nhận/đang chờ bộ phận mới theo mô hình trạng thái hiện có.
+3. Ghi nhận người chuyển, Admin nhận, thời điểm và lý do chuyển.
+4. Ticket giữ nguyên lịch sử và chuyển người phụ trách sang Admin tiếp nhận; không tạo nhóm riêng hoặc luồng chuyển nhóm riêng.
 5. Admin cũ không còn là người phụ trách chính sau khi chuyển, nhưng vẫn có thể xem lịch sử theo quyền.
-6. Nếu không có bộ phận phù hợp hoặc chuyển thất bại, ticket không được mất phân công âm thầm; phải giữ trạng thái hiện tại và báo lỗi rõ ràng.
+6. Nếu không có Admin tiếp nhận phù hợp hoặc bàn giao thất bại, ticket không được mất phân công âm thầm; phải giữ trạng thái hiện tại và báo lỗi rõ ràng.
 7. Ticket chưa phân công phải hiển thị trong hàng đợi phù hợp để Admin có quyền tiếp nhận.
 
 ## 5. Quy tắc hành động có điều kiện cho Admin
@@ -265,7 +265,7 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - Không dùng một bộ nút hành động cố định cho mọi ticket.
 - Mỗi hành động phải kiểm tra tối thiểu: loại ticket, trạng thái bản ghi nghiệp vụ, trạng thái ticket, quyền/role của Admin và điều kiện nghiệp vụ phía backend.
 - Ẩn hoặc vô hiệu hóa hành động không hợp lệ; backend vẫn phải xác thực lại, không chỉ dựa vào việc ẩn nút trên giao diện.
-- Chat được phép tra cứu, giải thích, yêu cầu bổ sung bằng chứng, chuyển bộ phận, đánh dấu chờ Member và hoàn tất ticket.
+- Chat được phép tra cứu, giải thích, yêu cầu bổ sung bằng chứng, bàn giao cho Admin phụ trách, đánh dấu chờ Member và hoàn tất ticket.
 - Những thao tác như hoàn tiền, duyệt đổi trả, điều chỉnh số dư, thay đổi số tiền hoa hồng, duyệt/từ chối rút tiền hoặc ghi có nạp tiền phải đi qua phân hệ nghiệp vụ chuyên trách và quyền tương ứng. Riêng luồng nạp tiền trong 24 giờ có thể cung cấp thao tác ghi có/từ chối theo quyết định đã duyệt, nhưng phải dùng chức năng thanh toán có kiểm soát và lưu vết.
 
 ## 6. Quy tắc bằng chứng và an toàn
@@ -280,7 +280,7 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 
 1. Admin tóm tắt kết quả và hướng xử lý đã cung cấp.
 2. Nếu cần Member bổ sung ảnh/chứng từ/thông tin, ticket ở trạng thái chờ Member, chưa đóng.
-3. Nếu đã chuyển bộ phận, ticket ở trạng thái chờ tiếp nhận/đang xử lý bởi bộ phận mới.
+3. Nếu đã bàn giao cho Admin phụ trách, ticket ở trạng thái chờ tiếp nhận/đang xử lý bởi Admin phụ trách mới.
 4. Nếu đã giải quyết và Member không còn câu hỏi, Admin đánh dấu hoàn tất/đóng.
 5. Ticket hoàn tất được thu gọn trong giao diện danh sách; không xóa nội dung hoặc lịch sử.
 6. Vấn đề mới phát sinh ở thời điểm khác nên tạo ticket mới thay vì nối vào một ticket cũ đã hoàn tất.
@@ -293,7 +293,7 @@ Mỗi nhóm dưới đây có ba chủ đề. Tên chủ đề là nhãn nghiệ
 - Đơn đã giao không thể tạo ticket theo dõi tiến trình; Member được hướng dẫn sang luồng vấn đề sau nhận hàng/Đổi trả.
 - Không thể tạo yêu cầu đổi trả mới qua chat; ticket đổi trả chỉ yêu cầu chọn hồ sơ đổi trả hiện hữu.
 - Hành động Admin thay đổi theo loại vấn đề, trạng thái và quyền; backend từ chối thao tác trái quy tắc dù gọi API trực tiếp.
-- Chuyển bộ phận không làm mất ticket, tin nhắn, tệp hoặc lịch sử.
+- Phối hợp Admin không làm mất ticket, tin nhắn, tệp hoặc lịch sử.
 - Ticket hoàn tất được thu gọn nhưng vẫn mở xem được lịch sử.
 - Không có thao tác tài chính/đổi trả chuyên trách nào bị thực hiện âm thầm từ chat.
 - Nội dung hiển thị cho Member không để lộ ID nội bộ, thông tin nhạy cảm hoặc dữ liệu của Member khác.
