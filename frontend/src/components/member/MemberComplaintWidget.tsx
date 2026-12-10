@@ -149,6 +149,11 @@ function getErrorMessage(error: unknown): string {
         COMPLAINT_ATTACHMENT_DOWNLOAD_FAILED: "Không thể tải tệp đính kèm.",
         COMPLAINT_REFERENCE_NOT_OWNED: "Bản ghi tham chiếu không thuộc tài khoản của bạn. Vui lòng chọn lại từ danh sách.",
         COMPLAINT_CONTEXT_FETCH_FAILED: "Không thể tải dữ liệu nghiệp vụ liên quan.",
+        COMPLAINT_REFERENCE_REQUIRED: "Vui lòng chọn bản ghi nghiệp vụ liên quan trước khi gửi yêu cầu.",
+        COMPLAINT_RETURN_REFERENCE_REQUIRED: "Bạn cần có yêu cầu đổi trả đã tạo trước khi gửi yêu cầu hỗ trợ.",
+        COMPLAINT_TOPUP_OUTSIDE_SUPPORT_WINDOW: "Luồng hỗ trợ nạp tiền chỉ áp dụng cho lệnh đang chờ được tạo trong 24 giờ gần nhất.",
+        COMPLAINT_ORDER_ALREADY_DELIVERED: "Đơn hàng đã giao. Vui lòng chọn chủ đề Vấn đề khi nhận hàng.",
+        COMPLAINT_ORDER_NOT_DELIVERED: "Chủ đề này chỉ áp dụng cho đơn hàng đã giao thành công.",
     };
 
     return messages[error.message] ?? error.message;
