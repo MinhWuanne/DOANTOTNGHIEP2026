@@ -167,7 +167,7 @@ export class ComplaintService {
 
         const subject = input.subject?.trim();
         const content = input.content?.trim();
-        const allowedDetailKeys = ["reference", "amount", "occurredAt", "requestedResolution", "description"];
+        const allowedDetailKeys = ["reference", "referenceLabel", "amount", "occurredAt", "requestedResolution", "description"];
         const details = Object.fromEntries(
             Object.entries(input.details ?? {})
                 .filter(([key, value]) => allowedDetailKeys.includes(key) && typeof value === "string")
