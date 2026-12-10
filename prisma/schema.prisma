@@ -765,6 +765,7 @@ model Complaint {
 
   category         ComplaintCategory
   subject          String            @db.VarChar(200)
+  details          Json?
   status           ComplaintStatus   @default(PENDING)
   resolutionReason String?           @db.Text
 
