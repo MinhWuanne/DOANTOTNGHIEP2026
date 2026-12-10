@@ -2241,7 +2241,7 @@ export class ComplaintService {
                 const details = complaint.details && typeof complaint.details === "object" && !Array.isArray(complaint.details)
                     ? complaint.details as Record<string, unknown>
                     : {};
-                const reference = typeof details.reference === "string" && /^[1-9]\\d*$/.test(details.reference)
+                const reference = typeof details.reference === "string" && /^[1-9]\d*$/.test(details.reference)
                     ? BigInt(details.reference)
                     : null;
 
