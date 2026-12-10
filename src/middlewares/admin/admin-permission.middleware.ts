@@ -11,6 +11,7 @@ export const ADMIN_PERMISSION_GROUPS = {
   PAYMENTS: ["VIEW", "APPROVE"],
   COMMISSIONS: ["VIEW", "APPROVE"],
   WALLETS: ["VIEW", "UPDATE", "APPROVE"],
+  LOYALTY: ["VIEW", "UPDATE"],
   WITHDRAWALS: ["VIEW", "APPROVE"],
   RETURNS: ["VIEW", "UPDATE", "APPROVE"],
   SUPPORT: ["VIEW", "CREATE", "UPDATE", "APPROVE"],
@@ -53,6 +54,7 @@ function getPermissionForRequest(request: FastifyRequest): string | null {
     "payment-instructions": "PAYMENTS",
     commissions: "COMMISSIONS",
     wallets: "WALLETS",
+    loyalty: "LOYALTY",
     "financial-adjustments": "WALLETS",
     withdrawals: "WITHDRAWALS",
     returns: "RETURNS",
@@ -73,7 +75,7 @@ function getPermissionForRequest(request: FastifyRequest): string | null {
   const approvalGroups = ["ORDERS", "PAYMENTS", "COMMISSIONS", "WITHDRAWALS", "RETURNS", "INVENTORY", "SUPPORT"];
   if (approvalAction && approvalGroups.includes(group)) action = "APPROVE";
   else if (method === "POST" && ["ORDERS", "PAYMENTS", "COMMISSIONS", "WITHDRAWALS", "RETURNS"].includes(group)) action = "APPROVE";
-  else if (method === "POST") action = group === "WALLETS" ? "UPDATE" : "CREATE";
+  else if (method === "POST") action = ["WALLETS", "LOYALTY"].includes(group) ? "UPDATE" : "CREATE";
   else if (method === "PATCH" || method === "PUT") action = "UPDATE";
   else if (method === "DELETE") action = "DELETE";
 
