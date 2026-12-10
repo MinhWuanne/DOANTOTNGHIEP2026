@@ -680,6 +680,13 @@ export default function MemberComplaintWidget() {
                         )}
 
                         {view === "create" && (
+                            orderCanUseMemberReturns ? (
+                                <div className="member-complaint-self-service-note">
+                                    <strong>Đơn hàng đã được giao thành công</strong>
+                                    <p>Nếu bạn muốn đổi hoặc trả sản phẩm, hãy sử dụng quy trình Đổi trả có sẵn trong tài khoản. Bạn không cần tạo yêu cầu hỗ trợ cho trường hợp này.</p>
+                                    <a href="/member/returns">Đi đến mục Đổi trả →</a>
+                                </div>
+                            ) : (
                             <form
                                 className="member-complaint-create-form"
                                 onSubmit={handleCreateComplaint}
@@ -788,13 +795,6 @@ export default function MemberComplaintWidget() {
                                             <a href="/member/returns">Đi đến mục Đổi trả →</a>
                                         </div>
                                     )}
-                                    {orderCanUseMemberReturns && (
-                                        <div className="member-complaint-self-service-note">
-                                            <strong>Đơn hàng đã được giao thành công</strong>
-                                            <p>Nếu bạn muốn đổi hoặc trả sản phẩm, hãy sử dụng quy trình Đổi trả có sẵn trong tài khoản. Yêu cầu này không cần mở cuộc trò chuyện hỗ trợ.</p>
-                                            <a href="/member/returns">Đi đến mục Đổi trả →</a>
-                                        </div>
-                                    )}
                                     {reference && (
                                         <div className="member-complaint-reference-summary">
                                             <span>Thông tin đã chọn</span>
@@ -834,12 +834,13 @@ export default function MemberComplaintWidget() {
                                     <button
                                         type="submit"
                                         className="member-complaint-primary-button"
-                                        disabled={isSubmitting || orderCanUseMemberReturns}
+                                        disabled={isSubmitting}
                                     >
-                                        {orderCanUseMemberReturns ? "Sử dụng mục Đổi trả" : isSubmitting ? "Đang gửi..." : "Gửi yêu cầu hỗ trợ"}
+                                        {isSubmitting ? "Đang gửi..." : "Gửi yêu cầu hỗ trợ"}
                                     </button>
                                 </div>
                             </form>
+                            )
                         )}
 
                         {view === "detail" && selectedComplaint && (
