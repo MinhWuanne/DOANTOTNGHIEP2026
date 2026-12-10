@@ -2040,3 +2040,230 @@
     min-height: 0;
   }
 }
+
+
+/* =========================================================
+   MEMBER 360 — PROFILE ACTIONS & EDITORIAL FORM
+========================================================= */
+
+.admin-member-drawer .admin-drawer-header {
+  background: #fff;
+  border-bottom: 1px solid #ece9e2;
+}
+
+.admin-member-drawer .admin-drawer-eyebrow {
+  color: #9a835e;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+
+.admin-member-drawer .admin-drawer-header h2 {
+  margin-top: 5px;
+  color: #171717;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+
+.admin-member-drawer .admin-member-overview {
+  align-items: center;
+  padding: 19px;
+  background: linear-gradient(135deg, #fbfaf7 0%, #f4f1ea 100%);
+  border: 1px solid #e9e3d8;
+  border-radius: 13px;
+}
+
+.admin-member-drawer .admin-member-avatar {
+  width: 48px;
+  height: 48px;
+  flex-basis: 48px;
+  border: 1px solid #e3d9c7;
+  background: #fff;
+  color: #8a7049;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.admin-member-drawer .admin-member-overview-main > strong {
+  color: #171717;
+  font-size: 16px;
+  letter-spacing: -.02em;
+}
+
+.admin-member-profile-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.admin-member-profile-actions > span {
+  color: #8a8a83;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.admin-member-profile-actions .admin-button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-color: #ded7ca;
+  border-radius: 7px;
+  color: #65543a;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-member-edit-overlay {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(20 20 18 / 42%);
+  backdrop-filter: blur(4px);
+}
+
+.admin-member-edit-modal {
+  display: flex;
+  width: min(100%, 480px);
+  flex-direction: column;
+  gap: 16px;
+  padding: 25px;
+  border: 1px solid #e9e3d8;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 18%);
+}
+
+.admin-member-edit-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 5px;
+}
+
+.admin-member-edit-heading > div > span {
+  color: #9a835e;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+
+.admin-member-edit-heading h3 {
+  margin: 7px 0 5px;
+  color: #171717;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+
+.admin-member-edit-heading p {
+  margin: 0;
+  color: #858585;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-member-edit-heading > button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border: 1px solid #e9e6df;
+  border-radius: 8px;
+  background: #fff;
+  color: #666;
+  cursor: pointer;
+  font-size: 21px;
+}
+
+.admin-member-edit-modal > label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #56564f;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-member-edit-modal > label input {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid #e5e1d9;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #242424;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.admin-member-edit-modal > label input:focus {
+  border-color: #b59b70;
+  box-shadow: 0 0 0 3px rgb(181 155 112 / 13%);
+}
+
+.admin-member-edit-error {
+  padding: 10px 12px;
+  border: 1px solid #f0caca;
+  border-radius: 8px;
+  background: #fff7f7;
+  color: #a33d3d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-member-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding-top: 5px;
+}
+
+.admin-member-edit-actions .admin-button {
+  min-height: 39px;
+  padding: 0 15px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-member-edit-actions .admin-button-primary {
+  border-color: #171717;
+  background: #171717;
+  color: #fff;
+}
+
+.admin-member-edit-actions .admin-button-primary:hover:not(:disabled) {
+  background: #37332d;
+}
+
+@media (max-width: 520px) {
+  .admin-member-edit-overlay {
+    align-items: end;
+    padding: 10px;
+  }
+
+  .admin-member-edit-modal {
+    padding: 20px 17px;
+    border-radius: 14px;
+  }
+
+  .admin-member-profile-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-member-profile-actions .admin-button {
+    width: 100%;
+  }
+}
