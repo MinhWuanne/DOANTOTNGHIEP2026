@@ -300,6 +300,7 @@ export class CommissionService {
           id: true,
           status: true,
           paymentStatus: true,
+          commissionEligibleAt: true,
           commissionReviewUntil: true,
         },
       });
@@ -310,6 +311,9 @@ export class CommissionService {
       }
       if (order.paymentStatus !== PaymentStatus.PAID) {
         throw new Error("COMMISSION_ORDER_NOT_PAID");
+      }
+      if (!order.commissionEligibleAt) {
+        throw new Error("COMMISSION_ORDER_NOT_ELIGIBLE");
       }
       if (
         order.commissionReviewUntil &&
@@ -401,6 +405,7 @@ export class CommissionService {
                 id: true,
                 status: true,
                 paymentStatus: true,
+                commissionEligibleAt: true,
                 commissionReviewUntil: true,
               },
             }),
@@ -427,6 +432,7 @@ export class CommissionService {
           const valid =
             order.status === OrderStatus.DELIVERED &&
             order.paymentStatus === PaymentStatus.PAID &&
+            Boolean(order.commissionEligibleAt) &&
             !pendingReturn;
 
           if (valid) {
