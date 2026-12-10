@@ -2215,6 +2215,9 @@ export class ComplaintService {
             select: { id: true, status: true, orderNumber: true },
         });
         if (!order) throw new Error("COMPLAINT_ORDER_NOT_FOUND");
+        if (order.status === OrderStatus.SHIPPING && nextStatus === OrderStatus.CANCELLED) {
+            throw new Error("COMPLAINT_ORDER_CANCELLATION_REQUIRES_CARRIER_RETURN");
+        }
         const updated = await orderService.updateOrderStatus(order.id, nextStatus as OrderStatus);
         await prisma.complaintHistory.create({
             data: {
