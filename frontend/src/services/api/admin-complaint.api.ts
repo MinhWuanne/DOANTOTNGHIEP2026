@@ -253,6 +253,21 @@ export async function assignAdminToComplaint(
   );
 }
 
+export async function unassignAdminFromComplaint(
+  accessToken: string,
+  complaintId: string,
+  adminId: string,
+): Promise<{ success: boolean }> {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/assignments/${encodeURIComponent(adminId)}`,
+    {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
+  return parseResponse<{ success: boolean }>(response, "COMPLAINT_UNASSIGN_FAILED");
+}
+
 export async function getActiveAdmins(
   accessToken: string,
 ): Promise<ActiveAdminOption[]> {
