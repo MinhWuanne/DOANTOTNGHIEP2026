@@ -33,7 +33,7 @@ Các quy tắc trên là quyết định đã duyệt, không phải đề xuấ
 2. Admin có thể tra cứu nhanh trong chat hoặc mở phân hệ nghiệp vụ tương ứng để lọc đúng bản ghi.
 3. Hành động nghiệp vụ chỉ xuất hiện khi thỏa đồng thời điều kiện trạng thái và quyền truy cập.
 4. Chat không được tự ý thay thế quy trình hoàn tiền, đổi trả, điều chỉnh số dư, duyệt rút tiền hoặc xử lý hoa hồng.
-5. Admin chịu trách nhiệm xử lý mọi nhóm vấn đề. Khi cần phối hợp, Admin có thể thêm hoặc bàn giao cho Admin khác; không chuyển sang nhóm riêng. Lịch sử phải được bảo toàn.
+5. Admin chịu trách nhiệm xử lý mọi nhóm vấn đề. Khi cần phối hợp, Admin có thể thêm hoặc bàn giao cho Admin khác; không có nhóm nghiệp vụ riêng. Lịch sử phải được bảo toàn.
 6. Khi vấn đề đã được giải đáp và Member không còn câu hỏi, Admin đánh dấu hoàn tất/đóng ticket. Không xóa lịch sử.
 
 ### 2.3. Bảo toàn dữ liệu và lịch sử
