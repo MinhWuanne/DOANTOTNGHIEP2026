@@ -1247,7 +1247,7 @@ function AdminMemberSupportPage() {
                       ))}
                   </select>
                   {topUpTransactionsLoading && <small>Đang tải giao dịch ngân hàng...</small>}
-                  {!topUpTransactionsLoading && pendingTopUpTransactions.filter((transaction) => Boolean(selectedComplaint.details?.referenceCode) && transaction.description?.trim() === selectedComplaint.details.referenceCode).length === 0 && (
+                  {!topUpTransactionsLoading && pendingTopUpTransactions.filter((transaction) => Boolean(selectedComplaint.details?.referenceCode) && transaction.description?.trim() === selectedComplaint.details?.referenceCode).length === 0 && (
                     <small>Chưa tìm thấy giao dịch chưa đối soát có nội dung chuyển khoản trùng khớp. Không thể cộng tiền nếu chưa xác minh được giao dịch thực tế.</small>
                   )}
                   <textarea
