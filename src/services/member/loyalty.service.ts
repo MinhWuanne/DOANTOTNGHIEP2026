@@ -240,7 +240,7 @@ export class LoyaltyService {
     }
   }
 
-  async adjustPoints(accountId: bigint | number, delta: number, reason: string) {
+  async adjustPoints(accountId: bigint | number, delta: number, reason: string, adminId?: string | number) {
     if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 100_000) {
       throw new Error("INVALID_POINTS_ADJUSTMENT");
     }
@@ -272,6 +272,7 @@ export class LoyaltyService {
         data: {
           pointsAccountId: account.id,
           type: PointsTransactionType.ADJUSTMENT,
+          createdByAdminId: adminId === undefined ? null : BigInt(adminId),
           pointsDelta: delta,
           balanceBefore,
           balanceAfter: after,
