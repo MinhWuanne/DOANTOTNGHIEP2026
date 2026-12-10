@@ -456,6 +456,32 @@ function AdminMemberSupportPage() {
         setWalletAdjustmentStatus("");
         setWalletAdjustmentReason(detail.account.platform === "FRANCHISE" ? "FRANCHISE_COMPLAINT" : "MEMBER_COMPLAINT");
       }
+      setCommissionActionError("");
+      setWithdrawalActionError("");
+      setWithdrawalRejectNote("");
+      if (detail.category === "COMMISSION" && detail.details?.reference) {
+        try {
+          const commission = await getAdminCommissionById(accessToken, detail.details.reference);
+          setCommissionActionStatus(commission.status);
+        } catch (commissionError) {
+          setCommissionActionStatus("");
+          setCommissionActionError(commissionError instanceof Error ? commissionError.message : "Không thể tải trạng thái hoa hồng.");
+        }
+      } else {
+        setCommissionActionStatus("");
+      }
+      if (detail.category === "WITHDRAWAL" && detail.details?.reference) {
+        try {
+          const withdrawal = await getAdminWithdrawalById(accessToken, detail.details.reference);
+          setWithdrawalActionStatus(withdrawal.status);
+        } catch (withdrawalError) {
+          setWithdrawalActionStatus("");
+          setWithdrawalActionError(withdrawalError instanceof Error ? withdrawalError.message : "Không thể tải trạng thái rút tiền.");
+        }
+      } else {
+        setWithdrawalActionStatus("");
+      }
+
       if (detail.category === "PAYMENT" && detail.subject === "Kiểm tra nạp tiền" && detail.details?.reference) {
         setTopUpTransactionsLoading(true);
         try {
