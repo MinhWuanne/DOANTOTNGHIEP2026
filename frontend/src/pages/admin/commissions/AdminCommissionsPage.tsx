@@ -648,7 +648,8 @@ function AdminCommissionsPage() {
                         Đang có yêu cầu đổi trả
                       </span>
                     ) : commission.order.status !== "DELIVERED" ||
-                      commission.order.paymentStatus !== "PAID" ? (
+                      commission.order.paymentStatus !== "PAID" ||
+                      !commission.order.commissionEligibleAt ? (
                       <span className="admin-commission-action-muted">
                         Chờ giao hàng và thanh toán
                       </span>
