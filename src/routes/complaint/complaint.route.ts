@@ -472,7 +472,7 @@ export async function complaintRoutes(
     async (request, reply) => {
       try {
         const params = request.params as { id: string; adminId: string };
-        if (!/^[1-9]\\d*$/.test(params.id) || !/^[1-9]\\d*$/.test(params.adminId)) {
+        if (!/^[1-9]\d*$/.test(params.id) || !/^[1-9]\d*$/.test(params.adminId)) {
           return reply.code(400).send({ success: false, error: "COMPLAINT_INVALID_ID" });
         }
         const auth = request.adminAuth!;
