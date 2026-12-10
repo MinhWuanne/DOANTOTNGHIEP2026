@@ -46,6 +46,7 @@ export interface AdminCommission {
       | "ONLINE";
     totalAmount: string;
     commissionEligibleAt: string | null;
+    commissionReviewUntil: string | null;
   };
 
   rule: {
