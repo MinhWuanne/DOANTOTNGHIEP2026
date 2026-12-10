@@ -1153,14 +1153,14 @@ export default function MemberComplaintWidget() {
                                     </p>
                                 </div>
 
-                                {selectedComplaint.resolutionReason && (
+                                {selectedComplaint.resolutionReason && !(selectedComplaint.category === "ORDER" && selectedComplaint.histories.some((history) => history.action === "ORDER_RESOLUTION_RECORDED")) && (
                                     <div className="member-complaint-resolution">
                                         <strong>Thông tin xử lý</strong>
                                         <p>{selectedComplaint.resolutionReason}</p>
                                     </div>
                                 )}
 
-                                {selectedComplaint.category === "ORDER" && selectedComplaint.histories.filter((history) => history.action === "ORDER_RESOLUTION_RECORDED").map((history, index) => {
+                                {selectedComplaint.category === "ORDER" && [...selectedComplaint.histories].filter((history) => history.action === "ORDER_RESOLUTION_RECORDED").reverse().map((history, index) => {
                                     const resolution = parseOrderResolutionRecord(history.newValue);
                                     if (!resolution) return null;
                                     return (
