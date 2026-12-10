@@ -57,11 +57,19 @@ export class PaymentService {
         status: true,
         paymentStatus: true,
         paymentMethod: true,
+        commissionReviewUntil: true,
       },
     });
 
     if (!order) {
       throw new Error("ORDER_NOT_FOUND");
+    }
+
+    if (
+      order.commissionReviewUntil &&
+      order.commissionReviewUntil.getTime() > Date.now()
+    ) {
+      throw new Error("ORDER_COMMISSION_REVIEW_LOCKED");
     }
 
     if (
