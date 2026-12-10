@@ -2301,13 +2301,18 @@ function AdminMemberSupportPage() {
                     try {
                       const adjustment = JSON.parse(history.newValue) as {
                         ticketCode?: string; direction?: string; amount?: string; reason?: string;
-                        note?: string | null; status?: string; balanceBefore?: string; balanceAfter?: string;
+                        note?: string | null; status?: string; expiresAt?: string; balanceBefore?: string; balanceAfter?: string;
                       };
+                      const completed = selectedComplaint.histories.some((entry) =>
+                        entry.action === "WALLET_ADJUSTMENT_COMPLETED" &&
+                        !!entry.newValue?.includes(adjustment.ticketCode ?? ""),
+                      );
+                      const expired = !completed && !!adjustment.expiresAt && new Date(adjustment.expiresAt).getTime() <= Date.now();
                       return (
                         <article className="admin-support-order-resolution-record" key={history.createdAt + "-" + index}>
                           <div className="admin-support-order-resolution-record-top">
                             <strong>{history.action === "WALLET_ADJUSTMENT_COMPLETED" ? "Đã thực hiện điều chỉnh ví" : "Đã tạo phiếu điều chỉnh ví"}</strong>
-                            <span>{adjustment.status === "COMPLETED" ? "Đã xác nhận" : "Chờ xác nhận"}</span>
+                            <span>{completed ? "Đã xác nhận" : expired ? "Đã hết hạn" : "Chờ xác nhận"}</span>
                           </div>
                           <p>{adjustment.direction === "CREDIT" ? "Cộng" : "Trừ"} {Number(adjustment.amount ?? 0).toLocaleString("vi-VN")} VNĐ · Mã {adjustment.ticketCode ?? "—"}</p>
                           {adjustment.balanceBefore !== undefined && adjustment.balanceAfter !== undefined && (
