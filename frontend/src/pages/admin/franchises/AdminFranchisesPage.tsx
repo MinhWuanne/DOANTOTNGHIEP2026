@@ -1898,7 +1898,7 @@ function AdminFranchisesPage() {
                   {franchiseWalletTransactions.map((item) => (
                     <div className="admin-franchise-360-item" key={item.id}>
                       <div className="admin-franchise-360-item-head">
-                        <strong>{item.type.replaceAll("_", " ")}</strong>
+                        <strong>{item.type.replace(/_/g, " ")}</strong>
                         <strong>{formatCurrency(item.amount)}</strong>
                       </div>
                       <div className="admin-franchise-360-meta">
