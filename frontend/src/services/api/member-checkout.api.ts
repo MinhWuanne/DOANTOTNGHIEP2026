@@ -125,6 +125,7 @@ export interface MemberOrderItem {
     id: string | number;
     name: string;
     sku: string;
+    status?: string;
   } | null;
 }
 
@@ -139,6 +140,15 @@ export interface MemberOrder {
   discount: string | number;
   totalAmount: string | number;
   createdAt: string;
+  updatedAt?: string;
+  confirmedAt?: string | null;
+  processingAt?: string | null;
+  shippingAt?: string | null;
+  shippedAt?: string | null;
+  estimatedDeliveryAt?: string | null;
+  deliveredAt?: string | null;
+  customerReceivedAt?: string | null;
+  address?: { receiverName: string; phone: string; addressLine: string; ward?: string | null; district?: string | null; province: string } | null;
   items: MemberOrderItem[];
 
   commissionTransactions?: {
@@ -169,3 +179,18 @@ export async function getMyMemberOrders(): Promise<MemberOrder[]> {
   return data.data as MemberOrder[];
 }
 
+
+
+export async function getMemberOrderById(orderId: string | number): Promise<MemberOrder> {
+  const accessToken = getAccessToken("MEMBER");
+  if (!accessToken) throw new Error("AUTHORIZATION_REQUIRED");
+  const response = await fetch(`${API_BASE_URL}/orders/${encodeURIComponent(String(orderId))}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  const data = await response.json();
+  if (!response.ok || data?.success !== true) {
+    throw new Error(data?.error ?? "GET_MEMBER_ORDER_DETAIL_FAILED");
+  }
+  return data.data as MemberOrder;
+}
