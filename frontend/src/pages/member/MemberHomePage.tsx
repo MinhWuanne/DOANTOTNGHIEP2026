@@ -811,8 +811,7 @@ function MemberHomePage() {
                       <div>
                         <h3>Thông tin tài khoản</h3>
                         <p>
-                          Họ tên có thể chỉnh sửa. Email và số điện thoại
-                          hiện chỉ hỗ trợ xem.
+                          Họ tên có thể chỉnh sửa. Email và số điện thoại chỉ hiển thị; thay đổi thông tin liên hệ cần bước xác minh bảo mật.
                         </p>
                       </div>
 
@@ -1230,10 +1229,11 @@ function MemberHomePage() {
                                   }}
                                   disabled={
                                     deletingAddressId !== null ||
+                                    updatingDefaultAddressId !== null ||
                                     isLoadingAddresses
                                   }
                                 >
-                                  Đặt mặc định
+                                  {updatingDefaultAddressId === address.id ? "Đang cập nhật..." : "Đặt mặc định"}
                                 </button>
                               )}
 
@@ -1460,7 +1460,7 @@ function MemberHomePage() {
                                 { key: "SHIPPING", label: "Đang giao", date: order.shippedAt ?? order.shippingAt, done: ["SHIPPING", "SHIPPED", "DELIVERED"].includes(order.status) },
                                 { key: "DELIVERED", label: "Đã giao", date: order.deliveredAt, done: ["DELIVERED", "COMPLETED"].includes(order.status) },
                               ].map((step) => <div className={`member-order-timeline-step ${step.done ? "is-complete" : ""}`} key={step.key}><span className="member-order-timeline-dot" /><div><strong>{step.label}</strong><small>{step.date ? formatDateTime(step.date) : "Chưa có cập nhật"}</small></div></div>)}
-                            </div>{order.estimatedDeliveryAt && !["DELIVERED", "COMPLETED"].includes(order.status) && <p className="member-order-estimated-delivery">Dự kiến giao: {formatDateTime(order.estimatedDeliveryAt)}</p>}</div>
+                            </div>{order.estimatedDeliveryAt && !["DELIVERED", "COMPLETED"].includes(order.status) && <p className="member-order-estimated-delivery">Dự kiến giao: {formatDateTime(order.estimatedDeliveryAt)}</p>}{["CANCELLED", "RETURNED"].includes(order.status) && <p className="member-order-estimated-delivery">{order.status === "CANCELLED" ? "Đơn hàng đã được hủy." : "Đơn hàng đã được hoàn trả."}</p>}</div>
                           </div>}
                           <div className="member-order-card-bottom">
                             <div className="member-order-total">
