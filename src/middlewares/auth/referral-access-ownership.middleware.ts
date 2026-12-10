@@ -31,7 +31,6 @@ id: BigInt(referralId),
 },
 select: {
 sourceAccountId: true,
-targetAccountId: true,
 },
 });
 
