@@ -357,7 +357,6 @@ function AdminMemberSupportPage() {
       );
       setTopUpActionCompleted(true);
       setTopUpActionMessage("Đã xác nhận giao dịch và cộng tiền vào ví thành viên.");
-      await loadComplaintDetail(selectedComplaint.id);
       await loadComplaints();
     } catch (err) {
       setTopUpTransactionsError(err instanceof Error ? err.message : "Không thể xác nhận giao dịch nạp tiền.");
@@ -384,7 +383,6 @@ function AdminMemberSupportPage() {
       await rejectWalletTopUp(accessToken, selectedComplaint.details.reference, reason);
       setTopUpActionCompleted(true);
       setTopUpActionMessage("Đã từ chối lệnh nạp tiền. Lý do đã được lưu vào lịch sử xử lý giao dịch.");
-      await loadComplaintDetail(selectedComplaint.id);
       await loadComplaints();
     } catch (err) {
       setTopUpTransactionsError(err instanceof Error ? err.message : "Không thể từ chối lệnh nạp tiền.");
@@ -542,7 +540,6 @@ function AdminMemberSupportPage() {
         input,
       );
 
-      await loadComplaintDetail(selectedComplaint.id);
       await loadComplaints();
 
       setStatusAction(null);
