@@ -84,6 +84,8 @@ export async function adminPermissionMiddleware(
     return reply.code(401).send({ success: false, error: "ADMIN_AUTHORIZATION_REQUIRED" });
   }
 
+  const pathname = request.url.split("?")[0];
+  if (pathname === "/admin/me/permissions") return;
   if (request.adminAuth.role === AdminRole.SUPER_ADMIN) return;
 
   const requiredPermission = getPermissionForRequest(request);
