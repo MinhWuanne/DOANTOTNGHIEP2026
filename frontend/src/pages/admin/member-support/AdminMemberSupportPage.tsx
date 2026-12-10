@@ -929,7 +929,7 @@ function AdminMemberSupportPage() {
       setStatusSuccess(
         action === "approve" ? "Đã duyệt lệnh rút tiền; lệnh đang chờ chi trả."
           : action === "reject" ? "Đã từ chối lệnh rút tiền và giải phóng số dư đã giữ."
-            : "Đã hoàn tất chi trả; tiền đã được chuyển sang tài khoản ngân hàng thành viên.",
+            : "Đã hoàn tất ghi nhận chi trả trong hệ thống ngân hàng mô phỏng.",
       );
     } catch (err) {
       setWithdrawalActionError(err instanceof Error ? err.message : "Không thể xử lý lệnh rút tiền.");
