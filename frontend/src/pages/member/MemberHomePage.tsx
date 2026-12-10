@@ -31,10 +31,12 @@ import {
 import MemberReturnsPage from "./MemberReturnsPage";
 import MemberWalletPage from "./MemberWalletPage";
 import MemberMembershipPage from "./MemberMembershipPage";
+import MemberLoyaltyPage from "./MemberLoyaltyPage";
 
 type MemberSection =
   | "overview"
   | "membership"
+  | "loyalty"
   | "profile"
   | "addresses"
   | "orders"
@@ -49,6 +51,7 @@ const memberMenu: {
 }[] = [
     { id: "overview", label: "Tổng quan tài khoản", icon: "⌂" },
     { id: "membership", label: "Premium Membership", icon: "✧" },
+    { id: "loyalty", label: "Điểm thưởng Loyalty", icon: "✦" },
     { id: "profile", label: "Thông tin cá nhân", icon: "♙" },
     { id: "addresses", label: "Sổ địa chỉ", icon: "⌖" },
     { id: "orders", label: "Đơn hàng của tôi", icon: "▤" },
@@ -729,6 +732,7 @@ function MemberHomePage() {
                         </span>
 
                         <span className="member-overview-card-description">
+                          {item.id === "loyalty" && "Theo dõi điểm tích lũy và quyền lợi đổi điểm"}
                           {item.id === "profile" &&
                             "Xem và quản lý thông tin cá nhân"}
                           {item.id === "addresses" &&
@@ -778,6 +782,8 @@ function MemberHomePage() {
               </>
             ) : activeSection === "membership" ? (
               <MemberMembershipPage />
+            ) : activeSection === "loyalty" ? (
+              <MemberLoyaltyPage />
             ) : activeSection === "profile" ? (
               <div className="member-profile-section">
                 <div className="member-content-heading">
