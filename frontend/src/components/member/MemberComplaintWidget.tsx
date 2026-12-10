@@ -645,7 +645,7 @@ export default function MemberComplaintWidget() {
     const isOrderReceivingIssue = category === "ORDER" && subject === "Vấn đề khi nhận hàng";
     const isOrderInformationIssue = category === "ORDER" && subject === "Sai sót thông tin đơn hàng";
     const isOrderSupportForm = isOrderReceivingIssue || isOrderInformationIssue;
-    const shouldUseReturnWorkflow = category === "RETURN" && !referencesLoading && referenceOptions.length === 0;
+    const shouldUseReturnWorkflow = category === "RETURN";
     const displayedMessages = selectedIsClosed
         ? (showClosedHistory ? conversationMessages : [])
         : (showEarlierMessages ? conversationMessages : recentMessages);
@@ -1153,20 +1153,20 @@ export default function MemberComplaintWidget() {
                                     </p>
                                 </div>
 
-                                {selectedComplaint.resolutionReason && !(selectedComplaint.category === "ORDER" && selectedComplaint.histories.some((history) => history.action === "ORDER_RESOLUTION_RECORDED")) && (
+                                {selectedComplaint.resolutionReason && !(selectedComplaint.category !== "RETURN" && selectedComplaint.histories.some((history) => ["ORDER_RESOLUTION_RECORDED", "BUSINESS_RESOLUTION_RECORDED"].includes(history.action))) && (
                                     <div className="member-complaint-resolution">
                                         <strong>Thông tin xử lý</strong>
                                         <p>{selectedComplaint.resolutionReason}</p>
                                     </div>
                                 )}
 
-                                {selectedComplaint.category === "ORDER" && [...selectedComplaint.histories].filter((history) => history.action === "ORDER_RESOLUTION_RECORDED").reverse().map((history, index) => {
+                                {selectedComplaint.category !== "RETURN" && [...selectedComplaint.histories].filter((history) => ["ORDER_RESOLUTION_RECORDED", "BUSINESS_RESOLUTION_RECORDED"].includes(history.action)).reverse().map((history, index) => {
                                     const resolution = parseOrderResolutionRecord(history.newValue);
                                     if (!resolution) return null;
                                     return (
                                         <div className="member-complaint-order-resolution" key={history.createdAt + "-" + index}>
                                             <div className="member-complaint-order-resolution-top">
-                                                <strong>Kết quả xử lý đơn hàng</strong>
+                                                <strong>Kết quả xử lý nghiệp vụ</strong>
                                                 <span className={resolution.executionStatus === "COMPLETED" ? "completed" : "pending"}>{resolution.executionStatus === "COMPLETED" ? "Đã hoàn tất" : "Đang tiếp tục xử lý"}</span>
                                             </div>
                                             <b>{resolution.outcomeLabel}</b>
