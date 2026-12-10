@@ -2570,33 +2570,35 @@ export class ComplaintService {
         if (action !== "LOCK" && action !== "UNLOCK") throw new Error("COMPLAINT_ACCOUNT_ACTION_INVALID");
         const expectedStatus = action === "LOCK" ? "ACTIVE" : "LOCKED";
         const nextStatus = action === "LOCK" ? "LOCKED" : "ACTIVE";
-        const updated = await prisma.userAccount.updateMany({
-            where: {
-                id: complaint.accountId,
-                platform: { in: ["MEMBER", "FRANCHISE"] },
-                status: expectedStatus,
-            },
-            data: { status: nextStatus },
-        });
-        if (updated.count !== 1) {
-            const account = await prisma.userAccount.findUnique({
-                where: { id: complaint.accountId },
-                select: { id: true, status: true },
+        return prisma.$transaction(async (tx) => {
+            const updated = await tx.userAccount.updateMany({
+                where: {
+                    id: complaint.accountId,
+                    platform: { in: ["MEMBER", "FRANCHISE"] },
+                    status: expectedStatus,
+                },
+                data: { status: nextStatus },
             });
-            if (!account) throw new Error("ACCOUNT_NOT_FOUND");
-            throw new Error(action === "LOCK" ? "ACCOUNT_NOT_ACTIVE" : "ACCOUNT_NOT_LOCKED");
-        }
-        await prisma.complaintHistory.create({
-            data: {
-                complaintId: complaint.id,
-                actorType: ComplaintActorType.ADMIN,
-                actorAdminId: BigInt(actorAdminId),
-                action: action === "LOCK" ? "ACCOUNT_LOCKED_FROM_COMPLAINT" : "ACCOUNT_UNLOCKED_FROM_COMPLAINT",
-                oldValue: JSON.stringify({ status: expectedStatus }),
-                newValue: JSON.stringify({ status: nextStatus, changedAt: new Date().toISOString() }),
-            },
+            if (updated.count !== 1) {
+                const account = await tx.userAccount.findUnique({
+                    where: { id: complaint.accountId },
+                    select: { id: true, status: true },
+                });
+                if (!account) throw new Error("ACCOUNT_NOT_FOUND");
+                throw new Error(action === "LOCK" ? "ACCOUNT_NOT_ACTIVE" : "ACCOUNT_NOT_LOCKED");
+            }
+            await tx.complaintHistory.create({
+                data: {
+                    complaintId: complaint.id,
+                    actorType: ComplaintActorType.ADMIN,
+                    actorAdminId: BigInt(actorAdminId),
+                    action: action === "LOCK" ? "ACCOUNT_LOCKED_FROM_COMPLAINT" : "ACCOUNT_UNLOCKED_FROM_COMPLAINT",
+                    oldValue: JSON.stringify({ status: expectedStatus }),
+                    newValue: JSON.stringify({ status: nextStatus, changedAt: new Date().toISOString() }),
+                },
+            });
+            return { accountId: complaint.accountId.toString(), status: nextStatus };
         });
-        return { accountId: complaint.accountId.toString(), status: nextStatus };
     }
 
     async approvePaymentFromComplaint(
