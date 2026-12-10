@@ -5,7 +5,7 @@ import {
   getAdminComplaints,
   sendAdminComplaintMessage,
   assignAdminToComplaint,
-  unassignAdminFromComplaint,
+  unassignAdminFromComplaint,\n  transferAdminComplaint,
   getActiveAdmins,
   updateAdminComplaintStatus,
   recallAdminComplaintMessage,
@@ -363,6 +363,29 @@ function AdminMemberSupportPage() {
           ? err.message
           : "Không thể phân công Admin.",
       );
+    } finally {
+      setAssignmentLoading(false);
+    }
+  }
+
+  async function handleTransferAdmin() {
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken || !selectedComplaintId || !selectedAdminId) {
+      setAssignmentError("Vui lòng chọn Admin tiếp nhận.");
+      return;
+    }
+    if (!window.confirm("Chuyển toàn bộ phiếu và lịch sử xử lý sang Admin đã chọn?")) return;
+    try {
+      setAssignmentLoading(true);
+      setAssignmentError("");
+      setAssignmentSuccess("");
+      await transferAdminComplaint(accessToken, selectedComplaintId, selectedAdminId);
+      await loadComplaintDetail(selectedComplaintId);
+      await loadComplaints();
+      setSelectedAdminId("");
+      setAssignmentSuccess("Đã chuyển người phụ trách. Lịch sử hội thoại được giữ nguyên.");
+    } catch (err) {
+      setAssignmentError(err instanceof Error ? err.message : "Không thể chuyển người phụ trách.");
     } finally {
       setAssignmentLoading(false);
     }
@@ -1191,13 +1214,23 @@ function AdminMemberSupportPage() {
                       disabled={assignmentLoading || !selectedAdminId}
                     >
                       {assignmentLoading
-                        ? "Đang phân công..."
+                        ? "Đang xử lý..."
                         : canRejoinSelectedComplaint
                           ? "Tham gia lại"
                           : selectedComplaint.assignments.length === 0
                             ? "Nhận phụ trách"
-                            : "Phân công"}
+                            : "Thêm Admin phối hợp"}
                     </button>
+                    {selectedComplaint.assignments.some((item) => item.adminId === currentAdminId) && selectedComplaint.assignments.length > 0 && (
+                      <button
+                        type="button"
+                        className="admin-support-transfer-button"
+                        onClick={() => void handleTransferAdmin()}
+                        disabled={assignmentLoading || !selectedAdminId}
+                      >
+                        Chuyển phụ trách
+                      </button>
+                    )}
                   </div>
                 )}
 
