@@ -671,9 +671,13 @@ export default function MemberComplaintWidget() {
                                     <select
                                         id="member-complaint-category"
                                         value={category}
-                                        onChange={(event) =>
-                                            setCategory(event.target.value as ComplaintCategory)
-                                        }
+                                        onChange={(event) => {
+                                            setCategory(event.target.value as ComplaintCategory);
+                                            setReference("");
+                                            setAmount("");
+                                            setOccurredAt("");
+                                            setRequestedResolution("");
+                                        }}
                                         disabled={isSubmitting}
                                         required
                                     >
