@@ -897,6 +897,66 @@ export class ComplaintService {
         });
     }
 
+    async transferAdmin(
+        complaintId: string | number | bigint,
+        targetAdminId: string | number | bigint,
+        actorAdminId: string | number | bigint,
+    ) {
+        const ticketId = BigInt(complaintId);
+        const targetId = BigInt(targetAdminId);
+        const actorId = BigInt(actorAdminId);
+        if (ticketId <= 0n || targetId <= 0n || actorId <= 0n || targetId === actorId) {
+            throw new Error("COMPLAINT_INVALID_ID");
+        }
+
+        return prisma.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT id FROM complaints WHERE id = ${ticketId} FOR UPDATE`;
+            const complaint = await tx.complaint.findUnique({
+                where: { id: ticketId },
+                select: {
+                    id: true, status: true,
+                    assignments: { select: { adminId: true } },
+                },
+            });
+            if (!complaint) throw new Error("COMPLAINT_NOT_FOUND");
+            if (complaint.status === ComplaintStatus.RESOLVED || complaint.status === ComplaintStatus.REJECTED) {
+                throw new Error("COMPLAINT_ALREADY_CLOSED");
+            }
+            if (!complaint.assignments.some((item) => item.adminId === actorId)) {
+                throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
+            }
+
+            const [actor, target] = await Promise.all([
+                tx.adminAccount.findUnique({ where: { id: actorId }, select: { id: true, role: true, status: true } }),
+                tx.adminAccount.findUnique({ where: { id: targetId }, select: { id: true, username: true, email: true, role: true, status: true } }),
+            ]);
+            if (!actor || actor.role !== AdminRole.ADMIN || actor.status !== AdminStatus.ACTIVE) {
+                throw new Error("COMPLAINT_ACTOR_NOT_ACTIVE");
+            }
+            if (!target || target.role !== AdminRole.ADMIN || target.status !== AdminStatus.ACTIVE) {
+                throw new Error("COMPLAINT_ASSIGNEE_NOT_ACTIVE");
+            }
+
+            const previousAssignees = complaint.assignments.map((item) => item.adminId.toString());
+            await tx.complaintAssignment.deleteMany({ where: { complaintId: ticketId } });
+            const assignment = await tx.complaintAssignment.create({
+                data: { complaintId: ticketId, adminId: targetId },
+                select: { adminId: true, assignedAt: true },
+            });
+            await tx.complaintHistory.create({
+                data: {
+                    complaintId: ticketId,
+                    actorType: ComplaintActorType.ADMIN,
+                    actorAdminId: actorId,
+                    action: "ADMIN_TRANSFERRED",
+                    oldValue: JSON.stringify({ adminIds: previousAssignees }),
+                    newValue: JSON.stringify({ adminId: targetId.toString(), username: target.username }),
+                },
+            });
+            return { ...assignment, targetAdmin: { username: target.username, email: target.email } };
+        });
+    }
+
     async unassignAdmin(
         complaintId: string | number | bigint,
         targetAdminId: string | number | bigint,
