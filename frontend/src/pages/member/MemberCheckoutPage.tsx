@@ -15,6 +15,7 @@ import {
 } from "../../services/api/member-checkout.api";
 
 
+import { getMemberLoyalty, type MemberLoyaltySummary } from "../../services/api/member-loyalty.api";
 import "./MemberCheckoutPage.css";
 
 const PAYMENT_METHODS: {
@@ -69,6 +70,9 @@ function getErrorMessage(error: unknown): string {
     UNSUPPORTED_PAYMENT_METHOD: "Phương thức thanh toán không được hỗ trợ.",
     ADDRESS_REQUIRED: "Vui lòng chọn địa chỉ nhận hàng.",
     CHECKOUT_FAILED: "Không thể tạo đơn hàng. Vui lòng thử lại.",
+    INVALID_POINTS_REDEMPTION: "Số điểm đổi không hợp lệ. Tối thiểu 500 điểm và phải theo bội số 100.",
+    POINTS_REDEMPTION_LIMIT_EXCEEDED: "Số điểm đổi vượt quá giới hạn 20% giá trị hàng hóa.",
+    INSUFFICIENT_LOYALTY_POINTS: "Số dư điểm thưởng không đủ để đổi.",
   };
 
   return messages[code] ?? `Thanh toán thất bại: ${code}`;
@@ -122,7 +126,7 @@ export default function MemberCheckoutPage() {
         }
 
         setAccountId(currentAccountId);
-        setAddresses(memberAddresses);
+        setAddresses(memberAddresses);\n        setLoyalty(loyaltyData);
 
         const defaultAddress = memberAddresses.find(
           (address) => address.isDefault,
@@ -466,6 +470,19 @@ export default function MemberCheckoutPage() {
                     </div>
                   </label>
                 ))}
+              </div>
+            </div>
+
+            <div className="member-checkout-section member-checkout-loyalty-section">
+              <div className="member-checkout-section-heading">
+                <div><span className="member-checkout-step">03</span><h2>ĐIỂM THƯỞNG LOYALTY</h2></div>
+              </div>
+              <div className="member-checkout-loyalty-card">
+                <div><strong>{(loyalty?.balance ?? 0).toLocaleString("vi-VN")} điểm</strong><span>Số dư khả dụng</span></div>
+                <label htmlFor="checkout-redeem-points">Số điểm muốn sử dụng</label>
+                <input id="checkout-redeem-points" type="number" min="0" step="100" max={loyalty?.balance ?? 0} value={redeemPoints} onChange={event => setRedeemPoints(event.target.value)} disabled={!loyalty || submitting} />
+                <p>100 điểm = 10.000đ giảm giá · Tối thiểu 500 điểm · Tối đa 20% giá trị hàng hóa mỗi đơn.</p>
+                {Number(redeemPoints) > 0 && <small>Dự kiến giảm: {(Number(redeemPoints) * 100).toLocaleString("vi-VN")} ₫ (hệ thống sẽ kiểm tra lại khi đặt hàng).</small>}
               </div>
             </div>
           </section>
