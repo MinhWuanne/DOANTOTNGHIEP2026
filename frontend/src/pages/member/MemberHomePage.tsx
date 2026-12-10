@@ -541,6 +541,7 @@ function MemberHomePage() {
       order.items.some((item) => item.productName.toLowerCase().includes(query));
     const matchesStatus = orderStatusFilter === "ALL" ||
       (orderStatusFilter === "SHIPPING" && ["SHIPPING", "SHIPPED"].includes(order.status)) ||
+      (orderStatusFilter === "DELIVERED" && ["DELIVERED", "COMPLETED"].includes(order.status)) ||
       order.status === orderStatusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -1327,13 +1328,15 @@ function MemberHomePage() {
                     {[
                       { value: "ALL", label: "Tất cả" },
                       { value: "PENDING", label: "Chờ xác nhận" },
+                      { value: "CONFIRMED", label: "Đã xác nhận" },
                       { value: "PROCESSING", label: "Đang xử lý" },
                       { value: "SHIPPING", label: "Đang giao" },
                       { value: "DELIVERED", label: "Đã giao" },
                       { value: "CANCELLED", label: "Đã hủy" },
+                      { value: "RETURNED", label: "Hoàn trả" },
                     ].map((tab) => (
                       <button key={tab.value} type="button" role="tab" aria-selected={orderStatusFilter === tab.value} className={orderStatusFilter === tab.value ? "is-active" : ""} onClick={() => setOrderStatusFilter(tab.value)}>
-                        {tab.label}<span>{tab.value === "ALL" ? memberOrders.length : memberOrders.filter((order) => tab.value === "SHIPPING" ? ["SHIPPING", "SHIPPED"].includes(order.status) : order.status === tab.value).length}</span>
+                        {tab.label}<span>{tab.value === "ALL" ? memberOrders.length : memberOrders.filter((order) => tab.value === "SHIPPING" ? ["SHIPPING", "SHIPPED"].includes(order.status) : tab.value === "DELIVERED" ? ["DELIVERED", "COMPLETED"].includes(order.status) : order.status === tab.value).length}</span>
                       </button>
                     ))}
                   </div>
