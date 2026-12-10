@@ -185,7 +185,10 @@ export class FinancialAdjustmentService {
         throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
       }
 
-      if (complaint.status === ComplaintStatus.RESOLVED) {
+      if (
+        complaint.status === ComplaintStatus.RESOLVED ||
+        complaint.status === ComplaintStatus.REJECTED
+      ) {
         throw new Error("COMPLAINT_ALREADY_RESOLVED");
       }
     }
