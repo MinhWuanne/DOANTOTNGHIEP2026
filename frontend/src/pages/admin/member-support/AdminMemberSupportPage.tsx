@@ -1187,18 +1187,14 @@ function AdminMemberSupportPage() {
                       <option value="">Chọn Admin tiếp nhận</option>
 
                       {activeAdmins
-                        .filter(
-                          (admin) =>
-                            !selectedComplaint.assignments.some(
-                              (assignment) => assignment.adminId === String(admin.id),
-                            ) && (
-                              selectedComplaint.assignments.length === 0
-                                ? String(admin.id) === currentAdminId
-                                : canRejoinSelectedComplaint
-                                  ? String(admin.id) === currentAdminId
-                                  : selectedComplaint.assignments.length < 2
-                            ),
-                        )
+                        .filter((admin) => {
+                          const adminId = String(admin.id);
+                          if (selectedComplaint.assignments.length === 0) return adminId === currentAdminId;
+                          if (canRejoinSelectedComplaint) return adminId === currentAdminId;
+                          const currentAdminAssigned = selectedComplaint.assignments.some((item) => item.adminId === currentAdminId);
+                          if (currentAdminAssigned) return !selectedComplaint.assignments.some((item) => item.adminId === adminId);
+                          return selectedComplaint.assignments.length < 2 && !selectedComplaint.assignments.some((item) => item.adminId === adminId);
+                        })
                         .map((admin) => (
                           <option
                             key={admin.id}
