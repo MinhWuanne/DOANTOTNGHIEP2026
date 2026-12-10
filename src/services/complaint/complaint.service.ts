@@ -18,6 +18,7 @@ import { orderService } from "../order/order.service.js";
 import { paymentInstructionService } from "../payment/payment-instruction.service.js";
 import { commissionService } from "../commission/commission.service.js";
 import { demoClockService } from "../demo-clock/demo-clock.service.js";
+import { withdrawalService } from "../wallet/withdrawal.service.js";
 
 import {
     complaintAttachmentService,
@@ -2193,7 +2194,7 @@ export class ComplaintService {
     private async getAssignedOpenComplaint(
         complaintId: string,
         actorAdminId: string,
-        category: "ORDER" | "PAYMENT" | "ACCOUNT" | "COMMISSION",
+        category: "ORDER" | "PAYMENT" | "ACCOUNT" | "COMMISSION" | "WITHDRAWAL",
     ) {
         if (!/^[1-9]\d*$/.test(complaintId) || !/^[1-9]\d*$/.test(actorAdminId)) {
             throw new Error("COMPLAINT_INVALID_ID");
@@ -2387,6 +2388,43 @@ export class ComplaintService {
             },
         });
         return commission;
+    }
+
+    async executeWithdrawalActionFromComplaint(
+        complaintId: string,
+        actorAdminId: string,
+        withdrawalId: string,
+        action: "APPROVE" | "REJECT" | "COMPLETE",
+        note?: string,
+    ) {
+        const { complaint } = await this.getAssignedOpenComplaint(complaintId, actorAdminId, "WITHDRAWAL");
+        if (!/^[1-9]\d*$/.test(withdrawalId)) throw new Error("COMPLAINT_WITHDRAWAL_NOT_FOUND");
+        if (action === "REJECT" && !note?.trim()) throw new Error("WITHDRAWAL_REJECTION_REASON_REQUIRED");
+        const withdrawal = await prisma.withdrawalRequest.findFirst({
+            where: { id: BigInt(withdrawalId), wallet: { accountId: complaint.accountId } },
+            select: { id: true, status: true },
+        });
+        if (!withdrawal) throw new Error("COMPLAINT_WITHDRAWAL_NOT_FOUND");
+        let result;
+        if (action === "APPROVE") result = await withdrawalService.approveWithdrawal(withdrawal.id);
+        else if (action === "REJECT") result = await withdrawalService.rejectWithdrawal(withdrawal.id, note?.trim());
+        else result = await withdrawalService.completeWithdrawal(withdrawal.id);
+        await prisma.complaintHistory.create({
+            data: {
+                complaintId: complaint.id,
+                actorType: ComplaintActorType.ADMIN,
+                actorAdminId: BigInt(actorAdminId),
+                action: action === "APPROVE" ? "WITHDRAWAL_APPROVED_FROM_COMPLAINT" : action === "REJECT" ? "WITHDRAWAL_REJECTED_FROM_COMPLAINT" : "WITHDRAWAL_COMPLETED_FROM_COMPLAINT",
+                oldValue: JSON.stringify({ status: withdrawal.status }),
+                newValue: JSON.stringify({
+                    withdrawalId,
+                    status: result.status,
+                    note: action === "REJECT" ? note?.trim() : undefined,
+                    processedAt: new Date().toISOString(),
+                }),
+            },
+        });
+        return result;
     }
 
     async approveCommissionFromComplaint(
