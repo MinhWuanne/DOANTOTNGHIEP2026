@@ -1042,7 +1042,6 @@ export default function MemberComplaintWidget() {
                                         <label htmlFor="member-complaint-reference">
                                             {category === "ORDER" ? "Đơn hàng liên quan (nếu có)" :
                                              category === "PAYMENT" ? "Lệnh thanh toán / nạp tiền (nếu có)" :
-                                             category === "RETURN" ? "Yêu cầu đổi trả (nếu có)" :
                                              category === "WALLET" ? "Giao dịch ví (nếu có)" :
                                              category === "WITHDRAWAL" ? "Yêu cầu rút tiền (nếu có)" :
                                              category === "COMMISSION" ? "Khoản hoa hồng (nếu có)" :
@@ -1077,14 +1076,7 @@ export default function MemberComplaintWidget() {
                                                 : "Không tìm thấy giao dịch liên quan trong danh mục này; bạn vẫn có thể gửi yêu cầu và mô tả chi tiết."}
                                         </span>
                                     </div>}
-                                    {category === "RETURN" && !referencesLoading && referenceOptions.length === 0 && (
-                                        <div className="member-complaint-self-service-note">
-                                            <strong>Đổi trả được thực hiện trong tài khoản thành viên</strong>
-                                            <p>Bạn có thể chọn đơn hàng và gửi yêu cầu đổi trả trực tiếp. Chỉ tạo cuộc trò chuyện hỗ trợ nếu đã có yêu cầu đổi trả nhưng phát sinh vấn đề cần xác minh.</p>
-                                            <a href="/member/returns">Đi đến mục Đổi trả →</a>
-                                        </div>
-                                    )}
-                                    {reference && (
+                                                                        {reference && (
                                         <div className="member-complaint-reference-summary">
                                             <span>Thông tin đã chọn</span>
                                             <strong>{referenceOptions.find((option) => option.value === reference)?.label}</strong>
