@@ -11,6 +11,11 @@ CREATE TABLE `points_accounts` (
   CONSTRAINT `points_accounts_accountId_fkey` FOREIGN KEY (`accountId`) REFERENCES `user_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+INSERT INTO `points_accounts` (`accountId`, `balance`, `lifetimeEarned`, `lifetimeSpent`, `createdAt`, `updatedAt`)
+SELECT `id`, 0, 0, 0, CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3)
+FROM `user_accounts`
+WHERE `platform` = 'MEMBER';
+
 CREATE TABLE `points_transactions` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
   `pointsAccountId` BIGINT NOT NULL,
