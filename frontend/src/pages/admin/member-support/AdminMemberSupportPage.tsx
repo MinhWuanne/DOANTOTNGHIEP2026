@@ -12,11 +12,14 @@ import {
   recallAdminComplaintMessage,
   sendAdminComplaintMessageWithAttachment,
   downloadAdminComplaintAttachment,
+  getPendingAdminBankTransactions,
+  manuallyApproveWalletTopUp,
+  rejectWalletTopUp,
   type UpdateAdminComplaintStatusInput,
   type ActiveAdminOption,
   type AdminComplaintDetail,
   type AdminComplaintListItem,
-
+  type AdminPendingBankTransaction,
 } from "../../../services/api/admin-complaint.api";
 
 import { getAccessToken } from "../../../utils/auth";
@@ -230,6 +233,16 @@ function AdminMemberSupportPage() {
   const [statusError, setStatusError] = useState("");
   const [statusSuccess, setStatusSuccess] = useState("");
 
+  const [pendingTopUpTransactions, setPendingTopUpTransactions] = useState<AdminPendingBankTransaction[]>([]);
+  const [topUpTransactionsLoading, setTopUpTransactionsLoading] = useState(false);
+  const [topUpTransactionsError, setTopUpTransactionsError] = useState("");
+  const [selectedTopUpBankTransactionId, setSelectedTopUpBankTransactionId] = useState("");
+  const [topUpAdminNote, setTopUpAdminNote] = useState("");
+  const [topUpRejectReason, setTopUpRejectReason] = useState("");
+  const [topUpActionLoading, setTopUpActionLoading] = useState(false);
+  const [topUpActionCompleted, setTopUpActionCompleted] = useState(false);
+  const [topUpActionMessage, setTopUpActionMessage] = useState("");
+
 
   async function loadComplaints(search = searchTerm) {
     const accessToken = getAccessToken("ADMIN");
@@ -287,6 +300,13 @@ function AdminMemberSupportPage() {
       setStatusAction(null);
       setResolutionReasonInput("");
       setSelectedAdminId("");
+      setPendingTopUpTransactions([]);
+      setTopUpTransactionsError("");
+      setSelectedTopUpBankTransactionId("");
+      setTopUpAdminNote("");
+      setTopUpRejectReason("");
+      setTopUpActionCompleted(false);
+      setTopUpActionMessage("");
 
       const detail = await getAdminComplaintById(
         accessToken,
@@ -294,6 +314,17 @@ function AdminMemberSupportPage() {
       );
 
       setSelectedComplaint(detail);
+      if (detail.category === "PAYMENT" && detail.subject === "Kiểm tra nạp tiền" && detail.details?.reference) {
+        setTopUpTransactionsLoading(true);
+        try {
+          const transactions = await getPendingAdminBankTransactions(accessToken);
+          setPendingTopUpTransactions(transactions);
+        } catch (topUpError) {
+          setTopUpTransactionsError(topUpError instanceof Error ? topUpError.message : "Không thể tải giao dịch ngân hàng đang chờ.");
+        } finally {
+          setTopUpTransactionsLoading(false);
+        }
+      }
     } catch (err) {
       setDetailError(
         err instanceof Error
@@ -302,6 +333,63 @@ function AdminMemberSupportPage() {
       );
     } finally {
       setDetailLoading(false);
+    }
+  }
+
+  async function handleApproveTopUp() {
+    if (!selectedComplaint?.details?.reference || !selectedTopUpBankTransactionId) {
+      setTopUpTransactionsError("Chọn giao dịch ngân hàng đã khớp nội dung chuyển khoản trước khi xác nhận.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) {
+      setTopUpTransactionsError("Phiên đăng nhập không hợp lệ.");
+      return;
+    }
+    try {
+      setTopUpActionLoading(true);
+      setTopUpTransactionsError("");
+      await manuallyApproveWalletTopUp(
+        accessToken,
+        selectedComplaint.details.reference,
+        selectedTopUpBankTransactionId,
+        topUpAdminNote.trim() || undefined,
+      );
+      setTopUpActionCompleted(true);
+      setTopUpActionMessage("Đã xác nhận giao dịch và cộng tiền vào ví thành viên.");
+      await loadComplaintDetail(selectedComplaint.id);
+      await loadComplaints();
+    } catch (err) {
+      setTopUpTransactionsError(err instanceof Error ? err.message : "Không thể xác nhận giao dịch nạp tiền.");
+    } finally {
+      setTopUpActionLoading(false);
+    }
+  }
+
+  async function handleRejectTopUp() {
+    const reason = topUpRejectReason.trim();
+    if (!selectedComplaint?.details?.reference) return;
+    if (!reason) {
+      setTopUpTransactionsError("Vui lòng nhập lý do từ chối.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) {
+      setTopUpTransactionsError("Phiên đăng nhập không hợp lệ.");
+      return;
+    }
+    try {
+      setTopUpActionLoading(true);
+      setTopUpTransactionsError("");
+      await rejectWalletTopUp(accessToken, selectedComplaint.details.reference, reason);
+      setTopUpActionCompleted(true);
+      setTopUpActionMessage("Đã từ chối lệnh nạp tiền. Lý do đã được lưu vào lịch sử xử lý giao dịch.");
+      await loadComplaintDetail(selectedComplaint.id);
+      await loadComplaints();
+    } catch (err) {
+      setTopUpTransactionsError(err instanceof Error ? err.message : "Không thể từ chối lệnh nạp tiền.");
+    } finally {
+      setTopUpActionLoading(false);
     }
   }
 
@@ -1124,11 +1212,82 @@ function AdminMemberSupportPage() {
               </div>
               <dl>
                 {selectedComplaint.details.referenceLabel && <div><dt>Giao dịch / hồ sơ</dt><dd>{selectedComplaint.details.referenceLabel}</dd></div>}
+                {selectedComplaint.details.referenceCode && <div><dt>Nội dung chuyển khoản</dt><dd>{selectedComplaint.details.referenceCode}</dd></div>}
                 {selectedComplaint.details.referenceStatus && <div><dt>Trạng thái hiện tại</dt><dd>{selectedComplaint.details.referenceStatus}</dd></div>}
                 {selectedComplaint.details.amount && <div><dt>Số tiền liên quan</dt><dd>{Number(selectedComplaint.details.amount).toLocaleString("vi-VN")} VNĐ</dd></div>}
                 {selectedComplaint.details.occurredAt && <div><dt>Thời gian phát sinh</dt><dd>{new Date(selectedComplaint.details.occurredAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</dd></div>}
                 {selectedComplaint.details.description && <div><dt>Nội dung ban đầu</dt><dd>{selectedComplaint.details.description}</dd></div>}
               </dl>
+            </section>
+          )}
+
+          {selectedComplaint?.category === "PAYMENT" && selectedComplaint.subject === "Kiểm tra nạp tiền" && selectedComplaint.details?.reference && !isComplaintClosed && (
+            <section className="admin-support-topup-review">
+              <div className="admin-support-business-actions-heading">
+                <span>ĐỐI SOÁT NẠP TIỀN</span>
+                <strong>Xác minh giao dịch trước khi cộng tiền</strong>
+                <small>Chỉ chọn giao dịch ngân hàng có nội dung chuyển khoản trùng khớp. Hệ thống sẽ kiểm tra lại số tiền, tài khoản nhận, thời hạn và trạng thái để ngăn ghi nhận trùng.</small>
+              </div>
+              {topUpActionCompleted ? (
+                <p className="admin-support-topup-success">{topUpActionMessage}</p>
+              ) : (
+                <>
+                  <label htmlFor="topup-bank-transaction">Giao dịch ngân hàng khớp nội dung</label>
+                  <select
+                    id="topup-bank-transaction"
+                    value={selectedTopUpBankTransactionId}
+                    onChange={(event) => setSelectedTopUpBankTransactionId(event.target.value)}
+                    disabled={topUpTransactionsLoading || topUpActionLoading}
+                  >
+                    <option value="">Chọn giao dịch đối soát</option>
+                    {pendingTopUpTransactions
+                      .filter((transaction) => transaction.description?.trim() === selectedComplaint.details?.referenceCode)
+                      .map((transaction) => (
+                        <option key={transaction.id} value={transaction.id}>
+                          {Number(transaction.amount).toLocaleString("vi-VN")} VNĐ · {new Date(transaction.createdAt).toLocaleString("vi-VN")} · {transaction.fromBankAccount?.accountNumber ?? "Không rõ tài khoản gửi"}
+                        </option>
+                      ))}
+                  </select>
+                  {topUpTransactionsLoading && <small>Đang tải giao dịch ngân hàng...</small>}
+                  {!topUpTransactionsLoading && pendingTopUpTransactions.filter((transaction) => transaction.description?.trim() === selectedComplaint.details?.referenceCode).length === 0 && (
+                    <small>Chưa tìm thấy giao dịch chưa đối soát có nội dung chuyển khoản trùng khớp. Không thể cộng tiền nếu chưa xác minh được giao dịch thực tế.</small>
+                  )}
+                  <textarea
+                    rows={2}
+                    value={topUpAdminNote}
+                    onChange={(event) => setTopUpAdminNote(event.target.value)}
+                    placeholder="Ghi chú đối soát (không bắt buộc)"
+                    disabled={topUpActionLoading}
+                  />
+                  <div className="admin-support-topup-reject">
+                    <textarea
+                      rows={2}
+                      value={topUpRejectReason}
+                      onChange={(event) => setTopUpRejectReason(event.target.value)}
+                      placeholder="Lý do từ chối nếu giao dịch không hợp lệ..."
+                      disabled={topUpActionLoading}
+                    />
+                  </div>
+                  {topUpTransactionsError && <p role="alert" className="admin-support-error">{topUpTransactionsError}</p>}
+                  <div className="admin-support-topup-actions">
+                    <button
+                      type="button"
+                      onClick={() => void handleApproveTopUp()}
+                      disabled={topUpActionLoading || topUpTransactionsLoading || !selectedTopUpBankTransactionId}
+                    >
+                      {topUpActionLoading ? "Đang xử lý..." : "Xác nhận và cộng tiền"}
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-support-topup-reject-button"
+                      onClick={() => void handleRejectTopUp()}
+                      disabled={topUpActionLoading}
+                    >
+                      Từ chối giao dịch
+                    </button>
+                  </div>
+                </>
+              )}
             </section>
           )}
 
