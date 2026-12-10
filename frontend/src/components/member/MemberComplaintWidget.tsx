@@ -523,7 +523,7 @@ export default function MemberComplaintWidget() {
         : false;
     const selectedReference = referenceOptions.find((option) => option.value === reference);
     const orderCanUseMemberReturns = category === "ORDER" && selectedReference?.status === "Đã giao hàng";
-    const shouldUseReturnWorkflow = orderCanUseMemberReturns || (category === "RETURN" && !reference);
+    const shouldUseReturnWorkflow = orderCanUseMemberReturns || (category === "RETURN" && !referencesLoading && referenceOptions.length === 0);
     const displayedMessages = selectedIsClosed
         ? (showClosedHistory ? conversationMessages : [])
         : (showEarlierMessages ? conversationMessages : recentMessages);
@@ -830,7 +830,7 @@ export default function MemberComplaintWidget() {
                                                 : "Không tìm thấy giao dịch liên quan trong danh mục này; bạn vẫn có thể gửi yêu cầu và mô tả chi tiết."}
                                         </span>
                                     </div>
-                                    {category === "RETURN" && !reference && (
+                                    {category === "RETURN" && !referencesLoading && referenceOptions.length === 0 && (
                                         <div className="member-complaint-self-service-note">
                                             <strong>Đổi trả được thực hiện trong tài khoản thành viên</strong>
                                             <p>Bạn có thể chọn đơn hàng và gửi yêu cầu đổi trả trực tiếp. Chỉ tạo cuộc trò chuyện hỗ trợ nếu đã có yêu cầu đổi trả nhưng phát sinh vấn đề cần xác minh.</p>
