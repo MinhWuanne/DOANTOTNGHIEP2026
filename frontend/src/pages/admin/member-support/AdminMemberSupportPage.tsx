@@ -774,6 +774,7 @@ function AdminMemberSupportPage() {
           person: { fullName: result.fullName },
         },
       } : previous);
+      await loadComplaintDetail(selectedComplaint.id);
       setStatusSuccess("Đã cập nhật thông tin hồ sơ tài khoản và lưu lịch sử.");
       await loadComplaints();
     } catch (err) {
@@ -793,7 +794,7 @@ function AdminMemberSupportPage() {
       setAccountActionLoading(true);
       setAccountActionError("");
       const result = await executeAdminComplaintAccountAction(accessToken, selectedComplaint.id, action);
-      setSelectedComplaint((previous) => previous ? { ...previous, account: { ...previous.account, status: result.status } } : previous);
+      await loadComplaintDetail(selectedComplaint.id);
       await loadComplaints();
       setStatusSuccess(action === "LOCK" ? "Đã khóa tài khoản thành viên." : "Đã mở khóa tài khoản thành viên.");
     } catch (err) {
@@ -821,11 +822,7 @@ function AdminMemberSupportPage() {
       setOrderActionLoading(true);
       setOrderActionError("");
       const result = await executeAdminComplaintOrderAction(accessToken, selectedComplaint.id, status);
-      setOrderActionStatus(result.status);
-      setSelectedComplaint((previous) => previous ? {
-        ...previous,
-        details: previous.details ? { ...previous.details, orderStatusCode: result.status, referenceStatus: result.status } : previous.details,
-      } : previous);
+      await loadComplaintDetail(selectedComplaint.id);
       await loadComplaints();
       setStatusSuccess(`Đã cập nhật đơn ${result.orderNumber} sang trạng thái ${result.status}.`);
     } catch (err) {
