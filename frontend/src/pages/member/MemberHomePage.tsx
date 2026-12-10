@@ -30,9 +30,11 @@ import {
 
 import MemberReturnsPage from "./MemberReturnsPage";
 import MemberWalletPage from "./MemberWalletPage";
+import MemberMembershipPage from "./MemberMembershipPage";
 
 type MemberSection =
   | "overview"
+  | "membership"
   | "profile"
   | "addresses"
   | "orders"
@@ -46,6 +48,7 @@ const memberMenu: {
   icon: string;
 }[] = [
     { id: "overview", label: "Tổng quan tài khoản", icon: "⌂" },
+    { id: "membership", label: "Premium Membership", icon: "✧" },
     { id: "profile", label: "Thông tin cá nhân", icon: "♙" },
     { id: "addresses", label: "Sổ địa chỉ", icon: "⌖" },
     { id: "orders", label: "Đơn hàng của tôi", icon: "▤" },
@@ -773,6 +776,8 @@ function MemberHomePage() {
                   </div>
                 </div>
               </>
+            ) : activeSection === "membership" ? (
+              <MemberMembershipPage />
             ) : activeSection === "profile" ? (
               <div className="member-profile-section">
                 <div className="member-content-heading">
