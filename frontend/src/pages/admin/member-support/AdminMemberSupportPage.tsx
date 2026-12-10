@@ -317,7 +317,7 @@ function AdminMemberSupportPage() {
 
   const [walletAdjustmentDirection, setWalletAdjustmentDirection] = useState<"CREDIT" | "DEBIT">("CREDIT");
   const [walletAdjustmentAmount, setWalletAdjustmentAmount] = useState("");
-  const [walletAdjustmentReason, setWalletAdjustmentReason] = useState<"MEMBER_COMPLAINT" | "TRANSACTION_CORRECTION" | "COMPENSATION" | "OTHER">("MEMBER_COMPLAINT");
+  const [walletAdjustmentReason, setWalletAdjustmentReason] = useState<"MEMBER_COMPLAINT" | "FRANCHISE_COMPLAINT" | "TRANSACTION_CORRECTION" | "COMPENSATION" | "OTHER">("MEMBER_COMPLAINT");
   const [walletAdjustmentNote, setWalletAdjustmentNote] = useState("");
   const [walletAdjustmentTicketCode, setWalletAdjustmentTicketCode] = useState("");
   const [walletAdjustmentStatus, setWalletAdjustmentStatus] = useState<"PENDING" | "COMPLETED" | "EXPIRED" | "">("");
@@ -2216,6 +2216,7 @@ function AdminMemberSupportPage() {
                           <label htmlFor="wallet-adjustment-reason">Lý do điều chỉnh</label>
                           <select id="wallet-adjustment-reason" value={walletAdjustmentReason} onChange={(event) => setWalletAdjustmentReason(event.target.value as typeof walletAdjustmentReason)} disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"}>
                             <option value="MEMBER_COMPLAINT">Xử lý khiếu nại thành viên</option>
+                            <option value="FRANCHISE_COMPLAINT">Xử lý khiếu nại Franchise</option>
                             <option value="TRANSACTION_CORRECTION">Điều chỉnh sai lệch giao dịch</option>
                             <option value="COMPENSATION">Bồi hoàn / đền bù</option>
                             <option value="OTHER">Lý do khác</option>
