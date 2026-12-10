@@ -3608,3 +3608,21 @@
 .member-page .member-referral-page strong{
   font-family:Inter,"Segoe UI",Arial,sans-serif;
 }
+
+
+/* =========================================================
+   MEMBER DASHBOARD — GLOBAL TYPOGRAPHY SYSTEM
+   One font family across overview, profile, address, orders,
+   returns, wallet and referral. Preserve individual weights.
+========================================================= */
+.member-page{
+  --member-font: "Inter","Segoe UI",Arial,sans-serif;
+  --member-font-display: "Inter","Segoe UI",Arial,sans-serif;
+  font-family:var(--member-font);
+}
+.member-page :is(h1,h2,h3,h4,h5,h6,p,span,a,label,small,strong,em,li,dt,dd,th,td,legend,summary,blockquote,figcaption,button,input,select,textarea,option){
+  font-family:var(--member-font)!important;
+}
+.member-page :is(.member-referral-heading h2,.member-referral-card-top h3,.member-referral-section-heading h3,.member-referral-stat-card strong){
+  font-family:var(--member-font-display)!important;
+}
