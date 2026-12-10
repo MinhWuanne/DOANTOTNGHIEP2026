@@ -40,7 +40,7 @@ function getItemPrice(item: MemberCartItem) {
 
 function getAvailableQuantity(item: MemberCartItem) {
     if (!item.variant.inventory) {
-        return MAX_CART_QUANTITY;
+        return 0;
     }
 
     return Math.max(
