@@ -494,7 +494,7 @@ export class ComplaintService {
         }
 
         const complaints = await prisma.complaint.findMany({
-            where: { accountId: id },
+            where: { accountId: id, category: { not: ComplaintCategory.REF } },
             orderBy: { createdAt: "desc" },
             take: 50,
             select: {
@@ -520,9 +520,7 @@ export class ComplaintService {
                 },
             },
         });
-        return complaints.map((complaint) => complaint.category === "REF"
-            ? { ...complaint, category: ComplaintCategory.OTHER, subject: "Yêu cầu hỗ trợ tài khoản" }
-            : complaint);
+        return complaints;
     }
 
     async getOwn(
@@ -552,6 +550,7 @@ export class ComplaintService {
             where: {
                 id: ticketId,
                 accountId: id,
+                category: { not: ComplaintCategory.REF },
             },
             select: {
                 id: true,
@@ -612,18 +611,6 @@ export class ComplaintService {
 
         if (!complaint) {
             throw new Error("COMPLAINT_NOT_FOUND");
-        }
-
-        if (complaint.category === "REF") {
-            return {
-                ...complaint,
-                category: ComplaintCategory.OTHER,
-                subject: "Yêu cầu hỗ trợ tài khoản",
-                resolutionReason: null,
-                details: null,
-                messages: complaint.messages.filter((message) => message.senderType === ComplaintActorType.ACCOUNT),
-                histories: complaint.histories.filter((history) => history.action === "CUSTOMER_MESSAGE"),
-            };
         }
 
         return complaint;
