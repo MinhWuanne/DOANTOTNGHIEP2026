@@ -25,13 +25,13 @@ function vietnamQuarterStart(now: Date): { year: number; quarter: number; start:
 }
 
 function quarterPeriod(start: Date) {
+  const labelDate = new Date(start.getTime() + 7 * 60 * 60 * 1000);
   const end = new Date(Date.UTC(
-    start.getUTCFullYear(),
-    start.getUTCMonth() + 3,
+    labelDate.getUTCFullYear(),
+    labelDate.getUTCMonth() + 3,
     1,
   ) - 7 * 60 * 60 * 1000);
   const vietnamStart = new Date(start.getTime());
-  const labelDate = new Date(start.getTime() + 7 * 60 * 60 * 1000);
   const year = labelDate.getUTCFullYear();
   const quarter = Math.floor(labelDate.getUTCMonth() / 3) + 1;
   return {
@@ -82,11 +82,12 @@ async function getQuarterMetrics(accountId: bigint, start: Date, end: Date) {
 
 export async function getMemberMembership(accountId: string | number) {
   const { year, quarter, start: currentStart } = vietnamQuarterStart(new Date());
+  const localCurrentStart = new Date(currentStart.getTime() + 7 * 60 * 60 * 1000);
   const previousStart = new Date(Date.UTC(
-    currentStart.getUTCFullYear(),
-    currentStart.getUTCMonth() - 3,
+    localCurrentStart.getUTCFullYear(),
+    localCurrentStart.getUTCMonth() - 3,
     1,
-  ));
+  ) - 7 * 60 * 60 * 1000);
   const currentPeriod = quarterPeriod(currentStart);
   const previousPeriod = quarterPeriod(previousStart);
 
