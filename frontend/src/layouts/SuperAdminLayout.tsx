@@ -71,6 +71,21 @@ function SuperAdminLayout({
           </NavLink>
 
           <NavLink
+            to="/sadmin/permissions"
+            className={({ isActive }) =>
+              `sadmin-nav-item ${isActive ? "active" : ""}`
+            }
+          >
+            <span className="sadmin-nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3 5 6v5c0 4.5 2.9 8.5 7 10 4.1-1.5 7-5.5 7-10V6l-7-3Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="m9.5 12 1.7 1.7 3.5-3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span>Phân quyền ADMIN</span>
+          </NavLink>
+
+          <NavLink
             to="/sadmin/admins"
             className={({ isActive }) =>
               `sadmin-nav-item ${isActive ? "active" : ""
