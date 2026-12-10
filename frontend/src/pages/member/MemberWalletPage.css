@@ -1005,3 +1005,13 @@
   opacity:.72!important;
   cursor:wait;
 }
+
+
+/* Use the dashboard's shared typography tokens when embedded in member area */
+.member-wallet-page{
+  --wallet-font:var(--member-font,"Inter","Segoe UI",Arial,sans-serif);
+  font-family:var(--wallet-font);
+}
+.member-wallet-page :is(h1,h2,h3,h4,h5,h6,p,span,a,label,small,strong,em,li,dt,dd,th,td,legend,summary,button,input,select,textarea,option){
+  font-family:var(--wallet-font)!important;
+}
