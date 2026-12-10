@@ -69,8 +69,10 @@ function getPermissionForRequest(request: FastifyRequest): string | null {
   ].includes(actionPart);
 
   let action = "VIEW";
-  if (approvalAction) action = "APPROVE";
-  else if (method === "POST") action = "CREATE";
+  const approvalGroups = ["ORDERS", "PAYMENTS", "COMMISSIONS", "WITHDRAWALS", "RETURNS", "INVENTORY", "SUPPORT"];
+  if (approvalAction && approvalGroups.includes(group)) action = "APPROVE";
+  else if (method === "POST" && ["ORDERS", "PAYMENTS", "COMMISSIONS", "WITHDRAWALS", "RETURNS"].includes(group)) action = "APPROVE";
+  else if (method === "POST") action = group === "WALLETS" ? "UPDATE" : "CREATE";
   else if (method === "PATCH" || method === "PUT") action = "UPDATE";
   else if (method === "DELETE") action = "DELETE";
 
