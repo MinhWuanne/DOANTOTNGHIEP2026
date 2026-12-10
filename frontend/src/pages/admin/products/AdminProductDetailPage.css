@@ -2026,3 +2026,167 @@
   color: #39352f;
   font-size: 12px;
 }
+
+
+/* =========================================================
+   FINAL ADMIN PRODUCT DETAIL POLISH
+   Compact image-color control + consistent editorial surfaces
+========================================================= */
+
+/* Keep the image color selector visually secondary to the image itself. */
+.product-detail-image-actions {
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 13px 13px;
+}
+
+.product-detail-image-color-assignment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: min(100%, 168px);
+  max-width: 168px;
+  padding: 0 0 10px;
+}
+
+.product-detail-image-color-assignment > span {
+  color: #8a8378;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: .035em;
+}
+
+.product-detail-image-color-assignment select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 27px 6px 9px;
+  border: 1px solid #e2ddd3;
+  border-radius: 3px;
+  background-color: #fff;
+  color: #514b42;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.product-detail-image-color-assignment select:focus {
+  outline: none;
+  border-color: #ad987e;
+  box-shadow: 0 0 0 2px rgb(128 102 77 / 9%);
+}
+
+.product-detail-image-action,
+.product-detail-image-delete {
+  min-height: 39px;
+  width: 100%;
+  font-size: 11px;
+}
+
+/* Subtle consistency across the full product-detail workspace. */
+.admin-product-detail-page {
+  color: var(--pd-ink, #22211e);
+}
+
+.product-detail-card,
+.product-detail-summary-card {
+  border: 1px solid #e9e5dc;
+  box-shadow: 0 5px 22px rgb(37 32 25 / 3%);
+}
+
+.product-detail-card {
+  background: #fff;
+}
+
+.product-detail-card-header {
+  border-bottom: 1px solid #eeeae2;
+  background: linear-gradient(180deg, #fff 0%, #fdfcf9 100%);
+}
+
+.product-detail-title {
+  color: #26231f;
+  letter-spacing: -.035em;
+}
+
+.product-detail-subtitle,
+.product-detail-card-header p {
+  color: #898378;
+}
+
+.product-detail-primary-button {
+  border: 1px solid #4a4035;
+  border-radius: 3px;
+  background: #4a4035;
+  box-shadow: none;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.product-detail-primary-button:hover:not(:disabled) {
+  border-color: #302a23;
+  background: #302a23;
+  transform: translateY(-1px);
+}
+
+.product-detail-secondary-button {
+  border-color: #ded8ce;
+  border-radius: 3px;
+  background: #fff;
+  color: #5d564c;
+}
+
+.product-detail-secondary-button:hover:not(:disabled) {
+  border-color: #c9bba9;
+  background: #f8f6f1;
+}
+
+.product-detail-image-item {
+  border-color: #e9e5dc;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgb(37 32 25 / 2%);
+}
+
+.product-detail-image-item:hover {
+  border-color: #cfc2b1;
+  box-shadow: 0 8px 20px rgb(37 32 25 / 7%);
+}
+
+.product-detail-image-preview {
+  background: #f8f7f3;
+}
+
+.product-detail-variants-wrapper {
+  border-color: #e9e5dc;
+  border-radius: 3px;
+}
+
+.product-detail-variants-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.product-detail-row-button {
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.product-detail-modal input,
+.product-detail-modal select,
+.product-detail-modal textarea {
+  border-radius: 3px;
+}
+
+@media (max-width: 700px) {
+  .product-detail-image-color-assignment {
+    width: min(100%, 190px);
+    max-width: 190px;
+  }
+
+  .product-detail-image-actions {
+    padding: 11px;
+  }
+
+  .product-detail-card,
+  .product-detail-summary-card {
+    box-shadow: 0 2px 12px rgb(37 32 25 / 3%);
+  }
+}
