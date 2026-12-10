@@ -2630,6 +2630,8 @@ function AdminMemberSupportPage() {
                       {walletAdjustmentError && <p className="admin-support-error" role="alert">{walletAdjustmentError}</p>}
                     </div>
                   )}
+                  {selectedComplaint.category === "ORDER" && <small>Các nghiệp vụ giao lại, thu hồi, gửi bù, đổi hàng, hoàn tiền hoặc yêu cầu hãng vận chuyển vẫn phải để ở trạng thái đang xử lý cho đến khi có xác nhận thực hiện thực tế. Hệ thống hiện chưa tích hợp hãng vận chuyển hoặc cổng hoàn tiền.</small>}
+                  {selectedComplaint.category === "PAYMENT" && <small>Đối soát và xác nhận thanh toán có thể thực hiện tại đây. Hoàn tiền hoặc tra soát ngân hàng bên ngoài chưa có tích hợp tự động; không đánh dấu hoàn tất khi chưa có chứng từ thực tế.</small>}
                   <label htmlFor="order-resolution-outcome">Kết quả / phương án xử lý</label>
                   <select id="order-resolution-outcome" value={orderResolutionOutcome} onChange={(event) => setOrderResolutionOutcome(event.target.value)} disabled={orderResolutionSaving}>
                     <option value="">Chọn kết quả xử lý</option>
@@ -2776,7 +2778,7 @@ function AdminMemberSupportPage() {
                       onClick={() => void handleApproveTopUp()}
                       disabled={topUpActionLoading || topUpTransactionsLoading || !selectedTopUpBankTransactionId}
                     >
-                      {topUpActionLoading ? "Đang xử lý..." : "Xác nhận và cộng tiền"}
+                      {topUpActionLoading ? "Đang xử lý..." : selectedComplaint.subject === "Kiểm tra nạp tiền" ? "Xác nhận và cộng tiền" : "Xác nhận thanh toán đơn hàng"}
                     </button>
                     {selectedComplaint.subject === "Kiểm tra nạp tiền" && <button
                       type="button"
