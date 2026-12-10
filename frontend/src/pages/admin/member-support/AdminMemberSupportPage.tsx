@@ -968,6 +968,14 @@ function AdminMemberSupportPage() {
 
   async function handleCloseConversation() {
     if (!selectedComplaint || isComplaintClosed || statusLoading) return;
+    if (selectedComplaint.category === "WALLET" && walletAdjustmentStatus === "PENDING") {
+      setStatusError("Phiếu điều chỉnh ví vẫn đang chờ xác nhận. Hãy xác nhận hoặc đợi phiếu hết hạn trước khi kết thúc khiếu nại.");
+      return;
+    }
+    if (selectedComplaint.category === "WITHDRAWAL" && ["PENDING", "APPROVED"].includes(withdrawalActionStatus)) {
+      setStatusError("Lệnh rút tiền vẫn đang xử lý. Hãy hoàn tất chi trả hoặc từ chối lệnh trước khi kết thúc khiếu nại.");
+      return;
+    }
     if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
       setStatusError("Chỉ Admin đang phụ trách mới có thể kết thúc phiếu.");
       return;
