@@ -993,7 +993,7 @@ export class ComplaintService {
                 throw new Error("COMPLAINT_ALREADY_CLOSED");
             }
             if (targetId !== actorId) {
-                throw new Error("COMPLAINT_CANNOT_REMOVE_OTHER_ADMIN");
+                throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
             }
             if (!complaint.assignments.some((item) => item.adminId === actorId)) {
                 throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
