@@ -2476,3 +2476,94 @@
 }
 .admin-support-complaint-workflow button:hover { border-color:#879db2; background:#f2f6f9; }
 @media(max-width:640px) { .admin-support-complaint-workflow { align-items:flex-start; flex-direction:column; } }
+
+
+.admin-support-business-actions {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid var(--admin-border, #e5e7eb);
+  border-radius: 14px;
+  background: var(--admin-surface, #fff);
+}
+
+.admin-support-business-actions-heading {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-support-business-actions-heading > span {
+  color: var(--admin-muted, #64748b);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.admin-support-business-actions-heading > strong {
+  color: var(--admin-text, #172033);
+  font-size: 14px;
+}
+
+.admin-support-business-actions-heading > small,
+.admin-support-business-action-note {
+  color: var(--admin-muted, #64748b);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.admin-support-business-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-support-business-action-row label {
+  color: var(--admin-text, #334155);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-support-business-action-row select {
+  min-width: 150px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--admin-border, #d8dee8);
+  border-radius: 8px;
+  background: var(--admin-surface, #fff);
+  color: var(--admin-text, #172033);
+}
+
+.admin-support-business-action-row button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--admin-border, #d8dee8);
+  border-radius: 8px;
+  background: var(--admin-text, #172033);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-support-business-action-row button.is-danger {
+  border-color: #fecaca;
+  background: #fff7f7;
+  color: #b42318;
+}
+
+.admin-support-business-action-row button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.admin-support-business-action-error,
+.admin-support-business-action-success {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-support-business-action-error { color: #b42318; }
+.admin-support-business-action-success { color: #067647; }
