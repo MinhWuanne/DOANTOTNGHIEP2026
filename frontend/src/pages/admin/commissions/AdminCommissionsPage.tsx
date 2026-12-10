@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   getAdminCommissions,
+  approveAdminCommission,
   type AdminCommission,
 } from "../../../services/api/admin-commission.api";
 import { getAccessToken } from "../../../utils/auth";
@@ -156,6 +157,8 @@ function AdminCommissionsPage() {
     useState<PaymentStatus | "">("");
   const [sortBy, setSortBy] =
     useState<CommissionSort>("newest");
+  const [approvingCommissionId, setApprovingCommissionId] =
+    useState<string | null>(null);
 
   async function loadCommissions() {
     const accessToken = getAccessToken("ADMIN");
@@ -186,6 +189,29 @@ function AdminCommissionsPage() {
   useEffect(() => {
     void loadCommissions();
   }, []);
+
+  async function handleApproveCommission(commissionId: string) {
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) {
+      setError("Phiên đăng nhập không hợp lệ.");
+      return;
+    }
+
+    try {
+      setApprovingCommissionId(commissionId);
+      setError("");
+      await approveAdminCommission(accessToken, commissionId);
+      await loadCommissions();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Không thể bắt đầu duyệt hoa hồng.",
+      );
+    } finally {
+      setApprovingCommissionId(null);
+    }
+  }
 
   const stats = useMemo(() => {
     return commissions.reduce(
@@ -528,6 +554,7 @@ function AdminCommissionsPage() {
                 <th>Thanh toán</th>
                 <th>Đủ điều kiện</th>
                 <th>Ngày tạo</th>
+                <th>Duyệt hoa hồng</th>
               </tr>
             </thead>
 
@@ -606,6 +633,29 @@ function AdminCommissionsPage() {
                   </td>
 
                   <td>{formatDate(commission.createdAt)}</td>
+                  <td>
+                    {commission.status !== "PENDING" ? (
+                      <span className="admin-commission-action-muted">
+                        {commission.status === "APPROVED" ? "Đã xác nhận" : "Đã thanh toán"}
+                      </span>
+                    ) : commission.order.commissionReviewUntil &&
+                      new Date(commission.order.commissionReviewUntil).getTime() > Date.now() ? (
+                      <span className="admin-commission-review-lock">
+                        Đang khóa đến {formatDate(commission.order.commissionReviewUntil)}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="admin-commission-approve-button"
+                        onClick={() => void handleApproveCommission(commission.id)}
+                        disabled={approvingCommissionId !== null}
+                      >
+                        {approvingCommissionId === commission.id
+                          ? "Đang xử lý..."
+                          : "Duyệt + khóa 3 phút"}
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
