@@ -142,7 +142,7 @@ export async function paymentRoutes(app: FastifyInstance) {
       try {
         const params = request.params as { id: string };
         const body = request.body as { bankTransactionId?: string; note?: string };
-        if (!/^[1-9]\\d*$/.test(params.id) || typeof body?.bankTransactionId !== "string" || !/^[1-9]\\d*$/.test(body.bankTransactionId)) {
+        if (!/^[1-9]\d*$/.test(params.id) || typeof body?.bankTransactionId !== "string" || !/^[1-9]\d*$/.test(body.bankTransactionId)) {
           return reply.code(400).send({ success: false, error: "INVALID_PAYMENT_ID" });
         }
         if (body.note !== undefined && (typeof body.note !== "string" || body.note.length > 500)) {
@@ -167,7 +167,7 @@ export async function paymentRoutes(app: FastifyInstance) {
       try {
         const params = request.params as { id: string };
         const body = request.body as { note?: string };
-        if (!/^[1-9]\\d*$/.test(params.id)) {
+        if (!/^[1-9]\d*$/.test(params.id)) {
           return reply.code(400).send({ success: false, error: "INVALID_PAYMENT_ID" });
         }
         if (typeof body?.note !== "string" || !body.note.trim() || body.note.trim().length > 500) {
