@@ -167,6 +167,7 @@ export class FinancialAdjustmentService {
         select: {
           id: true,
           accountId: true,
+          category: true,
           status: true,
           assignments: {
             where: { adminId: createdByAdminId },
@@ -181,6 +182,9 @@ export class FinancialAdjustmentService {
 
       if (complaint.accountId !== recipientAccountId) {
         throw new Error("COMPLAINT_RECIPIENT_MISMATCH");
+      }
+      if (complaint.category !== "WALLET") {
+        throw new Error("COMPLAINT_CATEGORY_NOT_WALLET");
       }
 
       if (complaint.assignments.length === 0) {
