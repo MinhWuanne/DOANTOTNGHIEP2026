@@ -483,8 +483,8 @@ export default function MemberComplaintWidget() {
     const selectedIsClosed = selectedComplaint
         ? isComplaintClosed(selectedComplaint.status)
         : false;
-    const selectedReferenceLabel = referenceOptions.find((option) => option.value === reference)?.label ?? "";
-    const orderCanUseMemberReturns = category === "ORDER" && selectedReferenceLabel.includes("Đã giao hàng");
+    const selectedReference = referenceOptions.find((option) => option.value === reference);
+    const orderCanUseMemberReturns = category === "ORDER" && selectedReference?.status === "Đã giao hàng";
     const displayedMessages = selectedIsClosed
         ? (showClosedHistory ? conversationMessages : [])
         : (showEarlierMessages ? conversationMessages : recentMessages);
@@ -794,6 +794,7 @@ export default function MemberComplaintWidget() {
                                             <strong>{referenceOptions.find((option) => option.value === reference)?.label}</strong>
                                             {amount && <small>Số tiền liên quan: {Number(amount).toLocaleString("vi-VN")} VNĐ</small>}
                                             {occurredAt && <small>Thời gian: {formatDate(occurredAt)}</small>}
+                                            {selectedReference?.status && <small>Trạng thái: {selectedReference.status}</small>}
                                         </div>
                                     )}
                                 </div>
