@@ -29,7 +29,7 @@ function quarterPeriod(start: Date) {
     start.getUTCFullYear(),
     start.getUTCMonth() + 3,
     1,
-  ));
+  ) - 7 * 60 * 60 * 1000);
   const vietnamStart = new Date(start.getTime());
   const labelDate = new Date(start.getTime() + 7 * 60 * 60 * 1000);
   const year = labelDate.getUTCFullYear();
@@ -101,9 +101,11 @@ export async function getMemberMembership(accountId: string | number) {
     (tier) => tier.key === achievedTier,
   ) ?? null;
   const currentTierIndex = MEMBERSHIP_TIERS.findIndex((tier) => tier.key === currentTier);
-  const nextTierToReach = currentTierIndex <= 0
-    ? MEMBERSHIP_TIERS[0]
-    : MEMBERSHIP_TIERS[currentTierIndex - 1];
+  const nextTierToReach = currentTierIndex === -1
+    ? MEMBERSHIP_TIERS[MEMBERSHIP_TIERS.length - 1]
+    : currentTierIndex === 0
+      ? MEMBERSHIP_TIERS[0]
+      : MEMBERSHIP_TIERS[currentTierIndex - 1];
 
   return {
     currentTier,
