@@ -163,6 +163,20 @@ function isComplaintClosed(status: ComplaintStatus): boolean {
     return status === "RESOLVED" || status === "REJECTED";
 }
 
+const ORDER_CONFIRMATION_MESSAGE = "__ORDER_CONFIRMATION_CARD__";
+
+function getOrderTrackingMessage(statusCode?: string): string {
+    const messages: Record<string, string> = {
+        PENDING: "Đơn hàng đã được ghi nhận và đang chờ xác nhận.",
+        CONFIRMED: "Đơn hàng đã được xác nhận và đang chờ xử lý.",
+        PROCESSING: "Đơn hàng đang được chuẩn bị trước khi bàn giao cho đơn vị vận chuyển.",
+        SHIPPED: "Đơn hàng đã được bàn giao cho đơn vị vận chuyển.",
+        CANCELLED: "Đơn hàng đã bị hủy. Nếu bạn cho rằng thông tin này không chính xác, hãy liên hệ bộ phận hỗ trợ.",
+        RETURNED: "Đơn hàng đã được ghi nhận hoàn trả.",
+    };
+    return messages[statusCode ?? ""] ?? "Trạng thái đơn hàng đang được hệ thống cập nhật.";
+}
+
 export default function MemberComplaintWidget() {
     const [isOpen, setIsOpen] = useState(false);
     const [view, setView] = useState<WidgetView>("list");
@@ -378,6 +392,66 @@ export default function MemberComplaintWidget() {
         }
     };
 
+    const handleSelectOrderForTracking = async (option: MemberComplaintReferenceOption) => {
+        setError("");
+        setNotice("");
+        setReference(option.value);
+
+        if (option.statusCode !== "DELIVERED") {
+            return;
+        }
+
+        const token = getAccessToken("MEMBER");
+        if (!token) {
+            setError("Vui lòng đăng nhập lại tài khoản Member.");
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            const orderNumber = option.orderNumber ?? option.label;
+            const created = await createMemberComplaint(token, {
+                category: "ORDER",
+                subject: "Theo dõi tiến trình đơn hàng",
+                content: `Đơn hàng ${orderNumber} được hệ thống cập nhật trạng thái Đã giao, nhưng tôi chưa nhận được hàng. Vui lòng kiểm tra và xác minh thông tin giao nhận giúp tôi.`,
+                details: {
+                    reference: option.value,
+                    referenceLabel: option.label,
+                    referenceStatus: option.status ?? "Đã giao hàng",
+                    amount: option.totalAmount ?? option.amount ?? "",
+                    occurredAt: option.occurredAt ?? "",
+                    description: "Thành viên chọn theo dõi đơn hàng nhưng phản ánh chưa nhận được hàng dù hệ thống ghi nhận đã giao.",
+                },
+            });
+            await loadComplaints();
+            await openComplaint(created.id);
+            setNotice("Đã mở hội thoại để Admin xác minh đơn hàng được ghi nhận đã giao.");
+        } catch (createError) {
+            setError(getErrorMessage(createError));
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleOrderConfirmationResponse = async (content: string) => {
+        if (!selectedComplaint || isComplaintClosed(selectedComplaint.status)) return;
+        const token = getAccessToken("MEMBER");
+        if (!token) {
+            setError("Vui lòng đăng nhập lại tài khoản Member.");
+            return;
+        }
+        setIsSubmitting(true);
+        setError("");
+        try {
+            await sendMemberComplaintMessage(token, selectedComplaint.id, content);
+            await openComplaint(selectedComplaint.id);
+        } catch (sendError) {
+            setError(getErrorMessage(sendError));
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
     const handleSendMessage = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
@@ -527,8 +601,8 @@ export default function MemberComplaintWidget() {
         ? isComplaintClosed(selectedComplaint.status)
         : false;
     const selectedReference = referenceOptions.find((option) => option.value === reference);
-    const orderCanUseMemberReturns = category === "ORDER" && selectedReference?.status === "Đã giao hàng";
-    const shouldUseReturnWorkflow = orderCanUseMemberReturns || (category === "RETURN" && !referencesLoading && referenceOptions.length === 0);
+    const isOrderTracking = category === "ORDER" && subject === "Theo dõi tiến trình đơn hàng";
+    const shouldUseReturnWorkflow = category === "RETURN" && !referencesLoading && referenceOptions.length === 0;
     const displayedMessages = selectedIsClosed
         ? (showClosedHistory ? conversationMessages : [])
         : (showEarlierMessages ? conversationMessages : recentMessages);
@@ -724,7 +798,59 @@ export default function MemberComplaintWidget() {
                         )}
 
                         {view === "create" && (
-                            shouldUseReturnWorkflow ? (
+                            isOrderTracking ? (
+                                <div className="member-complaint-order-tracking">
+                                    <div className="member-complaint-section-heading">
+                                        <span className="member-complaint-eyebrow">ORDER TRACKING</span>
+                                        <h3>Chọn đơn hàng cần theo dõi</h3>
+                                        <p>Hệ thống sẽ hiển thị trạng thái thực tế. Nếu đơn hàng được ghi nhận đã giao, chúng tôi sẽ mở hội thoại để Admin xác minh cùng bạn.</p>
+                                    </div>
+                                    {referencesLoading ? (
+                                        <div className="member-complaint-order-feedback">Đang tải danh sách đơn hàng...</div>
+                                    ) : referenceOptions.length === 0 ? (
+                                        <div className="member-complaint-order-feedback">Bạn chưa có đơn hàng phù hợp để tra cứu.</div>
+                                    ) : (
+                                        <div className="member-complaint-order-list">
+                                            {referenceOptions.map((option) => (
+                                                <button
+                                                    type="button"
+                                                    key={option.value}
+                                                    className={`member-complaint-order-option ${reference === option.value ? "is-selected" : ""}`}
+                                                    onClick={() => void handleSelectOrderForTracking(option)}
+                                                    disabled={isSubmitting}
+                                                >
+                                                    <span className="member-complaint-order-option-main">
+                                                        <strong>{option.orderNumber ?? option.label}</strong>
+                                                        <span>{option.itemsSummary || option.label}</span>
+                                                    </span>
+                                                    <span className={`member-complaint-order-status ${option.statusCode === "DELIVERED" ? "is-delivered" : ""}`}>
+                                                        {option.status ?? "Đang cập nhật"}
+                                                    </span>
+                                                    <small>{option.totalAmount ? `${Number(option.totalAmount).toLocaleString("vi-VN")} VNĐ` : ""}</small>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {selectedReference && selectedReference.statusCode !== "DELIVERED" && (
+                                        <section className="member-complaint-order-current">
+                                            <div className="member-complaint-order-current-heading">
+                                                <div>
+                                                    <span className="member-complaint-eyebrow">CURRENT STATUS</span>
+                                                    <h4>{selectedReference.orderNumber}</h4>
+                                                </div>
+                                                <span className="member-complaint-order-status">{selectedReference.status}</span>
+                                            </div>
+                                            <p>{getOrderTrackingMessage(selectedReference.statusCode)}</p>
+                                            <div className="member-complaint-order-meta">
+                                                {selectedReference.itemsSummary && <span>{selectedReference.itemsSummary}</span>}
+                                                {selectedReference.estimatedDeliveryAt && <span>Dự kiến giao: {formatDate(selectedReference.estimatedDeliveryAt)}</span>}
+                                                <span>Đặt ngày: {selectedReference.occurredAt ? formatDate(selectedReference.occurredAt) : "—"}</span>
+                                            </div>
+                                            <p className="member-complaint-order-self-service">Bạn đã xem được tình trạng đơn hàng. Hiện tại chưa cần mở hội thoại hỗ trợ.</p>
+                                        </section>
+                                    )}
+                                </div>
+                            ) : shouldUseReturnWorkflow ? (
                                 <div className="member-complaint-self-service-note">
                                     {orderCanUseMemberReturns && <strong>Đơn hàng đã được giao thành công</strong>}
                                     <p>{orderCanUseMemberReturns
@@ -980,7 +1106,19 @@ export default function MemberComplaintWidget() {
                                                                 <strong>{isMemberMessage ? "Bạn" : "Đội ngũ IconDenim"}</strong>
                                                                 <time>{formatDate(item.createdAt)}</time>
                                                             </div>
-                                                            {item.content && <p>{item.content}</p>}
+                                                            {item.content === ORDER_CONFIRMATION_MESSAGE ? (
+                                                                <div className="member-complaint-order-confirmation">
+                                                                    <strong>Vui lòng xác nhận thông tin đơn hàng</strong>
+                                                                    <p>Đơn hàng: {selectedComplaint.details?.orderNumber ?? selectedComplaint.details?.referenceLabel ?? "—"}</p>
+                                                                    <p>Trạng thái hệ thống: {selectedComplaint.details?.referenceStatus ?? "Đang cập nhật"}</p>
+                                                                    {selectedComplaint.details?.orderItemsSummary && <p>Sản phẩm: {selectedComplaint.details.orderItemsSummary}</p>}
+                                                                    {selectedComplaint.details?.amount && <p>Giá trị đơn hàng: {Number(selectedComplaint.details.amount).toLocaleString("vi-VN")} VNĐ</p>}
+                                                                    <div className="member-complaint-order-confirmation-actions">
+                                                                        <button type="button" disabled={isSubmitting || selectedIsClosed} onClick={() => void handleOrderConfirmationResponse("Tôi xác nhận thông tin đơn hàng hiển thị là chính xác.")}>Thông tin chính xác</button>
+                                                                        <button type="button" disabled={isSubmitting || selectedIsClosed} onClick={() => void handleOrderConfirmationResponse("Tôi vẫn chưa nhận được đơn hàng. Vui lòng tiếp tục xác minh.")}>Tôi vẫn chưa nhận được hàng</button>
+                                                                    </div>
+                                                                </div>
+                                                            ) : item.content && <p>{item.content}</p>}
                                                             {item.attachments && item.attachments.length > 0 && (
                                                                 <div className="member-complaint-attachments">
                                                                     {item.attachments.map((file) => (
