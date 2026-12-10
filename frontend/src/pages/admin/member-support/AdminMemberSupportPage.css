@@ -2444,3 +2444,35 @@
 .admin-support-complaint-context dl > div { display:grid; grid-template-columns:minmax(110px,.32fr) 1fr; gap:12px; }
 .admin-support-complaint-context dt { color:#7b8998; font-size:11px; }
 .admin-support-complaint-context dd { margin:0; color:#34465a; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+
+
+.admin-support-complaint-workflow {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin:14px 0;
+  padding:14px 16px;
+  border:1px solid #dce5ed;
+  border-radius:12px;
+  background:linear-gradient(135deg,#f8fafc,#fff);
+}
+.admin-support-complaint-workflow > div { display:grid; gap:4px; }
+.admin-support-complaint-workflow span { color:#8391a0; font-size:9px; font-weight:800; letter-spacing:.12em; }
+.admin-support-complaint-workflow strong { color:#2c4055; font-size:12px; }
+.admin-support-complaint-workflow small { color:#788797; font-size:10px; line-height:1.5; }
+.admin-support-complaint-workflow button {
+  flex:0 0 auto;
+  min-height:36px;
+  padding:0 13px;
+  border:1px solid #cbd7e2;
+  border-radius:8px;
+  background:#fff;
+  color:#344d66;
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+}
+.admin-support-complaint-workflow button:hover { border-color:#879db2; background:#f2f6f9; }
+@media(max-width:640px) { .admin-support-complaint-workflow { align-items:flex-start; flex-direction:column; } }
