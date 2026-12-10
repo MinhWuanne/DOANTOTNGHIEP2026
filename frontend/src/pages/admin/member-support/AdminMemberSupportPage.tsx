@@ -196,8 +196,6 @@ function AdminMemberSupportPage() {
   const [detailError, setDetailError] = useState("");
   const [showEarlierMessages, setShowEarlierMessages] = useState(false);
   const [showProcessingModal, setShowProcessingModal] = useState(false);
-  const [showTicketInfo, setShowTicketInfo] = useState(false);
-  const [showActivityHistory, setShowActivityHistory] = useState(false);
   const [showClosedHistory, setShowClosedHistory] = useState(false);
 
   const [activeAdmins, setActiveAdmins] = useState<ActiveAdminOption[]>([]);
@@ -291,8 +289,6 @@ function AdminMemberSupportPage() {
       setShowEarlierMessages(false);
       setShowClosedHistory(false);
       setShowProcessingModal(false);
-      setShowTicketInfo(false);
-      setShowActivityHistory(false);
 
       setDetailLoading(true);
       setDetailError("");
@@ -419,6 +415,36 @@ function AdminMemberSupportPage() {
     } finally {
       setTopUpActionLoading(false);
     }
+  }
+
+  function handleExportComplaintHistory() {
+    if (!selectedComplaint) return;
+    const lines = [
+      `PHIẾU HỖ TRỢ: ${selectedComplaint.ticketCode}`,
+      `Thành viên: #${selectedComplaint.accountId}`,
+      `Chủ đề: ${selectedComplaint.subject}`,
+      `Trạng thái: ${getComplaintStatusLabel(selectedComplaint.status)}`,
+      `Ngày tạo: ${new Date(selectedComplaint.createdAt).toLocaleString("vi-VN")}`,
+      "",
+      "=== NỘI DUNG TRAO ĐỔI ===",
+      ...selectedComplaint.messages.map((message) => {
+        const sender = message.senderType === "ADMIN" ? `Admin #${message.senderAdminId ?? ""}` : `Thành viên #${message.senderAccountId ?? selectedComplaint.accountId}`;
+        const kind = message.messageType === "INTERNAL_NOTE" ? " [GHI CHÚ NỘI BỘ]" : "";
+        return `[${new Date(message.createdAt).toLocaleString("vi-VN")}] ${sender}${kind}: ${message.content}`;
+      }),
+      "",
+      "=== LỊCH SỬ HOẠT ĐỘNG ===",
+      ...selectedComplaint.histories.map((history) => `[${new Date(history.createdAt).toLocaleString("vi-VN")}] ${history.action} · ${history.actorType === "ADMIN" ? `Admin #${history.actorAdminId ?? ""}` : `Thành viên #${history.actorAccountId ?? ""}`}`),
+    ];
+    const blob = new Blob(["\uFEFF", lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${selectedComplaint.ticketCode}-lich-su-ho-tro.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   }
 
   async function loadActiveAdmins() {
@@ -1258,36 +1284,16 @@ function AdminMemberSupportPage() {
                 </span>
               </div>
 
-              {selectedComplaint.assignments.length > 0 && (
-                <div className="admin-support-assignment-list">
-                  {selectedComplaint.assignments.map((assignment) => (
-                    <div key={assignment.adminId}>
-                      <span>Admin #{assignment.adminId}</span>
-                      <span className="admin-support-assignment-actions">
-                        {new Date(assignment.assignedAt).toLocaleString(
-                          "vi-VN",
-                          {
-                            day: "2-digit",
-                            month: "2-digit",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          },
-                        )}
-                        {!isComplaintClosed && assignment.adminId === currentAdminId && (
-                          <button
-                            type="button"
-                            onClick={() => void handleUnassignAdmin()}
-                            disabled={assignmentLoading}
-                            aria-label="Rời hội thoại"
-                          >
-                            Rời hỗ trợ
-                          </button>
-                        )}
-                      </span>
-                    </div>
-                  ))}
+              <div className="admin-support-assignment-list">
+                <div>
+                  <span>{selectedComplaint.assignments.some((item) => item.adminId === currentAdminId) ? "Bạn đang là người phụ trách" : selectedComplaint.assignments.length > 0 ? "Phiếu đang được Admin khác tiếp nhận" : "Phiếu chưa có người tiếp nhận"}</span>
+                  <span className="admin-support-assignment-actions">
+                    {selectedComplaint.assignments.some((item) => item.adminId === currentAdminId) && !isComplaintClosed && (
+                      <button type="button" onClick={() => void handleUnassignAdmin()} disabled={assignmentLoading}>Ngừng tiếp nhận</button>
+                    )}
+                  </span>
                 </div>
-              )}
+              </div>
 
               {!isComplaintClosed &&
                 (selectedComplaint.assignments.length < 2 || canRejoinSelectedComplaint || selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) && (
@@ -1968,97 +1974,41 @@ function AdminMemberSupportPage() {
 
           <div className="admin-support-review-footnote">Mọi điều chỉnh tài chính, nếu được xác minh là cần thiết, phải thực hiện tại phân hệ tài chính chuyên trách và theo đúng quy trình phê duyệt. Không thao tác cộng/trừ số dư ngay trong cuộc trò chuyện.</div>
 
-          <div className="admin-support-detail-section">
-            <h3>Thông tin phiếu</h3>
-
-
-            <div className="admin-support-info-row">
-              <span>Mã phiếu</span>
-              <strong>{selectedComplaint?.ticketCode || "—"}</strong>
+          <div className="admin-support-detail-section admin-support-collapsible">
+            <div className="admin-support-collapse-heading">
+              <h3>Thông tin phiếu</h3>
+              <button type="button" onClick={() => setShowTicketInfo((value) => !value)}>{showTicketInfo ? "Thu gọn" : "Mở rộng"}</button>
             </div>
-
-            <div className="admin-support-info-row">
-              <span>Ngày tạo</span>
-              <strong>
-                {selectedComplaint
-                  ? formatComplaintTime(selectedComplaint.createdAt)
-                  : "—"}
-              </strong>
-            </div>
-
-            <div className="admin-support-info-row">
-              <span>Số tin nhắn</span>
-              <strong>
-                {selectedComplaint?.messages.length ?? "—"}
-              </strong>
-            </div>
-
-            <div className="admin-support-info-row">
-              <span>Người phụ trách</span>
-              <strong>
-                {selectedComplaint
-                  ? selectedComplaint.assignments.length > 0
-                    ? selectedComplaint.assignments
-                      .map(
-                        (assignment) =>
-                          `Admin #${assignment.adminId}`,
-                      )
-                      .join(", ")
-                    : "Chưa phân công"
-                  : "—"}
-              </strong>
-            </div>
-
-            <div className="admin-support-info-row">
-              <span>Phản hồi đầu tiên</span>
-              <strong>
-                {selectedComplaint?.firstResponseAt
-                  ? formatComplaintTime(
-                    selectedComplaint.firstResponseAt,
-                  )
-                  : "Chưa phản hồi"}
-              </strong>
-            </div>
-
-            <div className="admin-support-info-row">
-              <span>Đóng phiếu lúc</span>
-              <strong>
-                {selectedComplaint?.closedAt
-                  ? formatComplaintTime(selectedComplaint.closedAt)
-                  : "Chưa đóng"}
-              </strong>
-            </div>
+            {showTicketInfo && (
+              <div className="admin-support-collapsible-content">
+                <div className="admin-support-info-row"><span>Mã phiếu</span><strong>{selectedComplaint?.ticketCode || "—"}</strong></div>
+                <div className="admin-support-info-row"><span>Ngày tạo</span><strong>{selectedComplaint ? formatComplaintTime(selectedComplaint.createdAt) : "—"}</strong></div>
+                <div className="admin-support-info-row"><span>Số tin nhắn</span><strong>{selectedComplaint?.messages.length ?? "—"}</strong></div>
+                <div className="admin-support-info-row"><span>Người phụ trách</span><strong>{selectedComplaint?.assignments.some((item) => item.adminId === currentAdminId) ? "Bạn đang phụ trách" : selectedComplaint?.assignments.length ? "Đang được Admin khác tiếp nhận" : "Chưa phân công"}</strong></div>
+                <div className="admin-support-info-row"><span>Phản hồi đầu tiên</span><strong>{selectedComplaint?.firstResponseAt ? formatComplaintTime(selectedComplaint.firstResponseAt) : "Chưa phản hồi"}</strong></div>
+                <div className="admin-support-info-row"><span>Đóng phiếu lúc</span><strong>{selectedComplaint?.closedAt ? formatComplaintTime(selectedComplaint.closedAt) : "Chưa đóng"}</strong></div>
+              </div>
+            )}
           </div>
 
-          <div className="admin-support-detail-section">
-            <h3>Lịch sử hoạt động</h3>
-            <div className="admin-support-history-list">
-              {!selectedComplaint ? (
-                <p>Chọn một phiếu để xem lịch sử.</p>
-              ) : selectedComplaint.histories.length === 0 ? (
-                <p>Chưa có lịch sử hoạt động.</p>
-              ) : (
-                selectedComplaint.histories.map((history, index) => (
-                  <div
-                    className="admin-support-info-row"
-                    key={`${history.createdAt}-${index}`}
-                  >
-                    <span>
-                      {history.action}
-                      <br />
-                      {formatComplaintTime(history.createdAt)}
-                    </span>
-
-                    <strong>
-                      {history.actorType === "ADMIN"
-                        ? `Admin #${history.actorAdminId ?? ""}`
-                        : `Thành viên #${history.actorAccountId ?? ""
-                        }`}
-                    </strong>
-                  </div>
-                ))
-              )}
+          <div className="admin-support-detail-section admin-support-collapsible">
+            <div className="admin-support-collapse-heading">
+              <h3>Lịch sử hoạt động</h3>
+              <div>
+                <button type="button" onClick={() => setShowActivityHistory((value) => !value)}>{showActivityHistory ? "Thu gọn" : "Xem lịch sử"}</button>
+                <button type="button" onClick={handleExportComplaintHistory} disabled={!selectedComplaint}>Xuất .txt</button>
+              </div>
             </div>
+            {showActivityHistory && (
+              <div className="admin-support-history-list admin-support-collapsible-content">
+                {!selectedComplaint ? <p>Chọn một phiếu để xem lịch sử.</p> : selectedComplaint.histories.length === 0 ? <p>Chưa có lịch sử hoạt động.</p> : selectedComplaint.histories.map((history, index) => (
+                  <div className="admin-support-info-row" key={`${history.createdAt}-${index}`}>
+                    <span>{history.action}<br />{formatComplaintTime(history.createdAt)}</span>
+                    <strong>{history.actorType === "ADMIN" ? `Admin #${history.actorAdminId ?? ""}` : `Thành viên #${history.actorAccountId ?? ""}`}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="admin-support-close-area">
