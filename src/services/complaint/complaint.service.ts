@@ -223,9 +223,9 @@ export class ComplaintService {
             const selectedReference = ownedReferences.find((item: { value: string }) => item.value === details.reference);
             if (!selectedReference) throw new Error("COMPLAINT_REFERENCE_NOT_OWNED");
             details.referenceLabel = selectedReference.label;
-            if (selectedReference.status) details.referenceStatus = selectedReference.status;
+            if ("status" in selectedReference && selectedReference.status) details.referenceStatus = selectedReference.status;
             if (selectedReference.amount) details.amount = selectedReference.amount;
-            if (selectedReference.occurredAt) details.occurredAt = selectedReference.occurredAt;
+            if ("occurredAt" in selectedReference && selectedReference.occurredAt) details.occurredAt = selectedReference.occurredAt;
         }
         const now = new Date();
         const responseDueAt = new Date(
