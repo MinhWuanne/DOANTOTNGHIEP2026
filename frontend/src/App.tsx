@@ -39,6 +39,7 @@ import AdminCategoriesPage from "./pages/admin/categories/AdminCategoriesPage";
 
 
 import AdminManagementPage from "./pages/admin/admins/AdminManagementPage";
+import AdminPermissionsPage from "./pages/admin/admins/AdminPermissionsPage";
 import AdminInventoryPage from "./pages/admin/inventory/AdminInventoryPage";
 import AdminInventoryReceiptPage from "./pages/admin/inventory/AdminInventoryReceiptPage";
 import AdminInventoryIssuePage from "./pages/admin/inventory/AdminInventoryIssuePage";
@@ -543,6 +544,17 @@ function App() {
               <ProtectedRoute allowedRoles={["SUPER_ADMIN"]}>
                 <SuperAdminLayout>
                   <SuperAdminDashboardPage />
+                </SuperAdminLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/sadmin/permissions"
+            element={
+              <ProtectedRoute allowedRoles={["SUPER_ADMIN"]}>
+                <SuperAdminLayout>
+                  <AdminPermissionsPage />
                 </SuperAdminLayout>
               </ProtectedRoute>
             }
