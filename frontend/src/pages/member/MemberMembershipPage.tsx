@@ -54,7 +54,7 @@ function MemberMembershipPage() {
           <h2>Đặc quyền thành viên</h2>
           <p>Hạng thành viên được xét lại sau mỗi quý, dựa trên hoạt động mua sắm thực tế.</p>
         </div>
-        <span className="member-membership-cycle">QUARTERLY REVIEW · 90 DAYS</span>
+        <span className="member-membership-cycle">CALENDAR QUARTER REVIEW</span>
       </header>
 
       <section className={`member-membership-hero member-membership-${membership.currentTier.toLowerCase()}`}>
