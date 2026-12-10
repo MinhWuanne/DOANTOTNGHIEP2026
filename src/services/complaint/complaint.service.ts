@@ -403,7 +403,11 @@ export class ComplaintService {
                     updatedAt: true,
                     closedAt: true,
                     _count: {
-                        select: { messages: true },
+                        select: {
+                            messages: {
+                                where: { deletedAt: null },
+                            },
+                        },
                     },
                 },
             }),
