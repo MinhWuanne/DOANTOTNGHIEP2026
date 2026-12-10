@@ -329,6 +329,7 @@ export class ComplaintService {
     }
 
     async listAdmin(input: {
+        adminId: string | number | bigint;
         status?: string;
         category?: string;
         search?: string;
@@ -368,6 +369,7 @@ export class ComplaintService {
         const search = input.search?.trim();
 
         const where = {
+            assignments: { some: { adminId: BigInt(input.adminId) } },
             ...(input.status
                 ? { status: input.status as ComplaintStatus }
                 : {}),
@@ -423,11 +425,11 @@ export class ComplaintService {
         };
     }
 
-    async getAdmin(complaintId: string | number | bigint) {
+    async getAdmin(complaintId: string | number | bigint, adminId: string | number | bigint) {
         const id = BigInt(complaintId);
 
-        const complaint = await prisma.complaint.findUnique({
-            where: { id },
+        const complaint = await prisma.complaint.findFirst({
+            where: { id, assignments: { some: { adminId: BigInt(adminId) } } },
             select: {
                 id: true,
                 ticketCode: true,
@@ -1353,12 +1355,9 @@ export class ComplaintService {
             throw new Error("COMPLAINT_INVALID_ID");
         }
 
-        const normalizedContent = content?.trim();
+        const normalizedContent = content?.trim() || "Đã gửi tệp đính kèm.";
 
-        if (
-            !normalizedContent ||
-            normalizedContent.length > MAX_CONTENT_LENGTH
-        ) {
+        if (normalizedContent.length > MAX_CONTENT_LENGTH) {
             throw new Error("COMPLAINT_INVALID_CONTENT");
         }
 
