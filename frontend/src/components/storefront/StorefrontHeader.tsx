@@ -4,7 +4,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { getAccessToken, getAuthRole } from "../../utils/auth";
 
 import { getMemberProfile } from "../../services/api/auth.api";
-import { getMemberCart } from "../../services/api/member-cart.api";
+import { getMemberCart, type MemberCart } from "../../services/api/member-cart.api";
+import { getApiAssetUrl } from "../../services/api/api-config";
+import "./StorefrontMiniCart.css";
 import StorefrontIcon from "./StorefrontIcon";
 import {
   getCategories,
@@ -90,6 +92,10 @@ export default function StorefrontHeader() {
 
   const [memberName, setMemberName] = useState("");
   const [cartCount, setCartCount] = useState(0);
+  const [miniCartOpen, setMiniCartOpen] = useState(false);
+  const [miniCart, setMiniCart] = useState<MemberCart | null>(null);
+  const [miniCartLoading, setMiniCartLoading] = useState(false);
+  const [miniCartError, setMiniCartError] = useState("");
 
   useEffect(() => {
     let isMounted = true;
@@ -198,19 +204,39 @@ export default function StorefrontHeader() {
     window.location.href = `/products?search=${encodeURIComponent(keyword)}`;
   }
 
-  function handleCartClick() {
+  async function handleCartClick() {
     closeMenus();
-
     const accessToken = getAccessToken("MEMBER");
     const authRole = getAuthRole("MEMBER");
-
-    if (accessToken && authRole === "MEMBER") {
-      navigate("/member/cart");
+    if (!accessToken || authRole !== "MEMBER") {
+      navigate("/login");
       return;
     }
-
-    navigate("/login");
+    setMiniCartOpen(true);
+    setMiniCartLoading(true);
+    setMiniCartError("");
+    try {
+      const profile = await getMemberProfile();
+      const memberAccount = profile.accounts.find((account) => account.platform === "MEMBER");
+      if (!memberAccount) throw new Error("Không tìm thấy tài khoản thành viên.");
+      const cart = await getMemberCart(memberAccount.id);
+      setMiniCart(cart);
+      setCartCount(cart.items.reduce((total, item) => total + item.quantity, 0));
+    } catch (error) {
+      setMiniCartError(error instanceof Error ? error.message : "Không thể tải giỏ hàng.");
+    } finally {
+      setMiniCartLoading(false);
+    }
   }
+
+  useEffect(() => {
+    if (!miniCartOpen) return;
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMiniCartOpen(false);
+    }
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [miniCartOpen]);
 
   function closeMenus() {
     setMobileMenuOpen(false);
@@ -467,7 +493,7 @@ export default function StorefrontHeader() {
                   ? `Giỏ hàng, ${cartCount} sản phẩm`
                   : "Giỏ hàng"
               }
-              onClick={handleCartClick}
+              onClick={() => void handleCartClick()}
             >
               <StorefrontIcon name="bag" />
 
@@ -501,6 +527,36 @@ export default function StorefrontHeader() {
                 TÌM KIẾM
               </button>
             </form>
+          </div>
+        )}
+        {miniCartOpen && (
+          <div className="storefront-mini-cart-backdrop" onClick={() => setMiniCartOpen(false)}>
+            <aside className="storefront-mini-cart" role="dialog" aria-modal="true" aria-label="Giỏ hàng nhanh" onClick={(event) => event.stopPropagation()}>
+              <div className="storefront-mini-cart-header">
+                <div><span>YOUR SELECTION</span><h2>Giỏ hàng <small>({miniCart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0})</small></h2></div>
+                <button type="button" aria-label="Đóng giỏ hàng" onClick={() => setMiniCartOpen(false)}>×</button>
+              </div>
+              {miniCartLoading ? <div className="storefront-mini-cart-state">Đang tải giỏ hàng...</div> : miniCartError ? <div className="storefront-mini-cart-state is-error">{miniCartError}</div> : !miniCart?.items.length ? (
+                <div className="storefront-mini-cart-state"><p>Giỏ hàng của bạn đang trống.</p><button type="button" onClick={() => { setMiniCartOpen(false); navigate("/products"); }}>Khám phá sản phẩm</button></div>
+              ) : (
+                <>
+                  <div className="storefront-mini-cart-items">
+                    {miniCart.items.slice(0, 5).map((item) => {
+                      const image = item.variant.product.images?.find((entry) => entry.isPrimary) ?? item.variant.product.images?.[0];
+                      return <article className="storefront-mini-cart-item" key={item.id}>
+                        <div className="storefront-mini-cart-image">{image ? <img src={getApiAssetUrl(image.url.split("#")[0])} alt={item.variant.product.name} /> : <span>ICON</span>}</div>
+                        <div className="storefront-mini-cart-item-info"><strong>{item.variant.product.name}</strong><span>{item.variant.name || item.variant.sku}</span><small>Số lượng: {item.quantity}</small><b>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(Number(item.variant.price) * item.quantity)}</b></div>
+                      </article>;
+                    })}
+                  </div>
+                  <div className="storefront-mini-cart-footer">
+                    <div><span>Tạm tính</span><strong>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(miniCart.items.reduce((sum, item) => sum + Number(item.variant.price) * item.quantity, 0))}</strong></div>
+                    {miniCart.items.length > 5 && <p>Hiển thị 5 trên {miniCart.items.length} sản phẩm.</p>}
+                    <button type="button" onClick={() => { setMiniCartOpen(false); navigate("/member/cart"); }}>Xem giỏ hàng & thanh toán</button>
+                  </div>
+                </>
+              )}
+            </aside>
           </div>
         )}
       </header>
