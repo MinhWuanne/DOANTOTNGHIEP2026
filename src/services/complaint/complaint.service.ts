@@ -740,7 +740,10 @@ export class ComplaintService {
                 },
             });
             if (!complaint) throw new Error("COMPLAINT_NOT_FOUND");
-            if ([ComplaintStatus.RESOLVED, ComplaintStatus.REJECTED].includes(complaint.status)) {
+            if (
+                complaint.status === ComplaintStatus.RESOLVED ||
+                complaint.status === ComplaintStatus.REJECTED
+            ) {
                 throw new Error("COMPLAINT_ALREADY_CLOSED");
             }
             if (!complaint.assignments.some((item) => item.adminId === actorId)) {
