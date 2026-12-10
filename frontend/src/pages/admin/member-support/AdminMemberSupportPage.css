@@ -2434,3 +2434,13 @@
     gap: 4px;
   }
 }
+
+
+.admin-support-complaint-context { margin:14px 0; padding:15px 17px; border:1px solid #dfe7ee; border-radius:12px; background:#f8fafc; }
+.admin-support-complaint-context-heading { display:grid; gap:4px; margin-bottom:12px; }
+.admin-support-complaint-context-heading span { color:#8291a1; font-size:9px; font-weight:800; letter-spacing:.12em; }
+.admin-support-complaint-context-heading strong { color:#26394d; font-size:13px; }
+.admin-support-complaint-context dl { display:grid; gap:9px; margin:0; }
+.admin-support-complaint-context dl > div { display:grid; grid-template-columns:minmax(110px,.32fr) 1fr; gap:12px; }
+.admin-support-complaint-context dt { color:#7b8998; font-size:11px; }
+.admin-support-complaint-context dd { margin:0; color:#34465a; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
