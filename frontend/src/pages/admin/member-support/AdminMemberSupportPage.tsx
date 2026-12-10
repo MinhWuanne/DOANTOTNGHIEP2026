@@ -5,6 +5,7 @@ import {
   getAdminComplaints,
   sendAdminComplaintMessage,
   assignAdminToComplaint,
+  unassignAdminFromComplaint,
   getActiveAdmins,
   updateAdminComplaintStatus,
   recallAdminComplaintMessage,
@@ -391,6 +392,32 @@ function AdminMemberSupportPage() {
           ? err.message
           : "Không thể phân công Admin.",
       );
+    } finally {
+      setAssignmentLoading(false);
+    }
+  }
+
+  async function handleUnassignAdmin(adminId: string) {
+    if (!selectedComplaintId || !selectedComplaint) return;
+    if (selectedComplaint.assignments.length <= 1) {
+      setAssignmentError("Phiếu phải luôn có ít nhất một Admin phụ trách.");
+      return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) {
+      setAssignmentError("Phiên đăng nhập không hợp lệ.");
+      return;
+    }
+    try {
+      setAssignmentLoading(true);
+      setAssignmentError("");
+      setAssignmentSuccess("");
+      await unassignAdminFromComplaint(accessToken, selectedComplaintId, adminId);
+      await loadComplaintDetail(selectedComplaintId);
+      await loadComplaints();
+      setAssignmentSuccess("Đã gỡ phân công Admin.");
+    } catch (err) {
+      setAssignmentError(err instanceof Error ? err.message : "Không thể gỡ phân công.");
     } finally {
       setAssignmentLoading(false);
     }
@@ -1174,7 +1201,7 @@ function AdminMemberSupportPage() {
                   {selectedComplaint.assignments.map((assignment) => (
                     <div key={assignment.adminId}>
                       <span>Admin #{assignment.adminId}</span>
-                      <span>
+                      <span className="admin-support-assignment-actions">
                         {new Date(assignment.assignedAt).toLocaleString(
                           "vi-VN",
                           {
@@ -1183,6 +1210,16 @@ function AdminMemberSupportPage() {
                             hour: "2-digit",
                             minute: "2-digit",
                           },
+                        )}
+                        {!isComplaintClosed && selectedComplaint.assignments.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => void handleUnassignAdmin(assignment.adminId)}
+                            disabled={assignmentLoading}
+                            aria-label={`Gỡ Admin #${assignment.adminId}`}
+                          >
+                            Gỡ
+                          </button>
                         )}
                       </span>
                     </div>
