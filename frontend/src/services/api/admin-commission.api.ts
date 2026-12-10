@@ -47,6 +47,9 @@ export interface AdminCommission {
     totalAmount: string;
     commissionEligibleAt: string | null;
     commissionReviewUntil: string | null;
+    returnRequest: {
+      status: "PENDING" | "APPROVED" | "REJECTED" | "REFUNDED";
+    } | null;
   };
 
   rule: {
