@@ -78,7 +78,7 @@ export class ComplaintService {
         const limit = 30;
         const money = (value: { toString(): string }) => Number(value.toString()).toLocaleString("vi-VN");
         const dateTime = (value: Date) => new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(value);
-        const statusLabel: Record<string, string> = { PENDING: "Đang chờ xử lý", APPROVED: "Đã duyệt", REJECTED: "Đã từ chối", COMPLETED: "Đã hoàn tất", REFUNDED: "Đã hoàn tiền", CONFIRMED: "Đã xác nhận", PROCESSING: "Đang xử lý", SHIPPING: "Đang giao hàng", DELIVERED: "Đã giao hàng", CANCELLED: "Đã hủy", UNPAID: "Chưa thanh toán", PAID: "Đã thanh toán" };
+        const statusLabel: Record<string, string> = { PENDING: "Đang chờ xử lý", APPROVED: "Đã duyệt", REJECTED: "Đã từ chối", COMPLETED: "Đã hoàn tất", REFUNDED: "Đã hoàn tiền", CONFIRMED: "Đã xác nhận", PROCESSING: "Đang xử lý", SHIPPING: "Đang giao hàng", DELIVERED: "Đã giao hàng", CANCELLED: "Đã hủy", UNPAID: "Chưa thanh toán", PAID: "Đã thanh toán", WAITING: "Đang chờ thanh toán", PARTIALLY_PAID: "Đã nhận một phần", OVERPAID: "Đã nhận thừa", MANUAL_APPROVED: "Đã xác nhận thủ công", EXPIRED: "Đã hết hạn" };
         const walletTypeLabel: Record<string, string> = { TOP_UP: "Lệnh nạp tiền", COMMISSION: "Nhận hoa hồng", ORDER_PAYMENT: "Thanh toán đơn hàng", WITHDRAWAL: "Rút tiền", REFUND: "Hoàn tiền", ADJUSTMENT: "Điều chỉnh số dư" };
         if (category === "ORDER") {
             const rows = await prisma.order.findMany({
