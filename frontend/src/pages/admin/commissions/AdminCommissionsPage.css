@@ -504,3 +504,240 @@
     font-size: 22px;
   }
 }
+
+/* =========================================================
+   PREMIUM ADMIN — COMMISSION LEDGER
+   Presentation only; preserves existing commission workflow.
+   ========================================================= */
+.admin-commissions-page {
+  max-width: none;
+  color: #24231f;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+.admin-commissions-page .admin-page-header {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e9e5dc;
+}
+.admin-commissions-page .admin-page-header h1 {
+  color: #24231f;
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+.admin-commissions-page .admin-page-header p {
+  margin-top: 5px;
+  color: #858078;
+  font-size: 12px;
+}
+.admin-commissions-page .admin-commission-stats {
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.admin-commissions-page .admin-commission-stat-card {
+  padding: 19px 20px;
+  border: 1px solid #e9e5dc;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: none;
+}
+.admin-commissions-page .admin-commission-stat-heading {
+  margin-bottom: 16px;
+  color: #77736b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.admin-commissions-page .admin-commission-stat-icon,
+.admin-commissions-page .admin-commission-stat-card.total .admin-commission-stat-icon,
+.admin-commissions-page .admin-commission-stat-card.pending .admin-commission-stat-icon,
+.admin-commissions-page .admin-commission-stat-card.approved .admin-commission-stat-icon,
+.admin-commissions-page .admin-commission-stat-card.paid .admin-commission-stat-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  background: #f5f2eb;
+  color: #88734f;
+}
+.admin-commissions-page .admin-commission-stat-card > strong {
+  color: #24231f;
+  font-size: clamp(23px, 2vw, 29px);
+  font-weight: 650;
+  letter-spacing: -.04em;
+}
+.admin-commissions-page .admin-commission-stat-caption {
+  color: #89847b;
+  font-size: 10px;
+}
+.admin-commissions-page .admin-commission-toolbar {
+  gap: 12px;
+  margin-bottom: 13px;
+  padding: 17px 19px;
+  border: 1px solid #e9e5dc;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: none;
+}
+.admin-commissions-page .admin-commission-search {
+  max-width: 420px;
+}
+.admin-commissions-page .admin-commission-search input,
+.admin-commissions-page .admin-commission-filters select {
+  min-height: 38px;
+  border-color: #e7e3da;
+  border-radius: 3px;
+  background: #fbfaf8;
+  color: #3b3933;
+  font-size: 11px;
+}
+.admin-commissions-page .admin-commission-search input:focus,
+.admin-commissions-page .admin-commission-filters select:focus {
+  border-color: #b7a47e;
+  box-shadow: 0 0 0 3px rgba(183, 164, 126, .12);
+}
+.admin-commissions-page .admin-commission-search::before {
+  left: 12px;
+  color: #8a8479;
+  font-size: 19px;
+}
+.admin-commissions-page .admin-commission-search input {
+  padding-left: 36px;
+}
+.admin-commissions-page .admin-commission-filters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.admin-commissions-page .admin-commission-reset-button,
+.admin-commissions-page .admin-commission-refresh-button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-color: #e5e1d8;
+  border-radius: 3px;
+  background: #fbfaf8;
+  color: #57534c;
+  font-size: 10px;
+}
+.admin-commissions-page .admin-commission-reset-button:hover,
+.admin-commissions-page .admin-commission-refresh-button:hover {
+  border-color: #c9b994;
+  background: #f7f4ed;
+  color: #4e422d;
+}
+.admin-commissions-page .admin-commission-results {
+  margin-bottom: 10px;
+  color: #89847b;
+  font-size: 10px;
+}
+.admin-commissions-page .admin-commission-results strong {
+  color: #39362f;
+}
+.admin-commissions-page .admin-commission-table-wrapper {
+  border-color: #e9e5dc;
+  border-radius: 4px;
+  box-shadow: 0 3px 14px rgba(30, 28, 23, .025);
+}
+.admin-commissions-page .admin-commission-table {
+  min-width: 1460px;
+}
+.admin-commissions-page .admin-commission-table th {
+  padding: 13px 14px;
+  border-color: #e9e5dc;
+  background: #f8f7f4;
+  color: #817c72;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.admin-commissions-page .admin-commission-table td {
+  padding: 13px 14px;
+  border-color: #f0eee9;
+  color: #57534c;
+  font-size: 11px;
+}
+.admin-commissions-page .admin-commission-table tbody tr:hover {
+  background: #fcfbf8;
+}
+.admin-commissions-page .admin-commission-table td strong {
+  color: #302e29;
+  font-weight: 650;
+}
+.admin-commissions-page .admin-commission-secondary {
+  color: #918b81;
+  font-size: 10px;
+}
+.admin-commissions-page .admin-commission-status,
+.admin-commissions-page .admin-commission-payment-status,
+.admin-commissions-page .admin-commission-order-status {
+  min-height: 22px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+}
+.admin-commissions-page .admin-commission-status.pending {
+  border-color: #e8dcc6;
+  background: #f8f4eb;
+  color: #806b48;
+}
+.admin-commissions-page .admin-commission-status.approved {
+  border-color: #d9d4c8;
+  background: #f5f3ed;
+  color: #655b48;
+}
+.admin-commissions-page .admin-commission-status.paid {
+  border-color: #d6e3d9;
+  background: #f2f7f2;
+  color: #52735a;
+}
+.admin-commissions-page .admin-commission-payment-status.unpaid,
+.admin-commissions-page .admin-commission-order-status {
+  border-color: #e8e5de;
+  background: #f8f7f4;
+  color: #77736b;
+}
+.admin-commissions-page .admin-commission-payment-status.pending {
+  border-color: #e8dcc6;
+  background: #f8f4eb;
+  color: #806b48;
+}
+.admin-commissions-page .admin-commission-payment-status.paid {
+  border-color: #d6e3d9;
+  background: #f2f7f2;
+  color: #52735a;
+}
+.admin-commissions-page .admin-commission-payment-status.failed {
+  border-color: #ead8d3;
+  background: #fcf5f3;
+  color: #9b5146;
+}
+.admin-commissions-page .admin-commission-payment-status.refunded {
+  border-color: #e3ddec;
+  background: #f7f4fa;
+  color: #766184;
+}
+.admin-commissions-page .admin-commission-empty {
+  padding: 38px 22px;
+  border-color: #e9e5dc;
+  border-radius: 4px;
+  background: #fff;
+  color: #89847b;
+  font-size: 12px;
+}
+@media (max-width: 1200px) {
+  .admin-commissions-page .admin-commission-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .admin-commissions-page .admin-commission-toolbar {
+    padding: 14px;
+  }
+  .admin-commissions-page .admin-commission-search {
+    max-width: none;
+  }
+  .admin-commissions-page .admin-commission-filters {
+    grid-template-columns: 1fr;
+  }
+}
