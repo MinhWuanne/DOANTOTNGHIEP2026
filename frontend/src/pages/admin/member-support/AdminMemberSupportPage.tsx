@@ -184,6 +184,8 @@ function AdminMemberSupportPage() {
     useState<AdminComplaintDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
+  const [showEarlierMessages, setShowEarlierMessages] = useState(false);
+  const [showClosedHistory, setShowClosedHistory] = useState(false);
 
   const [activeAdmins, setActiveAdmins] = useState<ActiveAdminOption[]>([]);
   const [selectedAdminId, setSelectedAdminId] = useState("");
@@ -275,6 +277,8 @@ function AdminMemberSupportPage() {
     try {
       setSelectedComplaintId(complaintId);
       setSelectedComplaint(null);
+      setShowEarlierMessages(false);
+      setShowClosedHistory(false);
 
       // Reset financial adjustment UI when switching complaints.
       setShowAdjustmentForm(false);
@@ -865,6 +869,19 @@ function AdminMemberSupportPage() {
   const isComplaintClosed =
     selectedComplaint?.status === "RESOLVED" ||
     selectedComplaint?.status === "REJECTED";
+  const conversationMessages = selectedComplaint?.messages ?? [];
+  const recentMessageCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const recentWindowMessages = conversationMessages.filter(
+    (message) => new Date(message.createdAt).getTime() >= recentMessageCutoff,
+  );
+  const recentMessages = recentWindowMessages.slice(-20);
+  const recentMessageIds = new Set(recentMessages.map((message) => message.id));
+  const olderMessages = conversationMessages.filter(
+    (message) => !recentMessageIds.has(message.id),
+  );
+  const displayedMessages = isComplaintClosed
+    ? (showClosedHistory ? conversationMessages : [])
+    : (showEarlierMessages ? conversationMessages : recentMessages);
 
   return (
     <div className="admin-page admin-support-page">
@@ -1232,15 +1249,55 @@ function AdminMemberSupportPage() {
               </div>
             ) : (
               <>
-                <div className="admin-support-date-divider">
-                  <span>
-                    {new Date(
-                      selectedComplaint.createdAt,
-                    ).toLocaleDateString("vi-VN")}
-                  </span>
-                </div>
+                {isComplaintClosed && !showClosedHistory ? (
+                  <button
+                    type="button"
+                    className="admin-support-history-toggle is-completed"
+                    onClick={() => setShowClosedHistory(true)}
+                  >
+                    <span className="admin-support-history-icon">✓</span>
+                    <span>
+                      <strong>Phiếu đã hoàn thành</strong>
+                      <small>{conversationMessages.length} tin nhắn được lưu riêng trong hồ sơ {selectedComplaint.ticketCode}. Nhấn để xem lại.</small>
+                    </span>
+                    <span aria-hidden="true">＋</span>
+                  </button>
+                ) : (
+                  <>
+                    {!isComplaintClosed && olderMessages.length > 0 && !showEarlierMessages && (
+                      <button
+                        type="button"
+                        className="admin-support-history-toggle"
+                        onClick={() => setShowEarlierMessages(true)}
+                      >
+                        <span className="admin-support-history-icon">↟</span>
+                        <span>
+                          <strong>Xem {olderMessages.length} tin nhắn cũ</strong>
+                          <small>Lịch sử trước 30 ngày hoặc phần trao đổi cũ đã được thu gọn.</small>
+                        </span>
+                        <span aria-hidden="true">＋</span>
+                      </button>
+                    )}
 
-                {selectedComplaint.messages.map((message) => {
+                    {isComplaintClosed && showClosedHistory && (
+                      <button
+                        type="button"
+                        className="admin-support-history-collapse"
+                        onClick={() => setShowClosedHistory(false)}
+                      >
+                        Thu gọn lịch sử phiếu
+                      </button>
+                    )}
+
+                    <div className="admin-support-date-divider">
+                      <span>
+                        {new Date(
+                          selectedComplaint.createdAt,
+                        ).toLocaleDateString("vi-VN")}
+                      </span>
+                    </div>
+
+                    {displayedMessages.map((message) => {
                   const isInternalNote =
                     message.messageType === "INTERNAL_NOTE";
                   const isAdmin = message.senderType === "ADMIN";
@@ -1397,6 +1454,18 @@ function AdminMemberSupportPage() {
                     </div>
                   );
                 })}
+
+                    {!isComplaintClosed && showEarlierMessages && olderMessages.length > 0 && (
+                      <button
+                        type="button"
+                        className="admin-support-history-collapse"
+                        onClick={() => setShowEarlierMessages(false)}
+                      >
+                        Thu gọn tin nhắn cũ
+                      </button>
+                    )}
+                  </>
+                )}
               </>
             )}
           </div>
