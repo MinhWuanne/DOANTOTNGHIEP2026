@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import {
   getAdminComplaintById,
   getAdminComplaints,
@@ -179,7 +179,6 @@ function formatComplaintTime(value: string) {
 
 function AdminMemberSupportPage() {
   const location = useLocation();
-  const navigate = useNavigate();
   const currentPath = location.pathname;
 
   const [complaints, setComplaints] = useState<AdminComplaintListItem[]>([]);
@@ -196,6 +195,9 @@ function AdminMemberSupportPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
   const [showEarlierMessages, setShowEarlierMessages] = useState(false);
+  const [showProcessingModal, setShowProcessingModal] = useState(false);
+  const [showTicketInfo, setShowTicketInfo] = useState(false);
+  const [showActivityHistory, setShowActivityHistory] = useState(false);
   const [showClosedHistory, setShowClosedHistory] = useState(false);
 
   const [activeAdmins, setActiveAdmins] = useState<ActiveAdminOption[]>([]);
@@ -288,6 +290,9 @@ function AdminMemberSupportPage() {
       setSelectedComplaint(null);
       setShowEarlierMessages(false);
       setShowClosedHistory(false);
+      setShowProcessingModal(false);
+      setShowTicketInfo(false);
+      setShowActivityHistory(false);
 
       setDetailLoading(true);
       setDetailError("");
@@ -503,8 +508,9 @@ function AdminMemberSupportPage() {
     }
   }
 
-  async function handleUnassignAdmin(adminId: string) {
-    if (!selectedComplaintId || !selectedComplaint) return;
+  async function handleUnassignAdmin() {
+    if (!selectedComplaintId || !selectedComplaint || !currentAdminId) return;
+    const adminId = currentAdminId;
     const accessToken = getAccessToken("ADMIN");
     if (!accessToken) {
       setAssignmentError("Phiên đăng nhập không hợp lệ.");
@@ -517,7 +523,7 @@ function AdminMemberSupportPage() {
       await unassignAdminFromComplaint(accessToken, selectedComplaintId, adminId);
       await loadComplaintDetail(selectedComplaintId);
       await loadComplaints();
-      setAssignmentSuccess(adminId === currentAdminId ? "Bạn đã rời hội thoại. Phiếu vẫn được lưu và có thể được Admin khác tiếp nhận." : "Đã gỡ phân công Admin.");
+      setAssignmentSuccess("Bạn đã rời hội thoại. Phiếu vẫn được lưu và có thể được Admin khác tiếp nhận.");
     } catch (err) {
       setAssignmentError(err instanceof Error ? err.message : "Không thể gỡ phân công.");
     } finally {
@@ -1194,21 +1200,7 @@ function AdminMemberSupportPage() {
                 </strong>
                 <small>Chuyển đến phân hệ nghiệp vụ hiện có để kiểm tra và thực hiện thao tác. Việc mở phân hệ không tự động thay đổi dữ liệu.</small>
               </div>
-              <button
-                type="button"
-                onClick={() => navigate(({
-                  ORDER: "/admin/orders",
-                  PAYMENT: "/admin/payments",
-                  RETURN: "/admin/returns",
-                  WALLET: "/admin/financial-adjustments",
-                  COMMISSION: "/admin/commissions",
-                  WITHDRAWAL: "/admin/withdrawals",
-                  ACCOUNT: "/admin/members",
-                  REF: "/admin/members",
-                  FEEDBACK: "/admin/member-support/feedback",
-                  OTHER: "/admin/member-support",
-                } as Record<string, string>)[selectedComplaint.category])}
-              >
+              <button type="button" onClick={() => setShowProcessingModal(true)}>
                 Mở phân hệ xử lý →
               </button>
             </section>
@@ -1244,73 +1236,16 @@ function AdminMemberSupportPage() {
             </section>
           )}
 
-          {selectedComplaint?.category === "PAYMENT" && selectedComplaint.subject === "Kiểm tra nạp tiền" && selectedComplaint.details?.reference && !isComplaintClosed && (
-            <section className="admin-support-topup-review">
-              <div className="admin-support-business-actions-heading">
-                <span>ĐỐI SOÁT NẠP TIỀN</span>
-                <strong>Xác minh giao dịch trước khi cộng tiền</strong>
-                <small>Chỉ chọn giao dịch ngân hàng có nội dung chuyển khoản trùng khớp. Hệ thống sẽ kiểm tra lại số tiền, tài khoản nhận, thời hạn và trạng thái để ngăn ghi nhận trùng.</small>
+          {selectedComplaint && !isComplaintClosed && (
+            <section className="admin-support-processing-launch">
+              <div>
+                <span>HỒ SƠ NGHIỆP VỤ</span>
+                <strong>Kiểm tra và xử lý phiếu</strong>
+                <small>Mở bảng xử lý chuyên biệt mà không rời khỏi cuộc trò chuyện.</small>
               </div>
-              {topUpActionCompleted ? (
-                <p className="admin-support-topup-success">{topUpActionMessage}</p>
-              ) : (
-                <>
-                  <label htmlFor="topup-bank-transaction">Giao dịch ngân hàng khớp nội dung</label>
-                  <select
-                    id="topup-bank-transaction"
-                    value={selectedTopUpBankTransactionId}
-                    onChange={(event) => setSelectedTopUpBankTransactionId(event.target.value)}
-                    disabled={topUpTransactionsLoading || topUpActionLoading}
-                  >
-                    <option value="">Chọn giao dịch đối soát</option>
-                    {pendingTopUpTransactions
-                      .filter((transaction) => Boolean(selectedComplaint.details?.referenceCode) && transaction.description?.trim() === selectedComplaint.details?.referenceCode)
-                      .map((transaction) => (
-                        <option key={transaction.id} value={transaction.id}>
-                          {Number(transaction.amount).toLocaleString("vi-VN")} VNĐ · {new Date(transaction.createdAt).toLocaleString("vi-VN")} · {transaction.fromBankAccount?.accountNumber ?? "Không rõ tài khoản gửi"}
-                        </option>
-                      ))}
-                  </select>
-                  {topUpTransactionsLoading && <small>Đang tải giao dịch ngân hàng...</small>}
-                  {!topUpTransactionsLoading && pendingTopUpTransactions.filter((transaction) => Boolean(selectedComplaint.details?.referenceCode) && transaction.description?.trim() === selectedComplaint.details?.referenceCode).length === 0 && (
-                    <small>Chưa tìm thấy giao dịch chưa đối soát có nội dung chuyển khoản trùng khớp. Không thể cộng tiền nếu chưa xác minh được giao dịch thực tế.</small>
-                  )}
-                  <textarea
-                    rows={2}
-                    value={topUpAdminNote}
-                    onChange={(event) => setTopUpAdminNote(event.target.value)}
-                    placeholder="Ghi chú đối soát (không bắt buộc)"
-                    disabled={topUpActionLoading}
-                  />
-                  <div className="admin-support-topup-reject">
-                    <textarea
-                      rows={2}
-                      value={topUpRejectReason}
-                      onChange={(event) => setTopUpRejectReason(event.target.value)}
-                      placeholder="Lý do từ chối nếu giao dịch không hợp lệ..."
-                      disabled={topUpActionLoading}
-                    />
-                  </div>
-                  {topUpTransactionsError && <p role="alert" className="admin-support-error">{topUpTransactionsError}</p>}
-                  <div className="admin-support-topup-actions">
-                    <button
-                      type="button"
-                      onClick={() => void handleApproveTopUp()}
-                      disabled={topUpActionLoading || topUpTransactionsLoading || !selectedTopUpBankTransactionId}
-                    >
-                      {topUpActionLoading ? "Đang xử lý..." : "Xác nhận và cộng tiền"}
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-support-topup-reject-button"
-                      onClick={() => void handleRejectTopUp()}
-                      disabled={topUpActionLoading}
-                    >
-                      Từ chối giao dịch
-                    </button>
-                  </div>
-                </>
-              )}
+              <button type="button" onClick={() => setShowProcessingModal(true)}>
+                Mở phân hệ xử lý <span aria-hidden="true">↗</span>
+              </button>
             </section>
           )}
 
@@ -1338,14 +1273,14 @@ function AdminMemberSupportPage() {
                             minute: "2-digit",
                           },
                         )}
-                        {!isComplaintClosed && (assignment.adminId === currentAdminId || selectedComplaint.assignments.length > 1) && (
+                        {!isComplaintClosed && assignment.adminId === currentAdminId && (
                           <button
                             type="button"
-                            onClick={() => void handleUnassignAdmin(assignment.adminId)}
+                            onClick={() => void handleUnassignAdmin()}
                             disabled={assignmentLoading}
-                            aria-label={assignment.adminId === currentAdminId ? "Rời hội thoại" : `Gỡ Admin #${assignment.adminId}`}
+                            aria-label="Rời hội thoại"
                           >
-                            {assignment.adminId === currentAdminId ? "Rời hỗ trợ" : "Gỡ"}
+                            Rời hỗ trợ
                           </button>
                         )}
                       </span>
@@ -2134,6 +2069,116 @@ function AdminMemberSupportPage() {
           </div>
         </aside>
       </div>
+      {showProcessingModal && selectedComplaint && (
+        <div className="admin-support-modal-backdrop" onMouseDown={() => setShowProcessingModal(false)}>
+          <section className="admin-support-processing-modal" role="dialog" aria-modal="true" aria-labelledby="admin-support-processing-title" onMouseDown={(event) => event.stopPropagation()}>
+            <header className="admin-support-processing-modal-header">
+              <div>
+                <span>ADMIN WORKSPACE · {selectedComplaint.ticketCode}</span>
+                <h2 id="admin-support-processing-title">Phân hệ xử lý nghiệp vụ</h2>
+                <p>{selectedComplaint.subject} · {getComplaintCategoryLabel(selectedComplaint.category)}</p>
+              </div>
+              <button type="button" className="admin-support-processing-close" onClick={() => setShowProcessingModal(false)} aria-label="Đóng bảng xử lý">×</button>
+            </header>
+            <div className="admin-support-processing-modal-body">
+              <section className="admin-support-processing-summary">
+                <div><span>THÀNH VIÊN</span><strong>#{selectedComplaint.accountId}</strong></div>
+                <div><span>TRẠNG THÁI PHIẾU</span><strong>{getComplaintStatusLabel(selectedComplaint.status)}</strong></div>
+                <div><span>NGÀY TẠO</span><strong>{formatComplaintTime(selectedComplaint.createdAt)}</strong></div>
+              </section>
+              {selectedComplaint.details && Object.values(selectedComplaint.details).some(Boolean) ? (
+                <section className="admin-support-processing-data">
+                  <h3>Dữ liệu nghiệp vụ từ hệ thống</h3>
+                  <dl>
+                    {selectedComplaint.details.referenceLabel && <div><dt>Đối tượng tham chiếu</dt><dd>{selectedComplaint.details.referenceLabel}</dd></div>}
+                    {selectedComplaint.details.referenceCode && <div><dt>Mã / nội dung giao dịch</dt><dd>{selectedComplaint.details.referenceCode}</dd></div>}
+                    {selectedComplaint.details.referenceStatus && <div><dt>Trạng thái ghi nhận</dt><dd>{selectedComplaint.details.referenceStatus}</dd></div>}
+                    {selectedComplaint.details.amount && <div><dt>Số tiền liên quan</dt><dd>{Number(selectedComplaint.details.amount).toLocaleString("vi-VN")} VNĐ</dd></div>}
+                    {selectedComplaint.details.occurredAt && <div><dt>Thời điểm phát sinh</dt><dd>{new Date(selectedComplaint.details.occurredAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</dd></div>}
+                    {selectedComplaint.details.description && <div><dt>Mô tả của thành viên</dt><dd>{selectedComplaint.details.description}</dd></div>}
+                  </dl>
+                </section>
+              ) : (
+                <div className="admin-support-processing-empty">Phiếu chưa có dữ liệu tham chiếu nghiệp vụ. Có thể kiểm tra thông tin qua nội dung trao đổi bên dưới.</div>
+              )}
+{selectedComplaint?.category === "PAYMENT" && selectedComplaint.subject === "Kiểm tra nạp tiền" && selectedComplaint.details?.reference && !isComplaintClosed && (
+            <section className="admin-support-topup-review">
+              <div className="admin-support-business-actions-heading">
+                <span>ĐỐI SOÁT NẠP TIỀN</span>
+                <strong>Xác minh giao dịch trước khi cộng tiền</strong>
+                <small>Chỉ chọn giao dịch ngân hàng có nội dung chuyển khoản trùng khớp. Hệ thống sẽ kiểm tra lại số tiền, tài khoản nhận, thời hạn và trạng thái để ngăn ghi nhận trùng.</small>
+              </div>
+              {topUpActionCompleted ? (
+                <p className="admin-support-topup-success">{topUpActionMessage}</p>
+              ) : (
+                <>
+                  <label htmlFor="topup-bank-transaction">Giao dịch ngân hàng khớp nội dung</label>
+                  <select
+                    id="topup-bank-transaction"
+                    value={selectedTopUpBankTransactionId}
+                    onChange={(event) => setSelectedTopUpBankTransactionId(event.target.value)}
+                    disabled={topUpTransactionsLoading || topUpActionLoading}
+                  >
+                    <option value="">Chọn giao dịch đối soát</option>
+                    {pendingTopUpTransactions
+                      .filter((transaction) => Boolean(selectedComplaint.details?.referenceCode) && transaction.description?.trim() === selectedComplaint.details?.referenceCode)
+                      .map((transaction) => (
+                        <option key={transaction.id} value={transaction.id}>
+                          {Number(transaction.amount).toLocaleString("vi-VN")} VNĐ · {new Date(transaction.createdAt).toLocaleString("vi-VN")} · {transaction.fromBankAccount?.accountNumber ?? "Không rõ tài khoản gửi"}
+                        </option>
+                      ))}
+                  </select>
+                  {topUpTransactionsLoading && <small>Đang tải giao dịch ngân hàng...</small>}
+                  {!topUpTransactionsLoading && pendingTopUpTransactions.filter((transaction) => Boolean(selectedComplaint.details?.referenceCode) && transaction.description?.trim() === selectedComplaint.details?.referenceCode).length === 0 && (
+                    <small>Chưa tìm thấy giao dịch chưa đối soát có nội dung chuyển khoản trùng khớp. Không thể cộng tiền nếu chưa xác minh được giao dịch thực tế.</small>
+                  )}
+                  <textarea
+                    rows={2}
+                    value={topUpAdminNote}
+                    onChange={(event) => setTopUpAdminNote(event.target.value)}
+                    placeholder="Ghi chú đối soát (không bắt buộc)"
+                    disabled={topUpActionLoading}
+                  />
+                  <div className="admin-support-topup-reject">
+                    <textarea
+                      rows={2}
+                      value={topUpRejectReason}
+                      onChange={(event) => setTopUpRejectReason(event.target.value)}
+                      placeholder="Lý do từ chối nếu giao dịch không hợp lệ..."
+                      disabled={topUpActionLoading}
+                    />
+                  </div>
+                  {topUpTransactionsError && <p role="alert" className="admin-support-error">{topUpTransactionsError}</p>}
+                  <div className="admin-support-topup-actions">
+                    <button
+                      type="button"
+                      onClick={() => void handleApproveTopUp()}
+                      disabled={topUpActionLoading || topUpTransactionsLoading || !selectedTopUpBankTransactionId}
+                    >
+                      {topUpActionLoading ? "Đang xử lý..." : "Xác nhận và cộng tiền"}
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-support-topup-reject-button"
+                      onClick={() => void handleRejectTopUp()}
+                      disabled={topUpActionLoading}
+                    >
+                      Từ chối giao dịch
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
+            </div>
+            <footer className="admin-support-processing-modal-footer">
+              <span>Đóng bảng này không làm mất nội dung chat hoặc vị trí cuộn hiện tại.</span>
+              <button type="button" onClick={() => setShowProcessingModal(false)}>Quay lại cuộc trò chuyện</button>
+            </footer>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
