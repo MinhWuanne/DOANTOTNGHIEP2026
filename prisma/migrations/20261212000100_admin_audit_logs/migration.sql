@@ -1,0 +1,20 @@
+CREATE TABLE `admin_audit_logs` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `adminId` BIGINT NULL,
+  `adminUsername` VARCHAR(100) NOT NULL,
+  `adminRole` VARCHAR(30) NOT NULL,
+  `action` VARCHAR(20) NOT NULL,
+  `module` VARCHAR(100) NOT NULL,
+  `method` VARCHAR(10) NOT NULL,
+  `path` VARCHAR(500) NOT NULL,
+  `statusCode` INTEGER NOT NULL,
+  `ipAddress` VARCHAR(64) NULL,
+  `userAgent` VARCHAR(500) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `admin_audit_logs_adminId_createdAt_idx` (`adminId`, `createdAt`),
+  INDEX `admin_audit_logs_action_createdAt_idx` (`action`, `createdAt`),
+  INDEX `admin_audit_logs_module_createdAt_idx` (`module`, `createdAt`),
+  INDEX `admin_audit_logs_statusCode_createdAt_idx` (`statusCode`, `createdAt`),
+  INDEX `admin_audit_logs_createdAt_idx` (`createdAt`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
