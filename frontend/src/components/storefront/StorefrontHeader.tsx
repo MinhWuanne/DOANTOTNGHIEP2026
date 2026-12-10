@@ -7,7 +7,6 @@ import { getMemberProfile } from "../../services/api/auth.api";
 import { getMemberCart, type MemberCart } from "../../services/api/member-cart.api";
 import { getApiAssetUrl } from "../../services/api/api-config";
 import "./StorefrontMiniCart.css";
-import "./StorefrontHeaderPremium.css";
 import StorefrontIcon from "./StorefrontIcon";
 import {
   getCategories,
