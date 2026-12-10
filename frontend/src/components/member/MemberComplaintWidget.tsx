@@ -43,16 +43,16 @@ const CATEGORY_OPTIONS: {
     ];
 
 const SUBJECT_SUGGESTIONS: Record<ComplaintCategory, string[]> = {
-    ORDER: ["Kiểm tra tình trạng đơn hàng", "Đơn hàng chưa được cập nhật", "Tôi muốn thay đổi thông tin đơn hàng"],
-    PAYMENT: ["Xác nhận thanh toán", "Thanh toán thành công nhưng chưa cập nhật", "Tôi gặp lỗi khi thanh toán"],
-    RETURN: ["Yêu cầu đổi sản phẩm", "Yêu cầu trả hàng / hoàn tiền", "Sản phẩm nhận được bị lỗi"],
-    WALLET: ["Kiểm tra số dư ví", "Giao dịch ví chưa được cập nhật", "Tôi gặp vấn đề khi sử dụng ví"],
-    COMMISSION: ["Kiểm tra hoa hồng", "Hoa hồng chưa được ghi nhận", "Đối soát khoản hoa hồng"],
-    WITHDRAWAL: ["Kiểm tra yêu cầu rút tiền", "Tôi chưa nhận được tiền rút", "Gặp lỗi khi tạo yêu cầu rút tiền"],
-    ACCOUNT: ["Không thể đăng nhập tài khoản", "Cập nhật thông tin tài khoản", "Tôi cần hỗ trợ bảo mật tài khoản"],
-    REF: ["Kiểm tra liên kết giới thiệu", "Thành viên được giới thiệu chưa ghi nhận", "Hỗ trợ mã giới thiệu"],
-    FEEDBACK: ["Góp ý về trải nghiệm mua sắm", "Đề xuất cải thiện dịch vụ", "Phản hồi về chất lượng sản phẩm"],
-    OTHER: ["Tôi cần tư vấn thêm", "Vấn đề khác cần hỗ trợ"],
+    ORDER: ["Kiểm tra tình trạng đơn hàng", "Đơn hàng chưa được cập nhật", "Vấn đề khi nhận hàng"],
+    PAYMENT: ["Kiểm tra khoản thanh toán", "Đã chuyển tiền nhưng chưa ghi nhận", "Giao dịch thanh toán có sai lệch"],
+    RETURN: ["Kiểm tra yêu cầu đổi trả", "Tôi gặp vấn đề khi đổi trả", "Kiểm tra tình trạng hoàn tiền"],
+    WALLET: ["Kiểm tra số dư ví", "Giao dịch ví có sai lệch", "Tôi không nhận ra giao dịch này"],
+    COMMISSION: ["Kiểm tra khoản hoa hồng", "Hoa hồng chưa được ghi nhận", "Số tiền hoa hồng chưa chính xác"],
+    WITHDRAWAL: ["Kiểm tra yêu cầu rút tiền", "Tôi chưa nhận được tiền", "Thông tin rút tiền chưa chính xác"],
+    ACCOUNT: ["Không thể đăng nhập tài khoản", "Thông tin tài khoản chưa chính xác", "Tôi cần hỗ trợ bảo mật tài khoản"],
+    REF: ["Kiểm tra liên kết giới thiệu", "Thành viên giới thiệu chưa được ghi nhận", "Quyền lợi giới thiệu chưa chính xác"],
+    FEEDBACK: ["Góp ý về trải nghiệm mua sắm", "Đề xuất cải thiện dịch vụ", "Góp ý về chất lượng sản phẩm"],
+    OTHER: ["Tôi cần tư vấn thêm", "Vấn đề khác cần hỗ trợ", "Tôi cần được hướng dẫn sử dụng"],
 };
 
 const STATUS_LABELS: Record<ComplaintStatus, string> = {
@@ -135,7 +135,6 @@ export default function MemberComplaintWidget() {
     const [referencesLoading, setReferencesLoading] = useState(false);
     const [amount, setAmount] = useState("");
     const [occurredAt, setOccurredAt] = useState("");
-    const [requestedResolution, setRequestedResolution] = useState("");
     const [message, setMessage] = useState("");
     const [attachment, setAttachment] = useState<File | null>(null);
 
@@ -316,7 +315,7 @@ export default function MemberComplaintWidget() {
                 category,
                 subject: subject.trim(),
                 content: initialContent.trim(),
-                details: { reference, referenceLabel: referenceOptions.find((option) => option.value === reference)?.label ?? "", amount, occurredAt, requestedResolution, description: initialContent.trim() },
+                details: { reference, referenceLabel: referenceOptions.find((option) => option.value === reference)?.label ?? "", amount, occurredAt, description: initialContent.trim() },
             });
 
             setSubject("");
@@ -324,7 +323,6 @@ export default function MemberComplaintWidget() {
             setReference("");
             setAmount("");
             setOccurredAt("");
-            setRequestedResolution("");
             setCategory("ORDER");
 
             await loadComplaints();
@@ -461,7 +459,6 @@ export default function MemberComplaintWidget() {
         setReference("");
         setAmount("");
         setOccurredAt("");
-        setRequestedResolution("");
         setError("");
         setNotice("");
         setView("create");
@@ -703,7 +700,6 @@ export default function MemberComplaintWidget() {
                                             setReference("");
                                             setAmount("");
                                             setOccurredAt("");
-                                            setRequestedResolution("");
                                         }}
                                         disabled={isSubmitting}
                                         required
@@ -724,35 +720,25 @@ export default function MemberComplaintWidget() {
                                         <label htmlFor="member-complaint-subject">
                                             Tiêu đề yêu cầu
                                         </label>
-                                        <span>Chọn nhanh hoặc tự nhập</span>
+                                        <span>Chọn 1 trong 3 chủ đề</span>
                                     </div>
-                                    <div className="member-complaint-subject-suggestions">
-                                        {SUBJECT_SUGGESTIONS[category].map((suggestion) => (
-                                            <button
-                                                key={suggestion}
-                                                type="button"
-                                                className={subject === suggestion ? "is-selected" : ""}
-                                                onClick={() => setSubject(suggestion)}
-                                                disabled={isSubmitting}
-                                            >
-                                                {suggestion}
-                                            </button>
-                                        ))}
-                                    </div>
-                                    <input
+                                    <select
                                         id="member-complaint-subject"
                                         value={subject}
                                         onChange={(event) => setSubject(event.target.value)}
-                                        placeholder="Hoặc nhập tiêu đề riêng của bạn..."
-                                        maxLength={200}
                                         disabled={isSubmitting}
                                         required
-                                    />
+                                    >
+                                        <option value="">Chọn chủ đề phù hợp</option>
+                                        {SUBJECT_SUGGESTIONS[category].map((suggestion) => (
+                                            <option key={suggestion} value={suggestion}>{suggestion}</option>
+                                        ))}
+                                    </select>
                                 </div>
 
                                 <div className="member-complaint-context-card">
                                     <strong>Thông tin nghiệp vụ liên quan</strong>
-                                    <p>Thông tin này giúp Admin xác định đúng giao dịch hoặc yêu cầu. Chỉ nhập mã tham chiếu, không nhập mật khẩu hay OTP.</p>
+                                    <p>Chọn giao dịch hoặc hồ sơ liên quan để hệ thống tự hiển thị thông tin dễ nhận biết. Bạn không cần nhập mã nội bộ.</p>
                                     <div className="member-complaint-form-field">
                                         <label htmlFor="member-complaint-reference">
                                             {category === "ORDER" ? "Đơn hàng liên quan (nếu có)" :
@@ -792,29 +778,14 @@ export default function MemberComplaintWidget() {
                                                 : "Không tìm thấy giao dịch liên quan trong danh mục này; bạn vẫn có thể gửi yêu cầu và mô tả chi tiết."}
                                         </span>
                                     </div>
-                                    {(category === "PAYMENT" || category === "WALLET" || category === "WITHDRAWAL" || category === "COMMISSION") && (
-                                        <div className="member-complaint-form-field">
-                                            <label htmlFor="member-complaint-amount">Số tiền liên quan (VNĐ)</label>
-                                            <input id="member-complaint-amount" value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" maxLength={30} placeholder="Ví dụ: 500000" disabled={isSubmitting} />
+                                    {reference && (
+                                        <div className="member-complaint-reference-summary">
+                                            <span>Thông tin đã chọn</span>
+                                            <strong>{referenceOptions.find((option) => option.value === reference)?.label}</strong>
+                                            {amount && <small>Số tiền liên quan: {Number(amount).toLocaleString("vi-VN")} VNĐ</small>}
+                                            {occurredAt && <small>Thời gian: {formatDate(occurredAt)}</small>}
                                         </div>
                                     )}
-                                    {(category === "PAYMENT" || category === "WALLET" || category === "WITHDRAWAL") && (
-                                        <div className="member-complaint-form-field">
-                                            <label htmlFor="member-complaint-occurred-at">Thời điểm phát sinh</label>
-                                            <input id="member-complaint-occurred-at" type="datetime-local" value={occurredAt} onChange={(event) => setOccurredAt(event.target.value)} disabled={isSubmitting} />
-                                        </div>
-                                    )}
-                                    <div className="member-complaint-form-field">
-                                        <label htmlFor="member-complaint-resolution">Mong muốn được hỗ trợ</label>
-                                        <select id="member-complaint-resolution" value={requestedResolution} onChange={(event) => setRequestedResolution(event.target.value)} disabled={isSubmitting}>
-                                            <option value="">Chọn nếu phù hợp</option>
-                                            <option value="Kiểm tra và giải thích">Kiểm tra và giải thích</option>
-                                            <option value="Cập nhật trạng thái">Cập nhật trạng thái</option>
-                                            <option value="Hoàn tiền / điều chỉnh">Hoàn tiền / điều chỉnh</option>
-                                            <option value="Hỗ trợ khắc phục">Hỗ trợ khắc phục</option>
-                                            <option value="Góp ý / đề xuất">Góp ý / đề xuất</option>
-                                        </select>
-                                    </div>
                                 </div>
 
                                 <div className="member-complaint-form-field">
