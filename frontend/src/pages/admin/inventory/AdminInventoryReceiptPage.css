@@ -811,3 +811,84 @@
   font-family: inherit;
   font-size: 13px;
 }
+
+/* =========================================================
+   PREMIUM INVENTORY RECEIPTS
+========================================================= */
+.admin-inventory-receipt-page{
+  --receipt-ink:#202624;--receipt-muted:#7b817b;--receipt-line:#e8e7e1;
+  color:var(--receipt-ink);font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+.admin-inventory-receipt-page :is(h1,h2,h3,h4,p,span,label,button,input,select,textarea,th,td,strong){font-family:Inter,"Segoe UI",Arial,sans-serif}
+.admin-inventory-receipt-header{align-items:flex-end;margin-bottom:25px}
+.admin-inventory-receipt-eyebrow{display:inline-block;margin-bottom:8px;color:#8a9188;font-size:10px;font-weight:700;letter-spacing:.15em}
+.admin-inventory-receipt-header h1{margin:0;color:var(--receipt-ink);font-size:clamp(27px,3vw,34px);font-weight:650;letter-spacing:-.045em}
+.admin-inventory-receipt-header p{max-width:640px;color:var(--receipt-muted);font-size:14px;line-height:1.7}
+.admin-inventory-receipt-header>.admin-button{min-height:43px;padding:0 18px;border:1px solid #34494a;border-radius:8px;background:#34494a;color:#fff;font-size:12px;font-weight:650;box-shadow:0 5px 12px rgb(52 73 74 / 12%)}
+.admin-inventory-receipt-header>.admin-button:hover{background:#263b3c}
+.admin-inventory-receipt-stats{gap:14px;margin:0 0 22px}
+.admin-inventory-receipt-stat-card{position:relative;min-height:116px;padding:20px 21px;border:1px solid var(--receipt-line);border-radius:13px;background:#fff;box-shadow:0 5px 18px rgb(32 38 36 / 3%)}
+.admin-inventory-receipt-stat-card:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:#aab7ae}
+.admin-inventory-receipt-stat-card:nth-child(2):before{background:#b9a27e}
+.admin-inventory-receipt-stat-card:nth-child(3):before{background:#65806f}
+.admin-inventory-receipt-stat-card:nth-child(4):before{background:#b78b78}
+.admin-inventory-receipt-stat-card span{margin-left:3px;color:var(--receipt-muted);font-size:11px;font-weight:600}
+.admin-inventory-receipt-stat-card strong{margin:8px 0 0 3px;color:var(--receipt-ink);font-size:28px;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.admin-inventory-receipt-content{overflow:hidden;border:1px solid var(--receipt-line);border-radius:14px;background:#fff;box-shadow:0 5px 20px rgb(32 38 36 / 3%)}
+.admin-inventory-receipt-toolbar{display:grid;grid-template-columns:minmax(260px,1fr) minmax(180px,230px);gap:10px;padding:15px;border-bottom:1px solid var(--receipt-line)}
+.admin-inventory-receipt-search{min-width:0}
+.admin-inventory-receipt-search .admin-input,.admin-inventory-receipt-toolbar .admin-select{height:42px;min-height:42px;border:1px solid #e3e3dc;border-radius:8px;background:#fff;color:#303733;font-size:12px}
+.admin-inventory-receipt-search .admin-input:focus,.admin-inventory-receipt-toolbar .admin-select:focus{outline:none;border-color:#71857b;box-shadow:0 0 0 3px rgb(87 111 98 / 10%)}
+.admin-inventory-receipt-content .admin-table{min-width:850px;border-collapse:separate;border-spacing:0}
+.admin-inventory-receipt-content .admin-table th{padding:13px 15px;border-top:0;border-bottom:1px solid var(--receipt-line);background:#f6f6f2;color:#858a82;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.admin-inventory-receipt-content .admin-table td{padding:14px 15px;border-bottom:1px solid #efeee9;color:#525951;font-size:12px}
+.admin-inventory-receipt-content .admin-table tbody tr:hover{background:#fafaf7}
+.admin-inventory-receipt-content .admin-table td strong{color:#28312b;font-weight:650}
+.admin-inventory-receipt-status{padding:5px 9px;border:1px solid #e5e4dc;border-radius:999px;background:#f6f6f2;color:#6e756d;font-size:10px;font-weight:700}
+.admin-inventory-receipt-status.draft{border-color:#eadfc9;background:#faf6ed;color:#8b6a36}
+.admin-inventory-receipt-status.confirmed{border-color:#d8e6dc;background:#f1f6f1;color:#42684f}
+.admin-inventory-receipt-status.cancelled{border-color:#ead9d5;background:#faf2f0;color:#93645a}
+.admin-inventory-receipt-content .admin-table .admin-button{min-height:32px;padding:0 11px;border:1px solid #dfe3dc;border-radius:7px;background:#fff;color:#48554c;font-size:11px}
+.admin-inventory-receipt-content .admin-table .admin-button:hover{border-color:#aab9ad;background:#f6f8f4}
+.admin-inventory-receipt-pagination{padding:14px 18px;border-top:1px solid var(--receipt-line);background:#fff}
+.admin-inventory-receipt-pagination-info{color:#838980;font-size:11px}
+.admin-inventory-receipt-pagination-info strong{color:#343d36}
+.admin-inventory-receipt-pagination-controls .admin-button{border:1px solid #e4e5de;border-radius:7px;background:#fff;color:#566158}
+.admin-inventory-receipt-pagination-controls .admin-button:hover:not(:disabled){border-color:#b7c3b9;background:#f5f7f3;color:#34494a}
+.admin-inventory-receipt-create-modal{max-width:760px;border:1px solid var(--receipt-line);border-radius:15px;box-shadow:0 24px 70px rgb(20 28 23 / 22%)}
+.admin-inventory-receipt-create-modal .admin-modal-header{padding:22px 24px;border-bottom:1px solid var(--receipt-line)}
+.admin-inventory-receipt-create-modal .admin-modal-header h2{margin:0;color:var(--receipt-ink);font-size:21px;font-weight:650;letter-spacing:-.03em}
+.admin-inventory-receipt-create-modal .admin-modal-body{padding:22px 24px}
+.admin-inventory-receipt-create-modal .admin-form-group label{color:#596259;font-size:11px;font-weight:650}
+.admin-inventory-receipt-create-modal .admin-input,.admin-inventory-receipt-create-modal .admin-select{min-height:42px;border:1px solid #e1e3db;border-radius:8px;background:#fff;font-size:12px}
+.admin-inventory-receipt-add-item{gap:12px;padding:15px;border:1px solid #e7e8e1;border-radius:10px;background:#f7f7f2}
+.admin-inventory-receipt-add-button{min-height:41px;align-self:end;border-radius:8px}
+.admin-inventory-receipt-items{margin-top:22px}
+.admin-inventory-receipt-items-header{padding-bottom:12px;border-bottom:1px solid var(--receipt-line)}
+.admin-inventory-receipt-items-header strong{color:#2d352f;font-size:13px}
+.admin-inventory-receipt-items-header span{color:#8c9289;font-size:11px}
+.admin-inventory-receipt-draft-list{border:1px solid #e8e8e1;border-radius:10px;overflow:hidden}
+.admin-inventory-receipt-draft-row{padding:13px 14px;border-bottom:1px solid #efefe9}
+.admin-inventory-receipt-draft-row strong{color:#303a32;font-size:12px}
+.admin-inventory-receipt-draft-row span{color:#838a81;font-size:10px}
+.admin-inventory-receipt-draft-row .admin-button{border-radius:7px}
+.admin-inventory-receipt-create-modal .admin-modal-footer{padding:15px 24px;border-top:1px solid var(--receipt-line);background:#fbfbf8}
+.admin-inventory-receipt-create-modal .admin-modal-footer .admin-button{min-height:40px;border-radius:8px;font-size:12px}
+.admin-inventory-receipt-drawer{background:#fbfbf8;border-left:1px solid var(--receipt-line)}
+.admin-inventory-receipt-drawer .admin-drawer-header{padding:22px 24px;border-bottom:1px solid var(--receipt-line);background:#fff}
+.admin-inventory-receipt-drawer .admin-drawer-header h2{color:#222a25;font-size:19px;font-weight:650;letter-spacing:-.025em}
+.admin-inventory-receipt-drawer .admin-drawer-body{padding:22px 24px}
+.admin-inventory-receipt-detail-status{margin-bottom:18px}
+.admin-inventory-receipt-detail-grid{gap:10px}
+.admin-inventory-receipt-detail-grid>div{padding:13px;border:1px solid var(--receipt-line);border-radius:9px;background:#fff}
+.admin-inventory-receipt-detail-grid span{color:#8a9088;font-size:10px}
+.admin-inventory-receipt-detail-grid strong{color:#343d36;font-size:12px}
+.admin-inventory-receipt-detail-items h3{color:#2b342d;font-size:14px;font-weight:650}
+.admin-inventory-receipt-detail-list{overflow:hidden;border:1px solid var(--receipt-line);border-radius:10px;background:#fff}
+.admin-inventory-receipt-detail-row{padding:13px 14px;border-bottom:1px solid #efefe9}
+.admin-inventory-receipt-detail-row strong{color:#303a32;font-size:12px}
+.admin-inventory-receipt-detail-row span{color:#858c83;font-size:10px}
+.admin-inventory-receipt-drawer .admin-drawer-footer{padding:14px 22px;border-top:1px solid var(--receipt-line);background:#fff}
+@media(max-width:850px){.admin-inventory-receipt-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.admin-inventory-receipt-header{align-items:stretch}.admin-inventory-receipt-header>.admin-button{width:100%}.admin-inventory-receipt-toolbar{grid-template-columns:1fr}.admin-inventory-receipt-create-modal .admin-modal-body{padding:17px}.admin-inventory-receipt-create-modal .admin-modal-header,.admin-inventory-receipt-create-modal .admin-modal-footer{padding:16px}.admin-inventory-receipt-drawer .admin-drawer-body{padding:18px 16px}}
+@media(max-width:420px){.admin-inventory-receipt-stats{gap:9px}.admin-inventory-receipt-stat-card{min-height:100px;padding:15px}.admin-inventory-receipt-stat-card strong{font-size:23px}}
