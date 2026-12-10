@@ -182,9 +182,10 @@ function AdminDashboardPage() {
 
   const metrics = useMemo(() => {
     const start = getPeriodStart(period);
+    const end = new Date();
     const periodOrders = orders.filter((order) => {
       const createdAt = new Date(order.createdAt);
-      return !Number.isNaN(createdAt.getTime()) && createdAt >= start;
+      return !Number.isNaN(createdAt.getTime()) && createdAt >= start && createdAt <= end;
     });
 
     // Operational order value excludes cancelled and returned orders.
