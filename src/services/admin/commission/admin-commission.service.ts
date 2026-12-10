@@ -19,6 +19,7 @@ export class AdminCommissionService {
         percentage: true,
         amount: true,
         status: true,
+        reviewCompletedAt: true,
 
         createdAt: true,
         updatedAt: true,
