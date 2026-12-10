@@ -36,6 +36,21 @@ export async function adminCommissionRoutes(
       }
     },
   );
+
+  // GET /admin/commissions/:id
+  app.get(
+    "/admin/commissions/:id",
+    adminAuth,
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const commission = await adminCommissionController.getCommissionById(params.id);
+        return reply.send({ success: true, data: commission });
+      } catch (error) {
+        return handleAdminCommissionError(reply, error);
+      }
+    },
+  );
 }
 
 function handleAdminCommissionError(
@@ -49,8 +64,11 @@ function handleAdminCommissionError(
     });
   }
 
-  return reply.code(500).send({
+  const statusCode = error.message === "INVALID_COMMISSION_ID" ? 400
+    : error.message === "COMMISSION_NOT_FOUND" ? 404
+    : 500;
+  return reply.code(statusCode).send({
     success: false,
-    error: error.message,
+    error: statusCode === 500 ? "INTERNAL_SERVER_ERROR" : error.message,
   });
 }
