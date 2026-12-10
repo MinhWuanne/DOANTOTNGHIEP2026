@@ -808,6 +808,59 @@ export class ComplaintService {
             throw new Error("COMPLAINT_NOT_FOUND");
         }
 
+        const details = complaint.details && typeof complaint.details === "object" && !Array.isArray(complaint.details)
+            ? complaint.details as Record<string, unknown>
+            : {};
+        const reference = typeof details.reference === "string" && /^[1-9]\d*$/.test(details.reference)
+            ? BigInt(details.reference)
+            : null;
+
+        if (complaint.category === "ORDER" && reference) {
+            const order = await prisma.order.findFirst({
+                where: { id: reference, accountId: complaint.accountId },
+                select: {
+                    status: true,
+                    paymentStatus: true,
+                    paymentMethod: true,
+                    processingAt: true,
+                    shippingAt: true,
+                    shippedAt: true,
+                    deliveredAt: true,
+                    estimatedDeliveryAt: true,
+                },
+            });
+            if (order) {
+                return {
+                    ...complaint,
+                    details: {
+                        ...details,
+                        orderStatusCode: order.status,
+                        referenceStatus: order.status,
+                        orderPaymentStatus: order.paymentStatus,
+                        orderPaymentMethod: order.paymentMethod,
+                        orderProcessingAt: order.processingAt?.toISOString() ?? "",
+                        orderShippingAt: order.shippingAt?.toISOString() ?? "",
+                        orderShippedAt: order.shippedAt?.toISOString() ?? "",
+                        orderDeliveredAt: order.deliveredAt?.toISOString() ?? "",
+                        orderEstimatedDeliveryAt: order.estimatedDeliveryAt?.toISOString() ?? "",
+                    },
+                };
+            }
+        }
+
+        if (complaint.category === "PAYMENT" && reference) {
+            const instruction = await prisma.paymentInstruction.findFirst({
+                where: { id: reference, accountId: complaint.accountId },
+                select: { status: true },
+            });
+            if (instruction) {
+                return {
+                    ...complaint,
+                    details: { ...details, referenceStatus: instruction.status },
+                };
+            }
+        }
+
         return complaint;
     }
 
