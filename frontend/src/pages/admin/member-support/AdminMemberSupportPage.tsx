@@ -2742,15 +2742,15 @@ function AdminMemberSupportPage() {
                   <div className="admin-support-wallet-adjustment-actions">
                     {orderActionStatus === "PENDING" && <>
                       <button type="button" onClick={() => void handleOrderStatusAction("CONFIRMED")} disabled={orderActionLoading}>Xác nhận đơn</button>
-                      {selectedComplaint.details?.orderPaymentStatus !== "PAID" && <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>}
+                      {selectedComplaint.details?.orderPaymentStatus !== "PAID" && {selectedComplaint.details?.orderPaymentStatus !== "PAID" && <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>}}
                     </>}
                     {orderActionStatus === "CONFIRMED" && <>
                       <button type="button" onClick={() => void handleOrderStatusAction("PROCESSING")} disabled={orderActionLoading}>Chuyển chuẩn bị hàng</button>
-                      <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>
+                      {selectedComplaint.details?.orderPaymentStatus !== "PAID" && <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>}
                     </>}
                     {orderActionStatus === "PROCESSING" && <>
                       <button type="button" onClick={() => void handleOrderStatusAction("SHIPPING")} disabled={orderActionLoading}>Xác nhận bàn giao vận chuyển</button>
-                      <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>
+                      {selectedComplaint.details?.orderPaymentStatus !== "PAID" && <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading}>Hủy đơn</button>}
                     </>}
                     {orderActionStatus === "SHIPPING" && (
                       <button type="button" onClick={() => void handleOrderStatusAction("DELIVERED")} disabled={orderActionLoading}>Xác nhận đã giao hàng</button>
