@@ -126,7 +126,8 @@ export default function MemberCheckoutPage() {
         }
 
         setAccountId(currentAccountId);
-        setAddresses(memberAddresses);\n        setLoyalty(loyaltyData);
+        setAddresses(memberAddresses);
+        setLoyalty(loyaltyData);
 
         const defaultAddress = memberAddresses.find(
           (address) => address.isDefault,
