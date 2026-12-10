@@ -430,6 +430,26 @@ model AdminAccount {
   @@map("admin_accounts")
 }
 
+model AdminAuditLog {
+  id            BigInt   @id @default(autoincrement())
+  adminId       BigInt?
+  adminUsername String   @db.VarChar(100)
+  adminRole     String   @db.VarChar(30)
+  action        String   @db.VarChar(20)
+  module        String   @db.VarChar(100)
+  method        String   @db.VarChar(10)
+  path          String   @db.VarChar(500)
+  statusCode    Int
+  ipAddress     String?  @db.VarChar(64)
+  userAgent     String?  @db.VarChar(500)
+  createdAt     DateTime @default(now()) @db.DateTime(3)
+  @@index([adminId, createdAt])
+  @@index([action, createdAt])
+  @@index([module, createdAt])
+  @@index([statusCode, createdAt])
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}
 model Wallet {
   id              BigInt              @id @default(autoincrement())
   accountId       BigInt              @unique
