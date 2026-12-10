@@ -16,11 +16,13 @@ import {
   type CreateMemberAddressInput,
   type MemberAddress,
 } from "../../services/api/member-address.api";
+import { addMemberCartItem } from "../../services/api/member-cart.api";
 import "./MemberHomePage.css";
 
 
 import {
   getMyMemberOrders,
+  getMemberOrderById,
   getMemberOrderPaymentInstruction,
   type MemberOrder,
   type MemberPaymentInstruction,
@@ -56,6 +58,7 @@ const ORDER_STATUS_LABELS: Record<string, string> = {
   PENDING: "Chờ xác nhận",
   CONFIRMED: "Đã xác nhận",
   PROCESSING: "Đang xử lý",
+  SHIPPING: "Đang giao hàng",
   SHIPPED: "Đang giao hàng",
   DELIVERED: "Đã giao hàng",
   COMPLETED: "Hoàn tất",
@@ -128,8 +131,9 @@ function MemberHomePage() {
   const [editingAddressId, setEditingAddressId] =
     useState<string | number | null>(null);
   const [isSavingAddress, setIsSavingAddress] = useState(false);
-  const [deletingAddressId, setDeletingAddressId] =
-    useState<string | number | null>(null);
+  const [deletingAddressId, setDeletingAddressId] = useState<string | number | null>(null);
+  const [confirmDeleteAddress, setConfirmDeleteAddress] = useState<MemberAddress | null>(null);
+  const [updatingDefaultAddressId, setUpdatingDefaultAddressId] = useState<string | number | null>(null);
 
   const [addressType, setAddressType] =
     useState<AddressType>("HOME");
@@ -145,6 +149,12 @@ function MemberHomePage() {
   const [memberOrdersLoading, setMemberOrdersLoading] = useState(false);
   const [memberOrdersError, setMemberOrdersError] = useState("");
   const [memberOrdersReloadKey, setMemberOrdersReloadKey] = useState(0);
+  const [orderSearch, setOrderSearch] = useState("");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("ALL");
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+  const [loadingOrderDetailId, setLoadingOrderDetailId] = useState<string | null>(null);
+  const [buyingAgainOrderId, setBuyingAgainOrderId] = useState<string | null>(null);
+  const [orderActionMessage, setOrderActionMessage] = useState("");
 
   const [paymentInstruction, setPaymentInstruction] =
     useState<MemberPaymentInstruction | null>(null);
@@ -450,76 +460,51 @@ function MemberHomePage() {
     }
   }
 
-  async function handleSetDefaultAddress(
-    address: MemberAddress,
-  ) {
-    const account = profile?.accounts.find(
-      (item) => item.platform === "MEMBER",
-    );
-
-    if (!account || address.isDefault) {
-      return;
-    }
-
+  async function handleSetDefaultAddress(address: MemberAddress) {
+    const account = profile?.accounts.find((item) => item.platform === "MEMBER");
+    if (!account || address.isDefault || updatingDefaultAddressId !== null) return;
+    setUpdatingDefaultAddressId(address.id);
     setAddressError("");
     setAddressMessage("");
-
     try {
-      await updateMemberAddress(account.id, address.id, {
-        isDefault: true,
-      });
-
+      await updateMemberAddress(account.id, address.id, { isDefault: true });
       setAddressMessage("Đã đặt địa chỉ mặc định.");
       setAddressReloadKey((current) => current + 1);
     } catch (error) {
-      setAddressError(
-        error instanceof Error
-          ? error.message
-          : "Không thể đặt địa chỉ mặc định.",
-      );
+      setAddressError(error instanceof Error ? error.message : "Không thể đặt địa chỉ mặc định.");
+    } finally {
+      setUpdatingDefaultAddressId(null);
     }
   }
 
-  async function handleDeleteAddress(
-    address: MemberAddress,
-  ) {
-    const account = profile?.accounts.find(
-      (item) => item.platform === "MEMBER",
-    );
-
+  function handleDeleteAddress(address: MemberAddress) {
+    const account = profile?.accounts.find((item) => item.platform === "MEMBER");
     if (!account) {
       setAddressError("Không tìm thấy tài khoản thành viên.");
       return;
     }
+    setConfirmDeleteAddress(address);
+  }
 
-    const confirmed = window.confirm(
-      `Bạn có chắc chắn muốn xóa địa chỉ của ${address.receiverName}?`,
-    );
-
-    if (!confirmed) {
-      return;
-    }
+  async function confirmAddressDeletion() {
+    const address = confirmDeleteAddress;
+    const account = profile?.accounts.find((item) => item.platform === "MEMBER");
+    if (!address || !account || deletingAddressId !== null) return;
 
     setDeletingAddressId(address.id);
     setAddressError("");
     setAddressMessage("");
-
     try {
       await deleteMemberAddress(account.id, address.id);
-
       setAddressMessage(
         address.isDefault
           ? "Đã xóa địa chỉ mặc định. Vui lòng chọn địa chỉ mặc định mới nếu cần."
           : "Đã xóa địa chỉ.",
       );
-
+      setConfirmDeleteAddress(null);
       setAddressReloadKey((current) => current + 1);
     } catch (error) {
-      setAddressError(
-        error instanceof Error
-          ? error.message
-          : "Không thể xóa địa chỉ.",
-      );
+      setAddressError(error instanceof Error ? error.message : "Không thể xóa địa chỉ.");
     } finally {
       setDeletingAddressId(null);
     }
@@ -547,12 +532,91 @@ function MemberHomePage() {
     }
   }
 
-  const activeItem = memberMenu.find(
-    (item) => item.id === activeSection,
-  );
+  const activeItem = memberMenu.find((item) => item.id === activeSection);
+
+  const filteredMemberOrders = memberOrders.filter((order) => {
+    const query = orderSearch.trim().toLowerCase();
+    const matchesSearch = !query ||
+      order.orderNumber.toLowerCase().includes(query) ||
+      order.items.some((item) => item.productName.toLowerCase().includes(query));
+    const matchesStatus = orderStatusFilter === "ALL" ||
+      (orderStatusFilter === "SHIPPING" && ["SHIPPING", "SHIPPED"].includes(order.status)) ||
+      order.status === orderStatusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  async function handleToggleOrderDetails(order: MemberOrder) {
+    const id = String(order.id);
+    if (expandedOrderId === id) {
+      setExpandedOrderId(null);
+      return;
+    }
+    setLoadingOrderDetailId(id);
+    setOrderActionMessage("");
+    try {
+      const detail = await getMemberOrderById(order.id);
+      setMemberOrders((current) => current.map((item) => String(item.id) === id ? detail : item));
+      setExpandedOrderId(id);
+    } catch (error) {
+      setOrderActionMessage(error instanceof Error ? error.message : "Không thể tải chi tiết đơn hàng.");
+    } finally {
+      setLoadingOrderDetailId(null);
+    }
+  }
+
+  async function handleBuyAgain(order: MemberOrder) {
+    if (!memberAccount) {
+      setOrderActionMessage("Không tìm thấy tài khoản thành viên.");
+      return;
+    }
+    const items = order.items.filter((item) => item.variant?.id);
+    if (!items.length) {
+      setOrderActionMessage("Đơn hàng không còn mã phiên bản để thêm lại vào giỏ.");
+      return;
+    }
+    setBuyingAgainOrderId(String(order.id));
+    setOrderActionMessage("");
+    const failed: string[] = [];
+    let added = 0;
+    try {
+      for (const item of items) {
+        try {
+          await addMemberCartItem(memberAccount.id, {
+            variantId: String(item.variant!.id),
+            quantity: item.quantity,
+          });
+          added += 1;
+        } catch {
+          failed.push(item.productName);
+        }
+      }
+      setOrderActionMessage(
+        added && !failed.length
+          ? `Đã thêm ${added} sản phẩm vào giỏ hàng.`
+          : added
+            ? `Đã thêm ${added} sản phẩm; không thể thêm: ${failed.join(", ")}. Hãy kiểm tra phiên bản và tồn kho.`
+            : "Không thể mua lại. Có thể sản phẩm đã ngừng kinh doanh hoặc hết hàng.",
+      );
+    } finally {
+      setBuyingAgainOrderId(null);
+    }
+  }
 
   return (
     <div className="member-page">
+      {confirmDeleteAddress && (
+        <div className="member-confirm-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && deletingAddressId === null) setConfirmDeleteAddress(null); }}>
+          <section className="member-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="member-delete-address-title">
+            <p className="member-eyebrow">ADDRESS BOOK</p>
+            <h2 id="member-delete-address-title">Xóa địa chỉ này?</h2>
+            <p>Bạn đang chuẩn bị xóa địa chỉ nhận hàng của <strong>{confirmDeleteAddress.receiverName}</strong>. Thao tác này không thể hoàn tác.</p>
+            <div className="member-confirm-actions">
+              <button type="button" className="member-secondary-button" disabled={deletingAddressId !== null} onClick={() => setConfirmDeleteAddress(null)}>Giữ lại</button>
+              <button type="button" className="member-danger-button" disabled={deletingAddressId !== null} onClick={() => void confirmAddressDeletion()}>{deletingAddressId !== null ? "Đang xóa..." : "Xác nhận xóa"}</button>
+            </div>
+          </section>
+        </div>
+      )}
       <main className="member-main">
         <div className="member-page-heading">
           <div>
@@ -1229,6 +1293,11 @@ function MemberHomePage() {
                   </div>
                 </div>
 
+                <div className="member-orders-tools">
+                  <label className="member-order-search"><span>Tìm đơn hàng</span><input type="search" value={orderSearch} onChange={(event) => setOrderSearch(event.target.value)} placeholder="Nhập mã đơn hoặc tên sản phẩm..." /></label>
+                  <label className="member-order-filter"><span>Lọc trạng thái</span><select value={orderStatusFilter} onChange={(event) => setOrderStatusFilter(event.target.value)}><option value="ALL">Tất cả đơn hàng</option><option value="PENDING">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="PROCESSING">Đang xử lý</option><option value="SHIPPING">Đang giao hàng</option><option value="DELIVERED">Đã giao hàng</option><option value="CANCELLED">Đã hủy</option><option value="RETURNED">Đã hoàn trả</option></select></label>
+                </div>
+                {orderActionMessage && <p className="member-order-action-message" role="status">{orderActionMessage}</p>}
                 {memberOrdersLoading ? (
                   <div className="member-orders-feedback">
                     <span className="member-orders-loader" />
@@ -1285,7 +1354,7 @@ function MemberHomePage() {
                   </div>
                 ) : (
                   <div className="member-orders-list">
-                    {memberOrders.map((order) => {
+                    {filteredMemberOrders.length === 0 ? <div className="member-orders-empty-filter">Không tìm thấy đơn hàng phù hợp với bộ lọc.</div> : filteredMemberOrders.map((order) => {
                       const canContinuePayment =
                         order.paymentMethod === "BANK_TRANSFER" &&
                         !["CANCELLED", "RETURNED"].includes(
@@ -1374,6 +1443,25 @@ function MemberHomePage() {
                             ))}
                           </div>
 
+                          <div className="member-order-card-actions">
+                            <button type="button" className="member-order-detail-button" disabled={loadingOrderDetailId !== null} onClick={() => void handleToggleOrderDetails(order)}>{loadingOrderDetailId === String(order.id) ? "Đang tải chi tiết..." : expandedOrderId === String(order.id) ? "Thu gọn chi tiết" : "Xem chi tiết đơn hàng"}</button>
+                            <button type="button" className="member-order-detail-button" disabled={buyingAgainOrderId !== null} onClick={() => void handleBuyAgain(order)}>{buyingAgainOrderId === String(order.id) ? "Đang thêm vào giỏ..." : "Mua lại"}</button>
+                          </div>
+                          {expandedOrderId === String(order.id) && <div className="member-order-detail-panel">
+                            <div className="member-order-detail-grid">
+                              <div><span>Tạm tính</span><strong>{formatVnd(order.subtotal)}</strong></div><div><span>Phí vận chuyển</span><strong>{formatVnd(order.shippingFee)}</strong></div><div><span>Giảm giá</span><strong>-{formatVnd(order.discount)}</strong></div><div><span>Phương thức thanh toán</span><strong>{order.paymentMethod === "BANK_TRANSFER" ? "Chuyển khoản ngân hàng" : order.paymentMethod === "COD" ? "Thanh toán khi nhận hàng" : "Ví thành viên"}</strong></div>
+                            </div>
+                            {order.address && <div className="member-order-shipping-address"><p className="member-eyebrow">DELIVERY ADDRESS</p><strong>{order.address.receiverName} · {order.address.phone}</strong><p>{[order.address.addressLine, order.address.ward, order.address.district, order.address.province].filter(Boolean).join(", ")}</p></div>}
+                            <div className="member-order-timeline"><p className="member-eyebrow">ORDER PROGRESS</p><div className="member-order-timeline-items">
+                              {[
+                                { key: "PLACED", label: "Đã đặt hàng", date: order.createdAt, done: true },
+                                { key: "CONFIRMED", label: "Đã xác nhận", date: order.confirmedAt, done: ["CONFIRMED", "PROCESSING", "SHIPPING", "SHIPPED", "DELIVERED"].includes(order.status) },
+                                { key: "PROCESSING", label: "Đang xử lý", date: order.processingAt, done: ["PROCESSING", "SHIPPING", "SHIPPED", "DELIVERED"].includes(order.status) },
+                                { key: "SHIPPING", label: "Đang giao", date: order.shippedAt ?? order.shippingAt, done: ["SHIPPING", "SHIPPED", "DELIVERED"].includes(order.status) },
+                                { key: "DELIVERED", label: "Đã giao", date: order.deliveredAt, done: ["DELIVERED", "COMPLETED"].includes(order.status) },
+                              ].map((step) => <div className={`member-order-timeline-step ${step.done ? "is-complete" : ""}`} key={step.key}><span className="member-order-timeline-dot" /><div><strong>{step.label}</strong><small>{step.date ? formatDateTime(step.date) : "Chưa có cập nhật"}</small></div></div>)}
+                            </div>{order.estimatedDeliveryAt && !["DELIVERED", "COMPLETED"].includes(order.status) && <p className="member-order-estimated-delivery">Dự kiến giao: {formatDateTime(order.estimatedDeliveryAt)}</p>}</div>
+                          </div>}
                           <div className="member-order-card-bottom">
                             <div className="member-order-total">
                               <span>
