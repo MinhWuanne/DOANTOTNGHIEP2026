@@ -896,3 +896,119 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Clear sign-in and registration actions for guests */
+.storefront-layout .home-auth-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.storefront-layout .home-auth-login,
+.storefront-layout .home-auth-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #263d4a;
+  border-radius: 2px;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .075em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.storefront-layout .home-auth-login {
+  color: #263d4a;
+  background: transparent;
+}
+
+.storefront-layout .home-auth-login:hover {
+  color: #172d3b;
+  background: #f1efe9;
+}
+
+.storefront-layout .home-auth-register {
+  color: #fffefa;
+  background: #263d4a;
+}
+
+.storefront-layout .home-auth-register:hover {
+  color: #fff;
+  background: #172d3b;
+  border-color: #172d3b;
+}
+
+.storefront-layout .home-coming-soon-badge {
+  text-transform: none;
+  letter-spacing: .015em;
+  white-space: nowrap;
+}
+
+@media (max-width: 1180px) and (min-width: 1025px) {
+  .storefront-layout .home-auth-actions {
+    gap: 4px;
+  }
+
+  .storefront-layout .home-auth-login,
+  .storefront-layout .home-auth-register {
+    min-height: 33px;
+    padding-inline: 8px;
+    font-size: 8px;
+    letter-spacing: .025em;
+  }
+}
+
+@media (max-width: 600px) {
+  .storefront-layout .home-header-inner {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+
+  .storefront-layout .home-auth-actions {
+    gap: 4px;
+  }
+
+  .storefront-layout .home-auth-login,
+  .storefront-layout .home-auth-register {
+    min-height: 31px;
+    padding-inline: 7px;
+    font-size: 7px;
+    letter-spacing: 0;
+  }
+
+  .storefront-layout .home-header-actions {
+    gap: 2px;
+  }
+}
+
+@media (max-width: 370px) {
+  .storefront-layout .home-header-inner {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 3px;
+    padding-inline: 6px;
+  }
+
+  .storefront-layout .home-logo-name {
+    font-size: 16px;
+  }
+
+  .storefront-layout .home-auth-actions {
+    gap: 3px;
+  }
+
+  .storefront-layout .home-auth-login,
+  .storefront-layout .home-auth-register {
+    min-height: 29px;
+    padding-inline: 5px;
+    font-size: 6.5px;
+  }
+}
