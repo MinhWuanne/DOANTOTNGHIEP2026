@@ -737,3 +737,260 @@
     align-self: flex-start;
   }
 }
+
+/* =========================================================
+   PREMIUM ADMIN — PAYMENTS & RECONCILIATION
+   Presentation only; preserves existing payment workflows.
+   ========================================================= */
+.admin-payments-page {
+  max-width: none;
+  color: #24231f;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+.admin-payments-page .admin-page-header {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e9e5dc;
+}
+.admin-payments-page .admin-page-header h1 {
+  color: #24231f;
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+.admin-payments-page .admin-page-header p {
+  color: #858078;
+  font-size: 12px;
+}
+.admin-payments-page .admin-payment-statistics {
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.admin-payments-page .admin-payment-stat-card {
+  padding: 19px 20px;
+  border: 1px solid #e9e5dc;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: none;
+}
+.admin-payments-page .admin-payment-stat-heading {
+  gap: 10px;
+  margin-bottom: 17px;
+}
+.admin-payments-page .admin-payment-stat-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 3px;
+  font-size: 16px;
+}
+.admin-payments-page .admin-payment-stat-icon.total,
+.admin-payments-page .admin-payment-stat-icon.paid,
+.admin-payments-page .admin-payment-stat-icon.waiting,
+.admin-payments-page .admin-payment-stat-icon.unsuccessful {
+  background: #f5f2eb;
+  color: #88734f;
+}
+.admin-payments-page .admin-payment-stat-label {
+  color: #77736b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.admin-payments-page .admin-payment-stat-value {
+  margin-bottom: 6px;
+  color: #24231f;
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 650;
+  letter-spacing: -.04em;
+}
+.admin-payments-page .admin-payment-stat-description {
+  color: #89847b;
+  font-size: 11px;
+}
+.admin-payments-page .admin-bank-reconciliation,
+.admin-payments-page .admin-payment-toolbar {
+  margin-bottom: 18px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e9e5dc;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(30, 28, 23, .025);
+}
+.admin-payments-page .admin-bank-reconciliation-header,
+.admin-payments-page .admin-payment-toolbar-heading {
+  align-items: center;
+  margin: 0;
+  padding: 20px 22px 17px;
+  border-bottom: 1px solid #efede8;
+}
+.admin-payments-page .admin-bank-reconciliation-header h2,
+.admin-payments-page .admin-payment-toolbar-heading h2 {
+  margin: 0;
+  color: #292824;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+.admin-payments-page .admin-bank-reconciliation-header p,
+.admin-payments-page .admin-payment-toolbar-heading p {
+  margin-top: 5px;
+  color: #89847b;
+  font-size: 11px;
+}
+.admin-payments-page .admin-payment-refresh-button,
+.admin-payments-page .admin-payment-reset-button {
+  min-height: 35px;
+  padding: 0 12px;
+  border: 1px solid #e5e1d8;
+  border-radius: 3px;
+  background: #fbfaf8;
+  color: #57534c;
+  font-size: 11px;
+  font-weight: 650;
+}
+.admin-payments-page .admin-payment-refresh-button:hover:not(:disabled),
+.admin-payments-page .admin-payment-reset-button:hover {
+  border-color: #c9b994;
+  background: #f7f4ed;
+  color: #4e422d;
+}
+.admin-payments-page .admin-payment-filters {
+  grid-template-columns: minmax(210px, 1.6fr) repeat(3, minmax(140px, 1fr)) auto;
+  gap: 9px;
+  padding: 15px 22px;
+}
+.admin-payments-page .admin-payment-search,
+.admin-payments-page .admin-payment-filters select {
+  height: 38px;
+  border-color: #e7e3da;
+  border-radius: 3px;
+  background: #fbfaf8;
+}
+.admin-payments-page .admin-payment-search input,
+.admin-payments-page .admin-payment-filters select {
+  color: #3b3933;
+  font-size: 11px;
+}
+.admin-payments-page .admin-payment-search:focus-within,
+.admin-payments-page .admin-payment-filters select:focus {
+  border-color: #b7a47e;
+  box-shadow: 0 0 0 3px rgba(183, 164, 126, .12);
+}
+.admin-payments-page .admin-payment-table-meta {
+  margin: 0;
+  padding: 13px 22px;
+  color: #89847b;
+  font-size: 11px;
+}
+.admin-payments-page .admin-payment-table-meta strong {
+  color: #39362f;
+}
+.admin-payments-page .admin-payment-table-wrapper {
+  border: 0;
+  border-top: 1px solid #efede8;
+  border-radius: 0;
+}
+.admin-payments-page .admin-payment-table {
+  min-width: 1120px;
+}
+.admin-payments-page .admin-payment-table th {
+  padding: 12px 14px;
+  border-color: #e9e5dc;
+  background: #f8f7f4;
+  color: #817c72;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.admin-payments-page .admin-payment-table td {
+  padding: 13px 14px;
+  border-color: #f0eee9;
+  color: #57534c;
+  font-size: 11px;
+}
+.admin-payments-page .admin-payment-table tbody tr:hover {
+  background: #fcfbf8;
+}
+.admin-payments-page .admin-payment-order-number {
+  color: #5e5038;
+  font-size: 11px;
+}
+.admin-payments-page .admin-payment-status {
+  min-height: 23px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+}
+.admin-payments-page .admin-payment-amount {
+  color: #292824;
+  font-size: 11px;
+}
+.admin-payments-page .admin-payment-button {
+  min-height: 31px;
+  padding: 0 10px;
+  border-radius: 3px;
+  font-size: 10px;
+}
+.admin-payments-page .admin-payment-button-success {
+  border-color: #d8cfbd;
+  background: #f7f4ed;
+  color: #665438;
+}
+.admin-payments-page .admin-payment-button-danger {
+  border-color: #ead8d3;
+  background: #fff;
+  color: #9b5146;
+}
+.admin-payments-page .admin-payment-terminal {
+  color: #a19b91;
+  font-size: 10px;
+}
+.admin-payments-page .admin-payment-empty {
+  min-height: 150px;
+  border: 0;
+  border-radius: 0;
+  background: #fcfbf8;
+  color: #89847b;
+  font-size: 12px;
+}
+.admin-payments-page .admin-payment-empty > strong {
+  color: #39362f;
+  font-size: 13px;
+}
+.admin-payments-page .admin-payment-error {
+  border-color: #ead8d3;
+  border-radius: 3px;
+  background: #fcf7f5;
+  color: #96584d;
+  font-size: 12px;
+}
+@media (max-width: 1440px) {
+  .admin-payments-page .admin-payment-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .admin-payments-page .admin-payment-statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-payments-page .admin-payment-toolbar-heading,
+  .admin-payments-page .admin-bank-reconciliation-header {
+    align-items: flex-start;
+    padding: 16px;
+  }
+  .admin-payments-page .admin-payment-filters {
+    grid-template-columns: 1fr;
+    padding: 14px 16px;
+  }
+  .admin-payments-page .admin-payment-search {
+    grid-column: auto;
+  }
+}
+@media (max-width: 480px) {
+  .admin-payments-page .admin-payment-statistics {
+    grid-template-columns: 1fr;
+  }
+}
