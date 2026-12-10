@@ -43,6 +43,7 @@ model UserAccount {
   referralReceived       ReferralRelationship?   @relation("ReferralTarget")
   person                 Person                  @relation(fields: [personId], references: [id])
   wallet                 Wallet?
+  pointsAccount          PointsAccount?
   financialAdjustments   FinancialAdjustment[]   @relation("FinancialAdjustmentRecipient")
   complaints             Complaint[]             @relation("ComplaintOwner")
   complaintMessages      ComplaintMessage[]      @relation("ComplaintMessageAccountSender")
@@ -450,6 +451,40 @@ model AdminAuditLog {
   @@index([createdAt])
   @@map("admin_audit_logs")
 }
+model PointsAccount {
+  id            BigInt              @id @default(autoincrement())
+  accountId     BigInt              @unique
+  balance       Int                 @default(0)
+  lifetimeEarned Int                @default(0)
+  lifetimeSpent Int                 @default(0)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  account       UserAccount         @relation(fields: [accountId], references: [id])
+  transactions  PointsTransaction[]
+
+  @@map("points_accounts")
+}
+
+model PointsTransaction {
+  id              BigInt                 @id @default(autoincrement())
+  pointsAccountId BigInt
+  type            PointsTransactionType
+  pointsDelta     Int
+  balanceBefore   Int
+  balanceAfter    Int
+  referenceOrderId BigInt?
+  expiresAt       DateTime?
+  description     String?                @db.VarChar(255)
+  createdAt       DateTime               @default(now())
+  pointsAccount   PointsAccount          @relation(fields: [pointsAccountId], references: [id])
+
+  @@unique([referenceOrderId, type])
+  @@index([pointsAccountId, createdAt])
+  @@index([expiresAt])
+  @@index([type, createdAt])
+  @@map("points_transactions")
+}
+
 model Wallet {
   id              BigInt              @id @default(autoincrement())
   accountId       BigInt              @unique
@@ -926,4 +961,13 @@ enum ComplaintMessageType {
 enum ComplaintActorType {
   ACCOUNT
   ADMIN
+}
+
+
+enum PointsTransactionType {
+  EARN
+  REDEEM
+  EXPIRE
+  REFUND_REVERSAL
+  ADJUSTMENT
 }
