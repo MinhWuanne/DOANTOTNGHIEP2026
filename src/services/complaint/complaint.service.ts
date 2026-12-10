@@ -2421,6 +2421,106 @@ export class ComplaintService {
             const isClosing =
                 status === "RESOLVED" || status === "REJECTED";
 
+            if (normalizedOrderResolution?.executionStatus === "COMPLETED") {
+                const detailsForResolution = complaint.details && typeof complaint.details === "object" && !Array.isArray(complaint.details)
+                    ? complaint.details as Record<string, unknown>
+                    : {};
+                const referenceForResolution = typeof detailsForResolution.reference === "string" && /^[1-9]\d*$/.test(detailsForResolution.reference)
+                    ? BigInt(detailsForResolution.reference)
+                    : null;
+                const outcomeCode = normalizedOrderResolution.outcomeCode;
+
+                if (complaint.category === "WALLET" && ["ADJUSTMENT_MADE", "BALANCE_CORRECTED", "TRANSACTION_REVERSED"].includes(outcomeCode)) {
+                    const created = await tx.complaintHistory.findFirst({
+                        where: { complaintId: ticketId, action: "WALLET_ADJUSTMENT_CREATED" },
+                        orderBy: { createdAt: "desc" },
+                        select: { newValue: true },
+                    });
+                    const ticketCode = created?.newValue ? (JSON.parse(created.newValue) as { ticketCode?: string }).ticketCode : undefined;
+                    const adjustment = ticketCode ? await tx.financialAdjustment.findUnique({
+                        where: { ticketCode },
+                        select: { status: true },
+                    }) : null;
+                    if (adjustment?.status !== "COMPLETED") throw new Error("COMPLAINT_WALLET_ADJUSTMENT_NOT_COMPLETED");
+                }
+
+                if (complaint.category === "COMMISSION" && ["COMMISSION_RECORDED", "COMMISSION_PAID"].includes(outcomeCode)) {
+                    const commission = referenceForResolution ? await tx.commissionTransaction.findUnique({
+                        where: { id: referenceForResolution },
+                        select: { status: true },
+                    }) : null;
+                    if (!commission) throw new Error("COMPLAINT_COMMISSION_NOT_FOUND");
+                    if (outcomeCode === "COMMISSION_RECORDED" && commission.status !== "APPROVED" && commission.status !== "PAID") {
+                        throw new Error("COMPLAINT_COMMISSION_NOT_COMPLETED");
+                    }
+                    if (outcomeCode === "COMMISSION_PAID" && commission.status !== "PAID") {
+                        throw new Error("COMPLAINT_COMMISSION_NOT_COMPLETED");
+                    }
+                }
+
+                if (complaint.category === "WITHDRAWAL" && ["WITHDRAWAL_COMPLETED", "WITHDRAWAL_REJECTED"].includes(outcomeCode)) {
+                    const withdrawal = referenceForResolution ? await tx.withdrawalRequest.findUnique({
+                        where: { id: referenceForResolution },
+                        select: { status: true },
+                    }) : null;
+                    if (!withdrawal) throw new Error("COMPLAINT_WITHDRAWAL_NOT_FOUND");
+                    if (outcomeCode === "WITHDRAWAL_COMPLETED" && withdrawal.status !== "COMPLETED") {
+                        throw new Error("COMPLAINT_WITHDRAWAL_NOT_COMPLETED");
+                    }
+                    if (outcomeCode === "WITHDRAWAL_REJECTED" && withdrawal.status !== "REJECTED") {
+                        throw new Error("COMPLAINT_WITHDRAWAL_NOT_COMPLETED");
+                    }
+                }
+
+                if (complaint.category === "PAYMENT") {
+                    const externalPaymentOutcomes = ["TOPUP_REFUNDED", "REFUND_INITIATED", "BANK_INVESTIGATION"];
+                    if (externalPaymentOutcomes.includes(outcomeCode)) {
+                        throw new Error("COMPLAINT_PAYMENT_EXTERNAL_OPERATION_REQUIRED");
+                    }
+                    if (["TOPUP_CONFIRMED", "PAYMENT_CONFIRMED", "RECONCILED"].includes(outcomeCode)) {
+                        const instruction = referenceForResolution ? await tx.paymentInstruction.findUnique({
+                            where: { id: referenceForResolution },
+                            select: { status: true },
+                        }) : null;
+                        if (!instruction || (instruction.status !== "MANUAL_APPROVED" && instruction.status !== "COMPLETED")) {
+                            throw new Error("COMPLAINT_PAYMENT_NOT_CONFIRMED");
+                        }
+                    }
+                    if (outcomeCode === "TOPUP_REJECTED") {
+                        const instruction = referenceForResolution ? await tx.paymentInstruction.findUnique({
+                            where: { id: referenceForResolution },
+                            select: { status: true },
+                        }) : null;
+                        if (!instruction || instruction.status !== "CANCELLED") {
+                            throw new Error("COMPLAINT_PAYMENT_NOT_REJECTED");
+                        }
+                    }
+                }
+
+                if (complaint.category === "ORDER") {
+                    const externalOrderOutcomes = [
+                        "REDELIVERY", "MISDELIVERED", "LOST", "MISSING_ITEMS_SENT",
+                        "REPLACEMENT", "REFUND", "CARRIER_CLAIM", "CARRIER_CHANGE_REQUESTED",
+                        "ORDER_CORRECTION", "CANCEL_REORDER",
+                    ];
+                    if (externalOrderOutcomes.includes(outcomeCode)) {
+                        throw new Error("COMPLAINT_ORDER_EXTERNAL_OPERATION_REQUIRED");
+                    }
+                    if (outcomeCode === "DELIVERED_CONFIRMED") {
+                        const order = referenceForResolution ? await tx.order.findUnique({
+                            where: { id: referenceForResolution },
+                            select: { accountId: true, status: true },
+                        }) : null;
+                        if (!order || order.accountId !== BigInt(complaint.accountId) || order.status !== "DELIVERED") {
+                            throw new Error("COMPLAINT_ORDER_DELIVERY_NOT_CONFIRMED");
+                        }
+                    }
+                    if (outcomeCode === "DELIVERY_PENDING") {
+                        throw new Error("COMPLAINT_ORDER_MUST_REMAIN_IN_PROGRESS");
+                    }
+                }
+            }
+
             if (isClosing) {
                 const details = complaint.details && typeof complaint.details === "object" && !Array.isArray(complaint.details)
                     ? complaint.details as Record<string, unknown>
