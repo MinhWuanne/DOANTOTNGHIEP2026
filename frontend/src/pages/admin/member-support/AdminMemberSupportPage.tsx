@@ -890,6 +890,39 @@ function AdminMemberSupportPage() {
       setOrderResolutionError("Bạn cần thực hiện và xác nhận điều chỉnh ví thành công trước khi ghi nhận nghiệp vụ này là đã xử lý.");
       return;
     }
+    if (
+      selectedComplaint.category === "COMMISSION" &&
+      outcome.value === "COMMISSION_PAID" &&
+      commissionActionStatus !== "PAID"
+    ) {
+      setOrderResolutionError("Chỉ có thể ghi nhận hoa hồng đã thanh toán sau khi thao tác thanh toán thực tế thành công.");
+      return;
+    }
+    if (
+      selectedComplaint.category === "COMMISSION" &&
+      outcome.value === "COMMISSION_RECORDED" &&
+      commissionActionStatus !== "APPROVED" &&
+      commissionActionStatus !== "PAID"
+    ) {
+      setOrderResolutionError("Hoa hồng chưa được duyệt trong phân hệ nghiệp vụ.");
+      return;
+    }
+    if (
+      selectedComplaint.category === "WITHDRAWAL" &&
+      outcome.value === "WITHDRAWAL_COMPLETED" &&
+      withdrawalActionStatus !== "COMPLETED"
+    ) {
+      setOrderResolutionError("Chỉ có thể ghi nhận rút tiền hoàn tất sau khi giao dịch chi trả thành công.");
+      return;
+    }
+    if (
+      selectedComplaint.category === "WITHDRAWAL" &&
+      outcome.value === "WITHDRAWAL_REJECTED" &&
+      withdrawalActionStatus !== "REJECTED"
+    ) {
+      setOrderResolutionError("Hãy thực hiện thao tác từ chối lệnh rút tiền trước khi ghi nhận kết quả này.");
+      return;
+    }
     if (!orderResolutionSummary.trim() || !orderResolutionMemberMessage.trim()) {
       setOrderResolutionError("Vui lòng nhập kết quả thực tế và nội dung thông báo cho thành viên."); return;
     }
