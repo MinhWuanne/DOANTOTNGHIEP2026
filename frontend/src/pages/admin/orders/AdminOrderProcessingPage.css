@@ -1911,3 +1911,76 @@
     transition: none;
   }
 }
+
+/* =========================================================
+   FINAL LAYOUT FIX — FULL-WIDTH PROCESSING TOOLBAR
+   Keep search compact; let status filters use remaining space.
+   ========================================================= */
+.admin-order-processing-page {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.admin-order-processing-page .admin-order-processing-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-order-processing-page .admin-order-processing-toolbar {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  align-items: center;
+  flex-direction: row;
+  gap: 16px;
+}
+
+.admin-order-processing-page .admin-order-processing-toolbar > .admin-input {
+  display: block;
+  flex: 0 0 270px;
+  width: 270px;
+  min-width: 0;
+  max-width: 270px;
+  height: 40px;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.admin-order-processing-page .admin-order-processing-status-filter {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1100px) {
+  .admin-order-processing-page .admin-order-processing-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .admin-order-processing-page .admin-order-processing-toolbar > .admin-input {
+    flex: 0 0 40px;
+    width: min(100%, 360px);
+    max-width: 360px;
+  }
+
+  .admin-order-processing-page .admin-order-processing-status-filter {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-order-processing-page .admin-order-processing-toolbar > .admin-input {
+    width: 100%;
+    max-width: none;
+  }
+}
