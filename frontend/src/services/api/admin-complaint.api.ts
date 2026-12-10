@@ -106,6 +106,7 @@ export interface AdminComplaintDetail {
   accountId: string;
   account: {
     platform: "MEMBER" | "FRANCHISE";
+    status: "ACTIVE" | "LOCKED" | "INACTIVE";
   };
   category: ComplaintCategory;
   subject: string;
@@ -488,4 +489,58 @@ export async function transferAdminComplaint(
     },
   );
   return parseResponse<unknown>(response, "COMPLAINT_TRANSFER_FAILED");
+}
+
+
+export async function executeAdminComplaintAccountAction(
+  accessToken: string,
+  complaintId: string,
+  action: "LOCK" | "UNLOCK",
+): Promise<{ accountId: string; status: "ACTIVE" | "LOCKED" }> {
+  const response = await fetch(`${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/account-action`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ action }),
+  });
+  return parseResponse(response, "COMPLAINT_ACCOUNT_ACTION_FAILED");
+}
+
+export async function executeAdminComplaintOrderAction(
+  accessToken: string,
+  complaintId: string,
+  status: "CONFIRMED" | "PROCESSING" | "SHIPPING" | "DELIVERED" | "CANCELLED",
+): Promise<{ orderId: string; orderNumber: string; status: string }> {
+  const response = await fetch(`${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/order-action`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ status }),
+  });
+  return parseResponse(response, "COMPLAINT_ORDER_ACTION_FAILED");
+}
+
+export async function approveAdminComplaintPayment(
+  accessToken: string,
+  complaintId: string,
+  bankTransactionId: string,
+  note?: string,
+): Promise<unknown> {
+  const response = await fetch(`${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/payment/approve`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ bankTransactionId, note }),
+  });
+  return parseResponse(response, "COMPLAINT_PAYMENT_APPROVAL_FAILED");
+}
+
+export async function rejectAdminComplaintPayment(
+  accessToken: string,
+  complaintId: string,
+  note: string,
+): Promise<unknown> {
+  const response = await fetch(`${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/payment/reject`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ note }),
+  });
+  return parseResponse(response, "COMPLAINT_PAYMENT_REJECTION_FAILED");
 }
