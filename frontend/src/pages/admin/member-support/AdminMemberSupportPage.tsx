@@ -26,6 +26,44 @@ import "./AdminMemberSupportPage.css";
 
 const ORDER_CONFIRMATION_MESSAGE = "__ORDER_CONFIRMATION_CARD__";
 
+const BUSINESS_RESOLUTION_OPTIONS: Record<string, Record<string, { value: string; label: string }[]>> = {
+  PAYMENT: {
+    "Kiểm tra nạp tiền": [{ value: "TOPUP_CONFIRMED", label: "Đã xác nhận nạp tiền" }, { value: "TOPUP_PENDING", label: "Đang đối soát giao dịch" }, { value: "TOPUP_REJECTED", label: "Không tìm thấy giao dịch hợp lệ" }, { value: "TOPUP_REFUNDED", label: "Đã hoàn/điều chỉnh giao dịch" }, { value: "OTHER", label: "Phương án khác" }],
+    "Đã thanh toán nhưng đơn hàng chưa cập nhật": [{ value: "PAYMENT_CONFIRMED", label: "Đã xác nhận thanh toán và cập nhật đơn" }, { value: "SYNC_PENDING", label: "Đang đồng bộ trạng thái thanh toán" }, { value: "PAYMENT_NOT_FOUND", label: "Chưa tìm thấy giao dịch" }, { value: "OTHER", label: "Phương án khác" }],
+    "Bị trừ tiền nhưng giao dịch chưa được ghi nhận": [{ value: "RECONCILED", label: "Đã đối soát và ghi nhận giao dịch" }, { value: "BANK_INVESTIGATION", label: "Đang xác minh với ngân hàng/đối tác" }, { value: "REFUND_INITIATED", label: "Đã khởi tạo hoàn tiền" }, { value: "NO_DEBIT_FOUND", label: "Không ghi nhận khoản trừ tiền" }, { value: "OTHER", label: "Phương án khác" }],
+  },
+  WALLET: {
+    "Kiểm tra biến động số dư ví": [{ value: "WALLET_RECONCILED", label: "Đã đối soát số dư ví" }, { value: "ADJUSTMENT_MADE", label: "Đã điều chỉnh số dư" }, { value: "TRANSACTION_PENDING", label: "Đang xác minh giao dịch" }, { value: "NO_ERROR", label: "Số dư và giao dịch chính xác" }, { value: "OTHER", label: "Phương án khác" }],
+    "Số dư ví không chính xác": [{ value: "BALANCE_CORRECTED", label: "Đã điều chỉnh số dư chính xác" }, { value: "LEDGER_REVIEW", label: "Đang rà soát sổ giao dịch" }, { value: "NO_ERROR", label: "Không phát hiện sai lệch" }, { value: "OTHER", label: "Phương án khác" }],
+    "Giao dịch ví không rõ nguồn gốc": [{ value: "TRANSACTION_IDENTIFIED", label: "Đã xác định nguồn giao dịch" }, { value: "SECURITY_REVIEW", label: "Đang kiểm tra bảo mật" }, { value: "TRANSACTION_REVERSED", label: "Đã đảo/điều chỉnh giao dịch" }, { value: "OTHER", label: "Phương án khác" }],
+  },
+  COMMISSION: {
+    "Hoa hồng chưa được ghi nhận": [{ value: "COMMISSION_RECORDED", label: "Đã ghi nhận hoa hồng" }, { value: "ELIGIBILITY_REVIEW", label: "Đang kiểm tra điều kiện ghi nhận" }, { value: "NOT_ELIGIBLE", label: "Chưa đủ điều kiện nhận hoa hồng" }, { value: "OTHER", label: "Phương án khác" }],
+    "Hoa hồng chưa được thanh toán": [{ value: "COMMISSION_PAID", label: "Đã thanh toán hoa hồng" }, { value: "PAYOUT_PENDING", label: "Đang chờ kỳ thanh toán" }, { value: "PAYOUT_REVIEW", label: "Đang đối soát thanh toán" }, { value: "OTHER", label: "Phương án khác" }],
+    "Số tiền hoa hồng không chính xác": [{ value: "COMMISSION_ADJUSTED", label: "Đã điều chỉnh hoa hồng" }, { value: "CALCULATION_REVIEW", label: "Đang kiểm tra cách tính" }, { value: "CALCULATION_CORRECT", label: "Số tiền được tính chính xác" }, { value: "OTHER", label: "Phương án khác" }],
+  },
+  WITHDRAWAL: {
+    "Kiểm tra tình trạng rút tiền": [{ value: "WITHDRAWAL_COMPLETED", label: "Lệnh rút tiền đã hoàn tất" }, { value: "WITHDRAWAL_PROCESSING", label: "Lệnh đang được xử lý" }, { value: "WITHDRAWAL_REJECTED", label: "Lệnh bị từ chối theo điều kiện áp dụng" }, { value: "OTHER", label: "Phương án khác" }],
+    "Đã rút tiền nhưng chưa nhận được tiền": [{ value: "BANK_TRACE", label: "Đang tra soát với ngân hàng" }, { value: "TRANSFER_CONFIRMED", label: "Đã xác nhận chuyển tiền thành công" }, { value: "TRANSFER_REISSUED", label: "Đã thực hiện chuyển lại" }, { value: "OTHER", label: "Phương án khác" }],
+    "Lệnh rút tiền bị từ chối": [{ value: "REJECTION_EXPLAINED", label: "Đã xác minh và giải thích lý do từ chối" }, { value: "WITHDRAWAL_REOPENED", label: "Đã mở lại/yêu cầu tạo lệnh mới" }, { value: "DETAILS_CORRECTION", label: "Cần cập nhật thông tin nhận tiền" }, { value: "OTHER", label: "Phương án khác" }],
+  },
+  REF: {
+    "Kiểm tra thành viên được giới thiệu": [{ value: "REFERRAL_CONFIRMED", label: "Đã xác nhận thành viên giới thiệu" }, { value: "REFERRAL_REVIEW", label: "Đang kiểm tra liên kết giới thiệu" }, { value: "REFERRAL_NOT_FOUND", label: "Không tìm thấy dữ liệu giới thiệu" }, { value: "OTHER", label: "Phương án khác" }],
+    "Thành viên giới thiệu chưa được ghi nhận": [{ value: "REFERRAL_ADDED", label: "Đã bổ sung ghi nhận giới thiệu" }, { value: "REFERRAL_SYNC", label: "Đang đồng bộ dữ liệu" }, { value: "NOT_ELIGIBLE", label: "Không đủ điều kiện ghi nhận" }, { value: "OTHER", label: "Phương án khác" }],
+    "Quyền lợi giới thiệu chưa chính xác": [{ value: "BENEFIT_CORRECTED", label: "Đã điều chỉnh quyền lợi" }, { value: "BENEFIT_REVIEW", label: "Đang kiểm tra quyền lợi" }, { value: "BENEFIT_CORRECT", label: "Quyền lợi được áp dụng chính xác" }, { value: "OTHER", label: "Phương án khác" }],
+  },
+  ACCOUNT: { DEFAULT: [{ value: "ACCOUNT_UPDATED", label: "Đã cập nhật tài khoản" }, { value: "ACCESS_RESTORED", label: "Đã khôi phục quyền truy cập" }, { value: "SECURITY_REVIEW", label: "Đang xác minh bảo mật" }, { value: "NO_ERROR", label: "Không phát hiện lỗi" }, { value: "OTHER", label: "Phương án khác" }] },
+  FEEDBACK: { DEFAULT: [{ value: "FEEDBACK_RECORDED", label: "Đã ghi nhận góp ý" }, { value: "FEEDBACK_REVIEW", label: "Đang xem xét góp ý" }, { value: "FEEDBACK_ACTIONED", label: "Đã thực hiện cải thiện" }, { value: "OTHER", label: "Phương án khác" }] },
+  OTHER: { DEFAULT: [{ value: "ISSUE_RESOLVED", label: "Đã xử lý vấn đề" }, { value: "INVESTIGATING", label: "Đang xác minh" }, { value: "GUIDANCE_SENT", label: "Đã gửi hướng dẫn" }, { value: "OTHER", label: "Phương án khác" }] },
+};
+
+function getBusinessResolutionOptions(category: string, subject: string) {
+  return ORDER_RESOLUTION_OPTIONS[subject]
+    ?? BUSINESS_RESOLUTION_OPTIONS[category]?.[subject]
+    ?? BUSINESS_RESOLUTION_OPTIONS[category]?.DEFAULT
+    ?? [{ value: "OTHER", label: "Phương án khác" }];
+}
+
 const ORDER_RESOLUTION_OPTIONS: Record<string, { value: string; label: string }[]> = {
   "Theo dõi tiến trình đơn hàng": [
     { value: "DELIVERY_PENDING", label: "Đơn hàng chưa được giao, tiếp tục theo dõi" },
@@ -605,8 +643,8 @@ function AdminMemberSupportPage() {
   }
 
   async function handleSaveOrderResolution() {
-    if (!selectedComplaint || selectedComplaint.category !== "ORDER") return;
-    const options = ORDER_RESOLUTION_OPTIONS[selectedComplaint.subject] ?? [];
+    if (!selectedComplaint || selectedComplaint.category === "RETURN") return;
+    const options = getBusinessResolutionOptions(selectedComplaint.category, selectedComplaint.subject);
     const outcome = options.find((option) => option.value === orderResolutionOutcome);
     if (!outcome) { setOrderResolutionError("Vui lòng chọn kết quả xử lý."); return; }
     if (!orderResolutionSummary.trim() || !orderResolutionMemberMessage.trim()) {
@@ -1955,10 +1993,10 @@ function AdminMemberSupportPage() {
                 <div><span>TRẠNG THÁI PHIẾU</span><strong>{getComplaintStatusLabel(selectedComplaint.status)}</strong></div>
                 <div><span>NGÀY TẠO</span><strong>{formatComplaintTime(selectedComplaint.createdAt)}</strong></div>
               </section>
-              {selectedComplaint.category === "ORDER" && selectedComplaint.histories.some((history) => history.action === "ORDER_RESOLUTION_RECORDED") && (
+              {selectedComplaint.category !== "RETURN" && selectedComplaint.histories.some((history) => ["ORDER_RESOLUTION_RECORDED", "BUSINESS_RESOLUTION_RECORDED"].includes(history.action)) && (
                 <section className="admin-support-processing-data admin-support-order-resolution-history">
                   <h3>Kết quả xử lý đã ghi nhận</h3>
-                  {[...selectedComplaint.histories].filter((history) => history.action === "ORDER_RESOLUTION_RECORDED").reverse().map((history, index) => {
+                  {[...selectedComplaint.histories].filter((history) => ["ORDER_RESOLUTION_RECORDED", "BUSINESS_RESOLUTION_RECORDED"].includes(history.action)).reverse().map((history, index) => {
                     const resolution = parseOrderResolution(history.newValue);
                     if (!resolution) return null;
                     return (
@@ -1970,7 +2008,7 @@ function AdminMemberSupportPage() {
                         <p>{resolution.resultSummary}</p>
                         <small>Thông báo thành viên: {resolution.memberMessage}</small>
                         {(() => {
-                          const privateHistory = selectedComplaint.histories.find((entry) => entry.action === "ORDER_RESOLUTION_INTERNAL_NOTE" && entry.createdAt === history.createdAt);
+                          const privateHistory = selectedComplaint.histories.find((entry) => (entry.action === "ORDER_RESOLUTION_INTERNAL_NOTE" || entry.action === "BUSINESS_RESOLUTION_INTERNAL_NOTE") && entry.createdAt === history.createdAt);
                           if (!privateHistory?.newValue) return null;
                           try {
                             const privateData = JSON.parse(privateHistory.newValue) as { note?: string };
@@ -1983,17 +2021,17 @@ function AdminMemberSupportPage() {
                   })}
                 </section>
               )}
-              {selectedComplaint.category === "ORDER" && !isComplaintClosed && (
+              {selectedComplaint.category !== "RETURN" && !isComplaintClosed && (
                 <section className="admin-support-processing-data admin-support-order-resolution-form">
                   <div className="admin-support-business-actions-heading">
-                    <span>KẾT QUẢ XỬ LÝ ĐƠN HÀNG</span>
+                    <span>KẾT QUẢ XỬ LÝ NGHIỆP VỤ</span>
                     <strong>Ghi nhận phương án và kết quả thực tế</strong>
                     <small>Lưu kết quả tạm thời để tiếp tục theo dõi, hoặc xác nhận hoàn tất khi nghiệp vụ đã thực sự kết thúc.</small>
                   </div>
                   <label htmlFor="order-resolution-outcome">Kết quả / phương án xử lý</label>
                   <select id="order-resolution-outcome" value={orderResolutionOutcome} onChange={(event) => setOrderResolutionOutcome(event.target.value)} disabled={orderResolutionSaving}>
                     <option value="">Chọn kết quả xử lý</option>
-                    {(ORDER_RESOLUTION_OPTIONS[selectedComplaint.subject] ?? [{ value: "OTHER", label: "Phương án khác" }]).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    {getBusinessResolutionOptions(selectedComplaint.category, selectedComplaint.subject).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </select>
                   <label htmlFor="order-resolution-execution">Tiến độ thực hiện</label>
                   <select id="order-resolution-execution" value={orderResolutionExecution} onChange={(event) => setOrderResolutionExecution(event.target.value as "PENDING" | "COMPLETED")} disabled={orderResolutionSaving}>
