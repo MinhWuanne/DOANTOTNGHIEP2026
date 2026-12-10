@@ -2039,7 +2039,7 @@ function AdminMemberSupportPage() {
                     <option value="COMPLETED">Đã hoàn tất nghiệp vụ</option>
                   </select>
                   <label htmlFor="order-resolution-summary">Kết quả xác minh / việc đã thực hiện</label>
-                  <textarea id="order-resolution-summary" rows={3} value={orderResolutionSummary} onChange={(event) => setOrderResolutionSummary(event.target.value)} placeholder="Ví dụ: Đã xác minh với đơn vị vận chuyển và yêu cầu giao lại kiện hàng..." disabled={orderResolutionSaving} />
+                  <textarea id="order-resolution-summary" rows={3} value={orderResolutionSummary} onChange={(event) => setOrderResolutionSummary(event.target.value)} placeholder="Ví dụ: Đã đối soát dữ liệu giao dịch, xác nhận trạng thái và thực hiện điều chỉnh cần thiết..." disabled={orderResolutionSaving} />
                   <label htmlFor="order-resolution-member-message">Nội dung thông báo cho thành viên</label>
                   <textarea id="order-resolution-member-message" rows={3} value={orderResolutionMemberMessage} onChange={(event) => setOrderResolutionMemberMessage(event.target.value)} placeholder="Nội dung thành viên sẽ nhìn thấy trong phiếu kết quả..." disabled={orderResolutionSaving} />
                   <label htmlFor="order-resolution-internal-note">Ghi chú nội bộ (không hiển thị cho thành viên)</label>
