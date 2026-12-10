@@ -88,13 +88,26 @@ export class ComplaintController {
                 buffer: input.buffer,
             });
 
-        return complaintService.sendCustomerMessageWithAttachment(
-            complaintId,
-            accountId,
-            platform,
-            input.content,
-            attachment,
-        );
+        try {
+            return await complaintService.sendCustomerMessageWithAttachment(
+                complaintId,
+                accountId,
+                platform,
+                input.content,
+                attachment,
+            );
+        } catch (error) {
+            // Also clean up failures that occur before the service transaction.
+            try {
+                await complaintAttachmentService.remove(attachment.storageKey);
+            } catch (cleanupError) {
+                throw new AggregateError(
+                    [error, cleanupError],
+                    "COMPLAINT_ATTACHMENT_SEND_AND_CLEANUP_FAILED",
+                );
+            }
+            throw error;
+        }
     }
 
     async sendAdminMessageWithAttachment(
@@ -114,12 +127,25 @@ export class ComplaintController {
                 buffer: input.buffer,
             });
 
-        return complaintService.sendAdminMessageWithAttachment(
-            complaintId,
-            actorAdminId,
-            input.content,
-            attachment,
-        );
+        try {
+            return await complaintService.sendAdminMessageWithAttachment(
+                complaintId,
+                actorAdminId,
+                input.content,
+                attachment,
+            );
+        } catch (error) {
+            // Also clean up failures that occur before the service transaction.
+            try {
+                await complaintAttachmentService.remove(attachment.storageKey);
+            } catch (cleanupError) {
+                throw new AggregateError(
+                    [error, cleanupError],
+                    "COMPLAINT_ATTACHMENT_SEND_AND_CLEANUP_FAILED",
+                );
+            }
+            throw error;
+        }
     }
 
     async downloadCustomerAttachment(
