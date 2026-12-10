@@ -164,7 +164,7 @@ function ProductsPage() {
           <div className="products-search-row">
             <form className="products-search-form" onSubmit={handleSearchSubmit}>
               <StorefrontIcon name="search" />
-              <input type="search" value={searchValue} onChange={(event) => setSearchValue(event.target.value)} placeholder="Tìm tên, mã hoặc kiểu dáng sản phẩm..." aria-label="Tìm kiếm sản phẩm" />
+              <input type="text" value={searchValue} onChange={(event) => setSearchValue(event.target.value)} placeholder="Tìm tên, mã hoặc kiểu dáng sản phẩm..." aria-label="Tìm kiếm sản phẩm" />
               {searchValue && <button className="products-search-clear" type="button" onClick={() => setSearchValue("")} aria-label="Xóa từ khóa">×</button>}
               <button className="products-search-submit" type="submit">Tìm kiếm <span>↗</span></button>
             </form>
