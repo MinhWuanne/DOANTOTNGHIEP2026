@@ -748,6 +748,7 @@ export default function MemberComplaintWidget() {
                                         onChange={(event) => {
                                             setCategory(event.target.value as ComplaintCategory);
                                             setSubject("");
+                                            setInitialContent("");
                                             setReference("");
                                             setAmount("");
                                             setOccurredAt("");
