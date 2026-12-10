@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   getAdminComplaintById,
   getAdminComplaints,
@@ -182,6 +182,7 @@ function formatComplaintTime(value: string) {
 
 function AdminMemberSupportPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const currentPath = location.pathname;
 
   const [complaints, setComplaints] = useState<AdminComplaintListItem[]>([]);
@@ -1186,6 +1187,46 @@ function AdminMemberSupportPage() {
               </span>
             )}
           </div>
+
+          {selectedComplaint && (
+            <section className="admin-support-complaint-workflow">
+              <div>
+                <span>PHÂN HỆ XỬ LÝ</span>
+                <strong>
+                  {({
+                    ORDER: "Quản lý đơn hàng",
+                    PAYMENT: "Đối soát thanh toán",
+                    RETURN: "Quản lý đổi trả",
+                    WALLET: "Quản lý ví",
+                    COMMISSION: "Quản lý hoa hồng",
+                    WITHDRAWAL: "Quản lý rút tiền",
+                    ACCOUNT: "Quản lý thành viên",
+                    REF: "Quản lý thành viên / giới thiệu",
+                    FEEDBACK: "Tiếp nhận góp ý",
+                    OTHER: "Trung tâm hỗ trợ",
+                  } as Record<string, string>)[selectedComplaint.category]}
+                </strong>
+                <small>Chuyển đến phân hệ nghiệp vụ hiện có để kiểm tra và thực hiện thao tác. Việc mở phân hệ không tự động thay đổi dữ liệu.</small>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate(({
+                  ORDER: "/admin/orders",
+                  PAYMENT: "/admin/payments",
+                  RETURN: "/admin/returns",
+                  WALLET: "/admin/wallets",
+                  COMMISSION: "/admin/commissions",
+                  WITHDRAWAL: "/admin/withdrawals",
+                  ACCOUNT: "/admin/members",
+                  REF: "/admin/members",
+                  FEEDBACK: "/admin/member-support/feedback",
+                  OTHER: "/admin/member-support",
+                } as Record<string, string>)[selectedComplaint.category])}
+              >
+                Mở phân hệ xử lý →
+              </button>
+            </section>
+          )}
 
           {selectedComplaint?.details && Object.values(selectedComplaint.details).some(Boolean) && (
             <section className="admin-support-complaint-context">
