@@ -4,6 +4,20 @@ import { ProductStatus } from "../../generated/prisma/enums.js";
 export class CategoryService {
   async getAllCategories() {
     return prisma.category.findMany({
+      where: {
+        slug: {
+          notIn: [
+            "ao",
+            "ao-nam",
+            "nhom-ao",
+            "quan",
+            "quan-nam",
+            "nhom-quan",
+            "phu-kien",
+            "nhom-phu-kien",
+          ],
+        },
+      },
       orderBy: {
         id: "asc",
       },
