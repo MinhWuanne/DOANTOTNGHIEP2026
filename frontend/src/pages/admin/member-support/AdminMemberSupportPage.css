@@ -2584,3 +2584,15 @@
   font-size: 12px;
   line-height: 1.65;
 }
+
+
+.admin-support-composer-locked {
+  margin: 16px;
+  padding: 16px 18px;
+  border: 1px dashed #c7ced8;
+  border-radius: 12px;
+  background: #f7f8fa;
+  color: #596579;
+  font-size: 13px;
+  line-height: 1.65;
+}
