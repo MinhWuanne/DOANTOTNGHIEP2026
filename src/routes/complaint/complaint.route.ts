@@ -700,6 +700,14 @@ export async function complaintRoutes(
         const body = (request.body ?? {}) as {
           status?: string;
           resolutionReason?: string;
+          resolutionDetails?: {
+            outcomeCode: string;
+            outcomeLabel: string;
+            executionStatus: "PENDING" | "COMPLETED";
+            resultSummary: string;
+            memberMessage: string;
+            internalNote?: string;
+          };
         };
 
         if (!/^[1-9]\d*$/.test(params.id)) {
@@ -739,6 +747,7 @@ export async function complaintRoutes(
             {
               status: body.status,
               resolutionReason: body.resolutionReason,
+              resolutionDetails: body.resolutionDetails,
             },
           );
 
