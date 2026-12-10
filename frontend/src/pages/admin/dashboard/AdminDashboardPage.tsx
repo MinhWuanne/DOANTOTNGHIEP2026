@@ -104,6 +104,19 @@ function getPeriodStart(period: Period) {
   return date;
 }
 
+function getLocalDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getCalendarDayOffset(start: Date, current: Date) {
+  const startUtc = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+  const currentUtc = Date.UTC(current.getFullYear(), current.getMonth(), current.getDate());
+  return Math.floor((currentUtc - startUtc) / 86_400_000);
+}
+
 function AdminDashboardPage() {
   const [period, setPeriod] = useState<Period>(30);
   const [productTotal, setProductTotal] = useState(0);
@@ -174,7 +187,12 @@ function AdminDashboardPage() {
       return !Number.isNaN(createdAt.getTime()) && createdAt >= start;
     });
 
-    const orderValue = periodOrders.reduce(
+    // Operational order value excludes cancelled and returned orders.
+    // This is not recognized revenue; revenue requires delivery and confirmed payment.
+    const validPeriodOrders = periodOrders.filter(
+      (order) => !["CANCELLED", "RETURNED"].includes(order.status),
+    );
+    const orderValue = validPeriodOrders.reduce(
       (total, order) => total + (Number(order.totalAmount) || 0),
       0,
     );
@@ -205,6 +223,7 @@ function AdminDashboardPage() {
 
     return {
       periodOrders,
+      validPeriodOrders,
       orderValue,
       attentionOrders,
       failedPayments,
@@ -217,25 +236,23 @@ function AdminDashboardPage() {
 
   const chartData = useMemo(() => {
     const start = getPeriodStart(period);
-    const bucketCount = period === 90 ? 12 : period;
+    const bucketCount = period === 90 ? 13 : period;
     const bucketDays = period === 90 ? 7 : 1;
     const buckets = Array.from({ length: bucketCount }, (_, index) => {
       const date = new Date(start);
       date.setDate(start.getDate() + index * bucketDays);
       return {
-        key: date.toISOString().slice(0, 10),
+        key: getLocalDateKey(date),
         date,
         count: 0,
         value: 0,
       };
     });
 
-    for (const order of metrics.periodOrders) {
+    for (const order of metrics.validPeriodOrders) {
       const createdAt = new Date(order.createdAt);
       if (Number.isNaN(createdAt.getTime())) continue;
-      const dayOffset = Math.floor(
-        (createdAt.getTime() - start.getTime()) / 86_400_000,
-      );
+      const dayOffset = getCalendarDayOffset(start, createdAt);
       const bucketIndex = Math.min(
         bucketCount - 1,
         Math.max(0, Math.floor(dayOffset / bucketDays)),
@@ -333,11 +350,11 @@ function AdminDashboardPage() {
           <section className="admin-dashboard-v13__kpis">
             <article className="admin-dashboard-v13__kpi admin-dashboard-v13__kpi--primary">
               <div className="admin-dashboard-v13__kpi-top">
-                <span>GIÁ TRỊ ĐƠN HÀNG</span>
+                <span>GIÁ TRỊ ĐƠN HÀNG HỢP LỆ</span>
                 <span className="admin-dashboard-v13__kpi-icon">₫</span>
               </div>
               <strong>{formatCompactMoney(metrics.orderValue)}</strong>
-              <small>Tổng giá trị đơn được tạo trong {periodLabel?.toLowerCase()}</small>
+              <small>Không bao gồm đơn đã hủy hoặc đã trả; chưa phải doanh thu ghi nhận.</small>
             </article>
 
             <article className="admin-dashboard-v13__kpi">
@@ -374,20 +391,20 @@ function AdminDashboardPage() {
                 <div>
                   <span className="admin-dashboard-v13__section-kicker">ORDER PERFORMANCE</span>
                   <h2>Diễn biến đơn hàng</h2>
-                  <p>Giá trị đơn hàng theo thời điểm tạo, không đồng nghĩa doanh thu đã thu.</p>
+                  <p>Giá trị đơn hợp lệ theo ngày tạo; loại trừ đơn đã hủy và đã trả.</p>
                 </div>
                 <div className="admin-dashboard-v13__chart-legend">
                   <span />
-                  Giá trị đơn
+                  Giá trị đơn hợp lệ
                 </div>
               </div>
               <div className="admin-dashboard-v13__chart-summary">
                 <strong>{formatMoney(metrics.orderValue)}</strong>
-                <span>{metrics.periodOrders.length} đơn trong kỳ</span>
+                <span>{metrics.validPeriodOrders.length} đơn hợp lệ trong kỳ</span>
               </div>
-              {metrics.periodOrders.length === 0 ? (
+              {metrics.validPeriodOrders.length === 0 ? (
                 <div className="admin-dashboard-v13__empty-chart">
-                  Chưa có đơn hàng trong khoảng thời gian này.
+                  Chưa có đơn hàng hợp lệ trong khoảng thời gian này.
                 </div>
               ) : (
                 <div className={`admin-dashboard-v13__bars ${period === 90 ? "is-weekly" : period === 7 ? "is-short" : ""}`}>
