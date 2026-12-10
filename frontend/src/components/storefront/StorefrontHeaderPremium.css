@@ -187,8 +187,7 @@
   transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
 }
 
-.storefront-layout .home-mega-menu:hover .home-mega-menu-panel,
-.storefront-layout .home-mega-menu:focus-within .home-mega-menu-panel,
+ .storefront-layout .home-mega-menu:hover .home-mega-menu-panel,
 .storefront-layout .home-mega-menu.is-open .home-mega-menu-panel {
   visibility: visible;
   opacity: 1;
