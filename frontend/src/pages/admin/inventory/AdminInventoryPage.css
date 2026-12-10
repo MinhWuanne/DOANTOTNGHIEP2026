@@ -1395,3 +1395,93 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* =========================================================
+   PREMIUM INVENTORY — SHARED ADMIN DESIGN SYSTEM
+========================================================= */
+.admin-inventory-page{
+  --inv-ink:#202624;--inv-muted:#7b817b;--inv-line:#e8e7e1;
+  --inv-paper:#f7f6f2;--inv-accent:#34494a;
+  color:var(--inv-ink);font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+.admin-inventory-page :is(h1,h2,h3,h4,p,span,label,button,input,select,textarea,th,td,strong){
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+.admin-inventory-page .admin-page-header{margin-bottom:26px;align-items:flex-end}
+.admin-inventory-page .admin-page-header h1{font-size:clamp(27px,3vw,34px);font-weight:650;letter-spacing:-.045em;color:var(--inv-ink)}
+.admin-inventory-page .admin-page-header p{max-width:650px;color:var(--inv-muted);line-height:1.7;font-size:14px}
+.admin-inventory-page .admin-inventory-stats{gap:14px;margin:0 0 22px}
+.admin-inventory-page .admin-inventory-stat-card{
+  position:relative;min-height:124px;padding:21px 22px 18px;
+  border:1px solid var(--inv-line);border-radius:13px;background:#fff;
+  box-shadow:0 5px 18px rgb(32 38 36 / 3%);transition:border-color .18s ease,transform .18s ease;
+}
+.admin-inventory-page .admin-inventory-stat-card:hover{transform:translateY(-2px);border-color:#c9d0ca;box-shadow:0 9px 24px rgb(32 38 36 / 6%)}
+.admin-inventory-page .admin-inventory-stat-card:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:#a9b5ae}
+.admin-inventory-page .admin-inventory-stat-card:nth-child(2):before{background:#b7a88f}
+.admin-inventory-page .admin-inventory-stat-card:nth-child(3):before{background:#607c70}
+.admin-inventory-page .admin-inventory-stat-card:nth-child(4):before{background:#b98b69}
+.admin-inventory-page .admin-inventory-stat-label{margin:0 0 12px 3px;color:var(--inv-muted);font-size:12px;font-weight:600;letter-spacing:.025em}
+.admin-inventory-page .admin-inventory-stat-value{margin-left:3px;color:var(--inv-ink);font-size:29px;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.admin-inventory-page .admin-inventory-stat-description{margin:7px 0 0 3px;color:#999d96;font-size:11px}
+.admin-inventory-page .admin-inventory-toolbar{
+  display:grid;grid-template-columns:minmax(240px,1.5fr) repeat(3,minmax(150px,1fr)) auto;
+  gap:10px;padding:15px;background:#fff;border:1px solid var(--inv-line);border-radius:13px;
+  box-shadow:0 4px 16px rgb(32 38 36 / 2%);margin-bottom:16px;
+}
+.admin-inventory-page .admin-inventory-search{min-width:0}
+.admin-inventory-page .admin-inventory-filter{min-width:0}
+.admin-inventory-page .admin-input,.admin-inventory-page .admin-select{
+  min-height:42px;height:42px;border:1px solid #e3e3dc;border-radius:8px;background:#fff;color:#303733;
+  font-size:13px;box-shadow:none;transition:border-color .18s ease,box-shadow .18s ease;
+}
+.admin-inventory-page .admin-input:focus,.admin-inventory-page .admin-select:focus{
+  outline:none;border-color:#71857b;box-shadow:0 0 0 3px rgb(87 111 98 / 10%);
+}
+.admin-inventory-page .admin-card:not(.admin-inventory-toolbar){
+  overflow:hidden;border:1px solid var(--inv-line);border-radius:14px;background:#fff;
+  box-shadow:0 5px 20px rgb(32 38 36 / 3%);
+}
+.admin-inventory-page .admin-inventory-table-header{padding:21px 22px 16px}
+.admin-inventory-page .admin-inventory-table-header h2{font-size:16px;font-weight:650;letter-spacing:-.02em;color:var(--inv-ink)}
+.admin-inventory-page .admin-inventory-table-header .admin-muted{color:#92978f;font-size:12px}
+.admin-inventory-page .admin-inventory-table{min-width:980px;border-collapse:separate;border-spacing:0}
+.admin-inventory-page .admin-inventory-table th{
+  padding:13px 16px;background:#f6f6f2;border-top:1px solid var(--inv-line);border-bottom:1px solid var(--inv-line);
+  color:#858a82;font-size:10px;font-weight:700;letter-spacing:.075em;text-transform:uppercase;
+}
+.admin-inventory-page .admin-inventory-table td{padding:15px 16px;border-bottom:1px solid #efeee9;color:#4e554f;font-size:12px}
+.admin-inventory-page .admin-inventory-table tbody tr{transition:background .15s ease}
+.admin-inventory-page .admin-inventory-table tbody tr:hover{background:#fafaf7}
+.admin-inventory-page .admin-inventory-variant strong{color:#252c28;font-size:13px;font-weight:650}
+.admin-inventory-page .admin-inventory-variant .admin-muted{color:#a0a39c;font-size:10px}
+.admin-inventory-page .admin-inventory-sku{padding:4px 7px;border-radius:5px;background:#f5f5f1;color:#69716a;font-size:10px}
+.admin-inventory-page .admin-inventory-table td:nth-child(5),
+.admin-inventory-page .admin-inventory-table td:nth-child(6),
+.admin-inventory-page .admin-inventory-table td:nth-child(7){font-variant-numeric:tabular-nums;font-weight:550}
+.admin-inventory-page .admin-inventory-table td:nth-child(7) strong{min-width:48px;min-height:30px;padding:0 9px;border:1px solid #dce8df;border-radius:7px;background:#f1f6f1;color:#365c48;font-size:13px}
+.admin-inventory-page .admin-inventory-table .admin-button{min-height:33px;padding:0 11px;border:1px solid #dfe3dc;border-radius:7px;background:#fff;color:#48554c;font-size:11px;font-weight:600}
+.admin-inventory-page .admin-inventory-table .admin-button:hover{border-color:#aab9ad;background:#f6f8f4;color:#283f33}
+.admin-inventory-page .admin-inventory-pagination{padding:14px 20px;border-top:1px solid var(--inv-line);background:#fff}
+.admin-inventory-page .admin-inventory-pagination-button{border-color:#e5e6df;border-radius:7px;color:#59645b}
+.admin-inventory-page .admin-inventory-pagination-button-active{border-color:#34494a;background:#34494a;color:#fff}
+.admin-inventory-page .admin-drawer{border-left:1px solid var(--inv-line);background:#fbfbf8}
+.admin-inventory-page .admin-drawer-header{padding:23px 25px;border-bottom:1px solid var(--inv-line);background:#fff}
+.admin-inventory-page .admin-drawer-header h2{color:var(--inv-ink);font-size:19px;font-weight:650;letter-spacing:-.025em}
+.admin-inventory-page .admin-drawer-body{padding:24px}
+.admin-inventory-page .admin-inventory-drawer-summary{gap:10px;margin:18px 0 24px}
+.admin-inventory-page .admin-inventory-drawer-summary>div{padding:15px 13px;border:1px solid var(--inv-line);border-radius:10px;background:#fff}
+.admin-inventory-page .admin-inventory-drawer-summary>div:nth-child(n){background:#fff;border-color:var(--inv-line)}
+.admin-inventory-page .admin-inventory-drawer-summary>div:nth-child(1) strong,
+.admin-inventory-page .admin-inventory-drawer-summary>div:nth-child(2) strong,
+.admin-inventory-page .admin-inventory-drawer-summary>div:nth-child(3) strong{color:#34494a}
+.admin-inventory-page .admin-inventory-drawer-summary span{color:#858b83;font-size:10px}
+.admin-inventory-page .admin-inventory-drawer-summary strong{font-size:23px;font-weight:650;font-variant-numeric:tabular-nums}
+.admin-inventory-page .admin-readonly-field{border-color:#e7e7df;border-radius:8px;background:#fff;color:#343b36}
+.admin-inventory-page .admin-inventory-create-panel{padding:19px;border:1px solid #e6e7df;border-radius:11px;background:#f5f5f0}
+.admin-inventory-page .admin-inventory-create-panel h3{font-size:15px;color:#26332b}
+.admin-inventory-page .admin-drawer-footer{padding:15px 22px;border-top:1px solid var(--inv-line);background:#fff}
+.admin-inventory-page .admin-alert{border-radius:9px}
+@media(max-width:1100px){.admin-inventory-page .admin-inventory-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-inventory-page .admin-inventory-search{grid-column:1/-1}}
+@media(max-width:700px){.admin-inventory-page .admin-inventory-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-inventory-page .admin-inventory-toolbar{grid-template-columns:1fr;padding:12px}.admin-inventory-page .admin-inventory-search{grid-column:auto}.admin-inventory-page .admin-inventory-filter .admin-select{width:100%}.admin-inventory-page .admin-inventory-table-header{padding:17px}.admin-inventory-page .admin-drawer-body{padding:18px}}
+@media(max-width:420px){.admin-inventory-page .admin-inventory-stats{gap:9px}.admin-inventory-page .admin-inventory-stat-card{min-height:108px;padding:15px}.admin-inventory-page .admin-inventory-stat-value{font-size:24px}.admin-inventory-page .admin-inventory-drawer-summary{grid-template-columns:1fr}}
