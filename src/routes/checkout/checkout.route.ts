@@ -39,6 +39,7 @@ export async function checkoutRoutes(app: FastifyInstance) {
           shippingFee?: unknown;
           discount?: unknown;
           paymentMethod?: unknown;
+          redeemPoints?: unknown;
         };
 
         // =====================================================
@@ -92,6 +93,7 @@ export async function checkoutRoutes(app: FastifyInstance) {
                   | number
                   | undefined,
               paymentMethod,
+              redeemPoints: body.redeemPoints === undefined ? 0 : Number(body.redeemPoints),
             },
           );
 
