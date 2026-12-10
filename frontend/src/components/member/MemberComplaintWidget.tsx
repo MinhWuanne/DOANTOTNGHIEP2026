@@ -192,6 +192,10 @@ export default function MemberComplaintWidget() {
     const [referencesLoading, setReferencesLoading] = useState(false);
     const [amount, setAmount] = useState("");
     const [occurredAt, setOccurredAt] = useState("");
+    const [orderIssueType, setOrderIssueType] = useState("");
+    const [orderIssueItem, setOrderIssueItem] = useState("");
+    const [orderIssueExpected, setOrderIssueExpected] = useState("");
+    const [orderIssueActual, setOrderIssueActual] = useState("");
     const [message, setMessage] = useState("");
     const [attachment, setAttachment] = useState<File | null>(null);
 
@@ -362,6 +366,19 @@ export default function MemberComplaintWidget() {
             setError("Vui lòng chọn một chủ đề và mô tả nội dung cần hỗ trợ.");
             return;
         }
+        const isOrderIssue = category === "ORDER" && (subject === "Vấn đề khi nhận hàng" || subject === "Sai sót thông tin đơn hàng");
+        if (isOrderIssue && !reference) {
+            setError("Vui lòng chọn đơn hàng cần được hỗ trợ.");
+            return;
+        }
+        if (isOrderIssue && !orderIssueType) {
+            setError("Vui lòng chọn loại vấn đề cụ thể để Admin xác minh chính xác.");
+            return;
+        }
+        if (subject === "Sai sót thông tin đơn hàng" && (!orderIssueExpected.trim() || !orderIssueActual.trim())) {
+            setError("Vui lòng nhập thông tin đang hiển thị và thông tin chính xác cần điều chỉnh.");
+            return;
+        }
 
         setIsSubmitting(true);
         setError("");
@@ -372,7 +389,17 @@ export default function MemberComplaintWidget() {
                 category,
                 subject: subject.trim(),
                 content: initialContent.trim(),
-                details: { reference, referenceLabel: referenceOptions.find((option) => option.value === reference)?.label ?? "", amount, occurredAt, description: initialContent.trim() },
+                details: {
+                    reference,
+                    referenceLabel: referenceOptions.find((option) => option.value === reference)?.label ?? "",
+                    amount,
+                    occurredAt,
+                    description: initialContent.trim(),
+                    orderIssueType,
+                    orderIssueItem,
+                    orderIssueExpected,
+                    orderIssueActual,
+                },
             });
 
             setSubject("");
@@ -380,6 +407,10 @@ export default function MemberComplaintWidget() {
             setReference("");
             setAmount("");
             setOccurredAt("");
+            setOrderIssueType("");
+            setOrderIssueItem("");
+            setOrderIssueExpected("");
+            setOrderIssueActual("");
             setCategory("ORDER");
 
             await loadComplaints();
@@ -602,6 +633,9 @@ export default function MemberComplaintWidget() {
         : false;
     const selectedReference = referenceOptions.find((option) => option.value === reference);
     const isOrderTracking = category === "ORDER" && subject === "Theo dõi tiến trình đơn hàng";
+    const isOrderReceivingIssue = category === "ORDER" && subject === "Vấn đề khi nhận hàng";
+    const isOrderInformationIssue = category === "ORDER" && subject === "Sai sót thông tin đơn hàng";
+    const isOrderSupportForm = isOrderReceivingIssue || isOrderInformationIssue;
     const shouldUseReturnWorkflow = category === "RETURN" && !referencesLoading && referenceOptions.length === 0;
     const displayedMessages = selectedIsClosed
         ? (showClosedHistory ? conversationMessages : [])
@@ -881,6 +915,10 @@ export default function MemberComplaintWidget() {
                                             setReference("");
                                             setAmount("");
                                             setOccurredAt("");
+                                            setOrderIssueType("");
+                                            setOrderIssueItem("");
+                                            setOrderIssueExpected("");
+                                            setOrderIssueActual("");
                                         }}
                                         disabled={isSubmitting}
                                         required
@@ -906,7 +944,15 @@ export default function MemberComplaintWidget() {
                                     <select
                                         id="member-complaint-subject"
                                         value={subject}
-                                        onChange={(event) => { setSubject(event.target.value); setInitialContent(getDefaultComplaintContent(event.target.value)); }}
+                                        onChange={(event) => {
+                                            setSubject(event.target.value);
+                                            setInitialContent(getDefaultComplaintContent(event.target.value));
+                                            setReference("");
+                                            setOrderIssueType("");
+                                            setOrderIssueItem("");
+                                            setOrderIssueExpected("");
+                                            setOrderIssueActual("");
+                                        }}
                                         disabled={isSubmitting}
                                         required
                                     >
@@ -917,10 +963,73 @@ export default function MemberComplaintWidget() {
                                     </select>
                                 </div>
 
+                                {isOrderSupportForm && (
+                                    <section className="member-complaint-order-issue">
+                                        <div className="member-complaint-section-heading">
+                                            <span className="member-complaint-eyebrow">ORDER ISSUE DETAILS</span>
+                                            <h3>{isOrderReceivingIssue ? "Bạn gặp vấn đề gì khi nhận hàng?" : "Thông tin nào trên đơn hàng chưa chính xác?"}</h3>
+                                            <p>{isOrderReceivingIssue
+                                                ? "Chọn đúng đơn đã được ghi nhận giao thành công, sau đó cho chúng tôi biết tình trạng thực tế."
+                                                : "Chọn đơn hàng và chỉ rõ trường thông tin sai để Admin đối chiếu với dữ liệu đặt hàng."}</p>
+                                        </div>
+                                        <div className="member-complaint-form-field">
+                                            <label htmlFor="member-order-issue-reference">Đơn hàng cần hỗ trợ</label>
+                                            <select id="member-order-issue-reference" value={reference} onChange={(event) => setReference(event.target.value)} disabled={isSubmitting || referencesLoading} required>
+                                                <option value="">{referencesLoading ? "Đang tải đơn hàng..." : "Chọn đơn hàng"}</option>
+                                                {referenceOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                                            </select>
+                                            <span className="member-complaint-field-hint">
+                                                {isOrderReceivingIssue ? "Chỉ hiển thị đơn hàng có trạng thái Đã giao." : "Chọn đơn hàng có thông tin cần kiểm tra hoặc điều chỉnh."}
+                                            </span>
+                                        </div>
+                                        {selectedReference && (
+                                            <div className="member-complaint-order-current">
+                                                <div className="member-complaint-order-current-heading">
+                                                    <strong>{selectedReference.orderNumber}</strong>
+                                                    <span className={`member-complaint-order-status ${selectedReference.statusCode === "DELIVERED" ? "is-delivered" : ""}`}>{selectedReference.status}</span>
+                                                </div>
+                                                <p>{selectedReference.itemsSummary || "Không có thông tin sản phẩm."}</p>
+                                                <div className="member-complaint-order-meta">
+                                                    <span>Giá trị: {Number(selectedReference.totalAmount ?? selectedReference.amount ?? 0).toLocaleString("vi-VN")} VNĐ</span>
+                                                    <span>Ngày đặt: {selectedReference.occurredAt ? formatDate(selectedReference.occurredAt) : "—"}</span>
+                                                </div>
+                                            </div>
+                                        )}
+                                        <div className="member-complaint-form-field">
+                                            <label htmlFor="member-order-issue-type">{isOrderReceivingIssue ? "Tình trạng gặp phải" : "Trường thông tin bị sai"}</label>
+                                            <select id="member-order-issue-type" value={orderIssueType} onChange={(event) => setOrderIssueType(event.target.value)} required>
+                                                <option value="">Chọn vấn đề cụ thể</option>
+                                                {(isOrderReceivingIssue
+                                                    ? ["Chưa nhận được hàng dù hệ thống báo đã giao", "Đã nhận nhưng thiếu sản phẩm", "Nhận nhầm sản phẩm / sai phân loại", "Sản phẩm bị hư hỏng khi nhận", "Kiện hàng có dấu hiệu bị mở / thất lạc phụ kiện", "Khác"]
+                                                    : ["Tên người nhận", "Số điện thoại nhận hàng", "Địa chỉ giao hàng", "Sản phẩm / phân loại / số lượng", "Giá trị đơn hàng / phí vận chuyển", "Phương thức thanh toán", "Khác"]
+                                                ).map((item) => <option key={item} value={item}>{item}</option>)}
+                                            </select>
+                                        </div>
+                                        {isOrderReceivingIssue && (
+                                            <div className="member-complaint-form-field">
+                                                <label htmlFor="member-order-issue-item">Sản phẩm liên quan (nếu có)</label>
+                                                <input id="member-order-issue-item" value={orderIssueItem} onChange={(event) => setOrderIssueItem(event.target.value)} maxLength={250} placeholder="Tên sản phẩm / phân loại gặp vấn đề" />
+                                            </div>
+                                        )}
+                                        {isOrderInformationIssue && (
+                                            <div className="member-complaint-order-issue-grid">
+                                                <div className="member-complaint-form-field">
+                                                    <label htmlFor="member-order-issue-expected">Thông tin đang hiển thị</label>
+                                                    <input id="member-order-issue-expected" value={orderIssueExpected} onChange={(event) => setOrderIssueExpected(event.target.value)} maxLength={500} placeholder="Ví dụ: Số điện thoại 09xxxx..." required />
+                                                </div>
+                                                <div className="member-complaint-form-field">
+                                                    <label htmlFor="member-order-issue-actual">Thông tin chính xác</label>
+                                                    <input id="member-order-issue-actual" value={orderIssueActual} onChange={(event) => setOrderIssueActual(event.target.value)} maxLength={500} placeholder="Nhập thông tin cần đối chiếu" required />
+                                                </div>
+                                            </div>
+                                        )}
+                                    </section>
+                                )}
+
                                 <div className="member-complaint-context-card">
                                     <strong>Thông tin nghiệp vụ liên quan</strong>
                                     <p>Chọn giao dịch hoặc hồ sơ liên quan để hệ thống tự hiển thị thông tin dễ nhận biết. Bạn không cần nhập mã nội bộ.</p>
-                                    <div className="member-complaint-form-field">
+                                    {!isOrderSupportForm && <div className="member-complaint-form-field">
                                         <label htmlFor="member-complaint-reference">
                                             {category === "ORDER" ? "Đơn hàng liên quan (nếu có)" :
                                              category === "PAYMENT" ? "Lệnh thanh toán / nạp tiền (nếu có)" :
@@ -958,7 +1067,7 @@ export default function MemberComplaintWidget() {
                                                 ? "Danh sách chỉ hiển thị dữ liệu thuộc tài khoản của bạn."
                                                 : "Không tìm thấy giao dịch liên quan trong danh mục này; bạn vẫn có thể gửi yêu cầu và mô tả chi tiết."}
                                         </span>
-                                    </div>
+                                    </div>}
                                     {category === "RETURN" && !referencesLoading && referenceOptions.length === 0 && (
                                         <div className="member-complaint-self-service-note">
                                             <strong>Đổi trả được thực hiện trong tài khoản thành viên</strong>
