@@ -1187,6 +1187,22 @@ function AdminMemberSupportPage() {
             )}
           </div>
 
+          {selectedComplaint?.details && Object.values(selectedComplaint.details).some(Boolean) && (
+            <section className="admin-support-complaint-context">
+              <div className="admin-support-complaint-context-heading">
+                <span>HỒ SƠ NGHIỆP VỤ</span>
+                <strong>Thông tin Member cung cấp</strong>
+              </div>
+              <dl>
+                {selectedComplaint.details.reference && <div><dt>Mã tham chiếu</dt><dd>{selectedComplaint.details.reference}</dd></div>}
+                {selectedComplaint.details.amount && <div><dt>Số tiền liên quan</dt><dd>{selectedComplaint.details.amount} VNĐ</dd></div>}
+                {selectedComplaint.details.occurredAt && <div><dt>Thời điểm phát sinh</dt><dd>{new Date(selectedComplaint.details.occurredAt).toLocaleString("vi-VN")}</dd></div>}
+                {selectedComplaint.details.requestedResolution && <div><dt>Mong muốn hỗ trợ</dt><dd>{selectedComplaint.details.requestedResolution}</dd></div>}
+                {selectedComplaint.details.description && <div><dt>Mô tả ban đầu</dt><dd>{selectedComplaint.details.description}</dd></div>}
+              </dl>
+            </section>
+          )}
+
           {selectedComplaint && (
             <div className="admin-support-assignment">
               <div className="admin-support-assignment-header">
