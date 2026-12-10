@@ -439,6 +439,24 @@ export class FinancialAdjustmentService {
             throw new Error("ADJUSTMENT_ALREADY_PROCESSED");
           }
 
+          const now = new Date();
+
+          if (now.getTime() >= adjustment.expiresAt.getTime()) {
+            await tx.financialAdjustment.updateMany({
+              where: {
+                id: adjustment.id,
+                status: FinancialAdjustmentStatus.PENDING,
+              },
+              data: {
+                status: FinancialAdjustmentStatus.EXPIRED,
+              },
+            });
+
+            return {
+              expired: true as const,
+            };
+          }
+
           const complaintLink = await tx.complaintHistory.findFirst({
             where: {
               action: "WALLET_ADJUSTMENT_CREATED",
@@ -470,24 +488,6 @@ export class FinancialAdjustmentService {
             if (linkedComplaint.assignments.length === 0) {
               throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
             }
-          }
-
-          const now = new Date();
-
-          if (now.getTime() >= adjustment.expiresAt.getTime()) {
-            await tx.financialAdjustment.updateMany({
-              where: {
-                id: adjustment.id,
-                status: FinancialAdjustmentStatus.PENDING,
-              },
-              data: {
-                status: FinancialAdjustmentStatus.EXPIRED,
-              },
-            });
-
-            return {
-              expired: true as const,
-            };
           }
 
           // Claim the ticket inside this transaction. If a later step fails,
