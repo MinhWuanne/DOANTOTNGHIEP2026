@@ -3027,7 +3027,7 @@ export class ComplaintService {
                     }
                 }
 
-                if (complaint.category === "ORDER") {
+                if (complaint.category === "ORDER" && normalizedOrderResolution?.executionStatus !== "COMPLETED") {
                     const latestResolution = await tx.complaintHistory.findFirst({
                         where: { complaintId: ticketId, action: "ORDER_RESOLUTION_RECORDED" },
                         orderBy: { createdAt: "desc" },
