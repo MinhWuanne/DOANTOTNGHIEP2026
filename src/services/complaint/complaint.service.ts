@@ -866,6 +866,31 @@ export class ComplaintService {
             }
         }
 
+        if (complaint.category === "COMMISSION" && !reference) {
+            const createdCommission = await prisma.complaintHistory.findFirst({
+                where: { complaintId: id, action: "COMMISSION_CREATED_FROM_COMPLAINT" },
+                orderBy: { createdAt: "desc" },
+                select: { newValue: true },
+            });
+            if (createdCommission?.newValue) {
+                try {
+                    const createdData = JSON.parse(createdCommission.newValue) as { commissionId?: string };
+                    if (createdData.commissionId) {
+                        return {
+                            ...complaint,
+                            details: {
+                                ...details,
+                                reference: createdData.commissionId,
+                                referenceLabel: "Hoa hồng vừa được ghi nhận",
+                            },
+                        };
+                    }
+                } catch {
+                    // Keep the original complaint details if legacy history is malformed.
+                }
+            }
+        }
+
         return complaint;
     }
 
