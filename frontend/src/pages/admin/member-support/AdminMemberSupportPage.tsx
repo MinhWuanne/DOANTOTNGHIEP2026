@@ -1971,7 +1971,7 @@ function AdminMemberSupportPage() {
               </section>
               {selectedComplaint.details && Object.values(selectedComplaint.details).some(Boolean) ? (
                 <section className="admin-support-processing-data">
-                  <h3>Dữ liệu nghiệp vụ từ hệ thống</h3>
+                  <h3>Thông tin Member cung cấp</h3>
                   <dl>
                     {selectedComplaint.details.referenceLabel && <div><dt>Đối tượng tham chiếu</dt><dd>{selectedComplaint.details.referenceLabel}</dd></div>}
                     {selectedComplaint.details.referenceCode && <div><dt>Mã / nội dung giao dịch</dt><dd>{selectedComplaint.details.referenceCode}</dd></div>}
@@ -1982,7 +1982,7 @@ function AdminMemberSupportPage() {
                   </dl>
                 </section>
               ) : (
-                <div className="admin-support-processing-empty">Phiếu chưa có dữ liệu tham chiếu nghiệp vụ. Có thể kiểm tra thông tin qua nội dung trao đổi bên dưới.</div>
+                <div className="admin-support-processing-empty">Phiếu chưa có dữ liệu tham chiếu được đính kèm.</div>
               )}
 {selectedComplaint?.category === "PAYMENT" && selectedComplaint.subject === "Kiểm tra nạp tiền" && selectedComplaint.details?.reference && !isComplaintClosed && (
             <section className="admin-support-topup-review">
