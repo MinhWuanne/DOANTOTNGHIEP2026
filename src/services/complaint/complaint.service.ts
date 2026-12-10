@@ -246,6 +246,10 @@ export class ComplaintService {
                 .filter(([, value]) => value.length > 0),
         );
 
+        if (input.category === "REF") {
+            throw new Error("COMPLAINT_REFERRAL_COMPLAINT_DISABLED");
+        }
+
         const subjectCatalog: Record<string, string[]> = {
             ORDER: ["Theo dõi tiến trình đơn hàng", "Vấn đề khi nhận hàng", "Sai sót thông tin đơn hàng"],
             PAYMENT: ["Kiểm tra nạp tiền", "Đã thanh toán nhưng đơn hàng chưa cập nhật", "Bị trừ tiền nhưng giao dịch chưa được ghi nhận"],
@@ -254,7 +258,7 @@ export class ComplaintService {
             COMMISSION: ["Hoa hồng chưa được ghi nhận", "Hoa hồng chưa được thanh toán", "Số tiền hoa hồng không chính xác"],
             WITHDRAWAL: ["Kiểm tra tình trạng rút tiền", "Đã rút tiền nhưng chưa nhận được tiền", "Lệnh rút tiền bị từ chối"],
             ACCOUNT: ["Không thể đăng nhập", "Tài khoản bị khóa hoặc hạn chế", "Cập nhật thông tin tài khoản"],
-            REF: ["Quyền lợi giới thiệu của tôi chưa được ghi nhận", "Khoản thưởng giới thiệu của tôi chưa chính xác", "Kiểm tra điều kiện nhận quyền lợi giới thiệu"],
+            REF: [],
             FEEDBACK: ["Góp ý trải nghiệm mua sắm", "Góp ý chất lượng sản phẩm", "Góp ý dịch vụ chăm sóc khách hàng"],
             OTHER: ["Cần tư vấn thêm", "Lỗi khi sử dụng hệ thống", "Vấn đề chưa được phân loại"],
         };
