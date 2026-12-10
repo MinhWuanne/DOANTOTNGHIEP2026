@@ -3561,3 +3561,37 @@
 @media(max-width:900px){.member-address-list{grid-template-columns:1fr}.member-profile-hero{padding:24px}.member-profile-card{padding:24px}}
 @media(max-width:680px){.member-profile-hero{align-items:flex-start;flex-wrap:wrap;gap:14px;padding:21px}.member-profile-avatar{flex-basis:58px;width:58px;height:58px;font-size:21px}.member-profile-hero-copy h3{font-size:22px}.member-profile-hero-status{width:100%;margin-left:72px}.member-profile-card{padding:20px}.member-profile-form,.member-address-form{grid-template-columns:1fr;gap:17px}.member-profile-actions,.member-address-actions{grid-column:1}.member-address-field-full,.member-address-default-option{grid-column:1}.member-address-summary{align-items:flex-start;flex-direction:column}.member-address-summary>p{text-align:left}.member-address-card{padding:20px}.member-orders-heading{align-items:flex-start}.member-orders-count{padding-top:5px}.member-order-search{align-items:stretch;flex-direction:column;gap:7px}.member-order-card{padding:18px}.member-order-card-top{gap:13px;flex-direction:column}.member-order-badges{justify-content:flex-start}.member-order-product{grid-template-columns:52px minmax(0,1fr) auto;gap:11px}.member-order-product-mark{width:52px;height:60px}.member-order-detail-panel{padding:15px}.member-order-card-bottom{align-items:flex-start;flex-direction:column;gap:15px}.member-order-card-bottom>button{width:100%}}
 @media(max-width:420px){.member-profile-hero-status{margin-left:0}.member-orders-count strong{font-size:29px}.member-order-identity h3{font-size:18px}.member-order-product>strong{font-size:10px}.member-address-card-actions{gap:13px}}
+
+
+
+/* ICONDENIM PREMIUM — REFERRAL EXPERIENCE */
+.member-referral-page{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:18px 20px;align-items:stretch}
+.member-referral-heading{grid-column:1/-1;padding-bottom:22px;border-bottom:1px solid #deddd5}
+.member-referral-heading h2{margin:8px 0 9px;color:#202724;font-family:Georgia,'Times New Roman',serif;font-size:clamp(31px,3.5vw,43px);font-weight:500;letter-spacing:-1.2px}
+.member-referral-heading>p:last-child{max-width:600px;font-size:12px;line-height:1.8}
+.member-referral-code-card,.member-referral-link-card,.member-referral-stat-card{min-width:0;padding:24px;border:1px solid #e5e3da;border-radius:2px;box-shadow:0 8px 24px rgba(31,37,33,.025)}
+.member-referral-code-card{display:flex;flex-direction:column;justify-content:space-between;min-height:230px;padding:26px;background:#263536;border-color:#263536}
+.member-referral-card-top{margin-bottom:22px}
+.member-referral-code-card .member-referral-label{color:#c7d0ca;font-size:9px;letter-spacing:.15em}
+.member-referral-card-top h3{font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,3.2vw,39px);font-weight:500;letter-spacing:.07em}
+.member-referral-code-icon{width:46px;height:46px;border:1px solid rgba(255,255,255,.25);border-radius:50%;font-size:22px}
+.member-referral-primary-button{align-self:flex-start;min-height:42px;padding:10px 17px;color:#263536;background:#f7f6f2;border:1px solid #f7f6f2;border-radius:2px;font-size:10px;letter-spacing:.045em;text-transform:uppercase}
+.member-referral-primary-button:hover{background:#e4e7e1}
+.member-referral-feedback{font-size:11px}
+.member-referral-link-card{display:flex;flex-direction:column;justify-content:center;gap:19px;background:#fff}
+.member-referral-label{font-size:9px;letter-spacing:.14em}
+.member-referral-description{font-size:11px}
+.member-referral-link-field{gap:8px}
+.member-referral-link-field input{min-height:45px;padding:11px 12px;background:#f8f7f3;border-color:#e5e3da;border-radius:2px;font-size:10px}
+.member-referral-secondary-button{min-height:45px;padding:10px 14px;border:1px solid #263536;border-radius:2px;color:#fff;background:#263536;font-size:10px;letter-spacing:.035em}
+.member-referral-secondary-button:hover:not(:disabled){color:#263536;background:#fff;border-color:#263536}
+.member-referral-stats{grid-column:1/-1;gap:15px;margin-top:3px}
+.member-referral-section-heading{padding-bottom:14px;border-bottom:1px solid #e7e5dd}
+.member-referral-section-heading h3{font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:500;letter-spacing:-.5px}
+.member-referral-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.member-referral-stat-card{gap:13px;padding:20px;background:#fff;border-radius:2px}
+.member-referral-stat-icon{width:38px;height:38px;border-radius:50%;color:#34494c;background:#eef0eb;font-size:18px}
+.member-referral-stat-card p{min-height:36px;font-size:10px}
+.member-referral-stat-card strong{font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:500}
+@media(max-width:900px){.member-referral-page{grid-template-columns:1fr}.member-referral-heading,.member-referral-stats{grid-column:1/-1}.member-referral-code-card,.member-referral-link-card{min-height:0}}
+@media(max-width:600px){.member-referral-code-card,.member-referral-link-card,.member-referral-stat-card{padding:19px}.member-referral-link-field{flex-direction:column}.member-referral-secondary-button{width:100%}.member-referral-stats-grid{grid-template-columns:1fr}.member-referral-stat-card{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;column-gap:13px;row-gap:5px}.member-referral-stat-icon{grid-row:span 2}.member-referral-stat-card p{min-height:0}}
