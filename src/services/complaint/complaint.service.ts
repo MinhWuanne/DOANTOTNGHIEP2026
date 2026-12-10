@@ -544,7 +544,10 @@ export class ComplaintService {
         const search = input.search?.trim();
 
         const where = {
-            assignments: { some: { adminId: BigInt(input.adminId) } },
+            OR: [
+                { assignments: { some: { adminId: BigInt(input.adminId) } } },
+                { assignments: { none: {} } },
+            ],
             ...(input.status
                 ? { status: input.status as ComplaintStatus }
                 : {}),
@@ -604,7 +607,13 @@ export class ComplaintService {
         const id = BigInt(complaintId);
 
         const complaint = await prisma.complaint.findFirst({
-            where: { id, assignments: { some: { adminId: BigInt(adminId) } } },
+            where: {
+                id,
+                OR: [
+                    { assignments: { some: { adminId: BigInt(adminId) } } },
+                    { assignments: { none: {} } },
+                ],
+            },
             select: {
                 id: true,
                 ticketCode: true,
@@ -749,7 +758,9 @@ export class ComplaintService {
                 throw new Error("COMPLAINT_ALREADY_CLOSED");
             }
 
-            if (!complaint.assignments.some((assignment) => assignment.adminId === actorId)) {
+            if (complaint.assignments.length === 0) {
+                if (targetAdminId !== actorId) throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
+            } else if (!complaint.assignments.some((assignment) => assignment.adminId === actorId)) {
                 throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
             }
 
@@ -885,7 +896,7 @@ export class ComplaintService {
             if (!complaint.assignments.some((item) => item.adminId === targetId)) {
                 throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
             }
-            if (complaint.assignments.length <= 1) {
+            if (complaint.assignments.length <= 1 && targetId !== actorId) {
                 throw new Error("COMPLAINT_LAST_ASSIGNEE_REQUIRED");
             }
 
@@ -897,7 +908,7 @@ export class ComplaintService {
                     complaintId: ticketId,
                     actorType: ComplaintActorType.ADMIN,
                     actorAdminId: actorId,
-                    action: "UNASSIGNED",
+                    action: targetId === actorId ? "ADMIN_LEFT" : "UNASSIGNED",
                     oldValue: JSON.stringify({ adminId: targetId.toString() }),
                     newValue: JSON.stringify({
                         adminIds: complaint.assignments
