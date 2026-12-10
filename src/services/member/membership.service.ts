@@ -101,19 +101,17 @@ export async function getMemberMembership(accountId: string | number) {
 
   const currentTier = previousMetrics.tier;
   const achievedTier = currentMetrics.tier;
-  const currentTierIndex = MEMBERSHIP_TIERS.findIndex((tier) => tier.key === currentTier);
-  const projectedTierIndex = MEMBERSHIP_TIERS.findIndex((tier) => tier.key === achievedTier);
-
-  // If the current-quarter projection is below the active tier, show the
-  // active tier's maintenance target. Otherwise, show the next tier above
-  // the projected result. Diamond remains the maintenance target at the top.
-  const nextTierToReach = projectedTierIndex > currentTierIndex
-    ? MEMBERSHIP_TIERS[currentTierIndex === -1 ? MEMBERSHIP_TIERS.length - 1 : currentTierIndex]
-    : projectedTierIndex === -1
-      ? MEMBERSHIP_TIERS[MEMBERSHIP_TIERS.length - 1]
-      : projectedTierIndex === 0
-        ? MEMBERSHIP_TIERS[0]
-        : MEMBERSHIP_TIERS[projectedTierIndex - 1];
+  const tierRank = (tier: TierKey) => tier === "MEMBER"
+    ? 0
+    : MEMBERSHIP_TIERS.length - MEMBERSHIP_TIERS.findIndex((item) => item.key === tier);
+  const currentTierRank = tierRank(currentTier);
+  const projectedTierRank = tierRank(achievedTier);
+  const targetTierRank = projectedTierRank < currentTierRank
+    ? currentTierRank
+    : Math.min(MEMBERSHIP_TIERS.length, projectedTierRank + 1);
+  const nextTierToReach = targetTierRank === 0
+    ? null
+    : MEMBERSHIP_TIERS.find((tier) => tierRank(tier.key) === targetTierRank) ?? null;
 
   return {
     currentTier,
