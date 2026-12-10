@@ -100,6 +100,24 @@ export async function getAdminCommissions(
   return data.data;
 }
 
+export async function getAdminCommissionById(
+  accessToken: string,
+  commissionId: string,
+): Promise<AdminCommission> {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/commissions/${encodeURIComponent(commissionId)}`,
+    {
+      method: "GET",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
+  if (!response.ok) {
+    throw new Error(await getErrorMessage(response, "ADMIN_COMMISSION_DETAIL_FAILED"));
+  }
+  const data = await response.json();
+  return data.data;
+}
+
 
 async function runAdminCommissionAction(
   accessToken: string,
