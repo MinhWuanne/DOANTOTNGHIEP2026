@@ -1194,10 +1194,10 @@ function AdminMemberSupportPage() {
               <div className="admin-support-business-actions-heading">
                 <span>NGUYÊN TẮC XỬ LÝ</span>
                 <strong>Xác minh trước, chỉ can thiệp khi có sai lệch</strong>
-                <small>Chat hỗ trợ dùng để trao đổi, hướng dẫn và ghi nhận kết quả xác minh. Không thực hiện điều chỉnh số dư, hoàn tiền, duyệt giao dịch hoặc thay đổi trạng thái nghiệp vụ trực tiếp tại đây.</small>
+                <small>Chat hỗ trợ dùng để trao đổi và xác minh. Riêng khiếu nại nạp tiền có khu vực đối soát riêng; các thao tác hoàn tiền, đổi trả, rút tiền và điều chỉnh ví khác vẫn thực hiện tại phân hệ nghiệp vụ tương ứng.</small>
               </div>
               <p className="admin-support-business-action-note">
-                Nếu Member có thể tự thao tác bằng chức năng hiện có, hãy hướng dẫn đến đúng phân hệ. Chỉ chuyển sang quy trình nghiệp vụ chuyên trách khi dữ liệu đối chiếu xác nhận có vấn đề cần Admin can thiệp.
+                Nếu Member có thể tự thao tác bằng chức năng hiện có, hãy hướng dẫn đến đúng phân hệ. Mọi vấn đề đều do Admin xử lý; Admin có thể phối hợp hoặc bàn giao ticket cho Admin khác mà không chuyển sang phòng ban riêng.
               </p>
             </section>
           )}
@@ -1247,7 +1247,7 @@ function AdminMemberSupportPage() {
                       ))}
                   </select>
                   {topUpTransactionsLoading && <small>Đang tải giao dịch ngân hàng...</small>}
-                  {!topUpTransactionsLoading && pendingTopUpTransactions.filter((transaction) => transaction.description?.trim() === selectedComplaint.details?.referenceCode).length === 0 && (
+                  {!topUpTransactionsLoading && pendingTopUpTransactions.filter((transaction) => Boolean(selectedComplaint.details?.referenceCode) && transaction.description?.trim() === selectedComplaint.details.referenceCode).length === 0 && (
                     <small>Chưa tìm thấy giao dịch chưa đối soát có nội dung chuyển khoản trùng khớp. Không thể cộng tiền nếu chưa xác minh được giao dịch thực tế.</small>
                   )}
                   <textarea
