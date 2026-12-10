@@ -1257,7 +1257,7 @@ function AdminMemberSupportPage() {
                   >
                     <span className="admin-support-history-icon">✓</span>
                     <span>
-                      <strong>Phiếu đã hoàn thành</strong>
+                      <strong>{selectedComplaint.status === "RESOLVED" ? "Phiếu đã hoàn thành" : "Phiếu đã đóng"}</strong>
                       <small>{conversationMessages.length} tin nhắn được lưu riêng trong hồ sơ {selectedComplaint.ticketCode}. Nhấn để xem lại.</small>
                     </span>
                     <span aria-hidden="true">＋</span>
