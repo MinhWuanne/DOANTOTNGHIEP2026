@@ -211,6 +211,7 @@ function AdminMemberSupportPage() {
   const [assignmentLoading, setAssignmentLoading] = useState(false);
   const [assignmentError, setAssignmentError] = useState("");
   const [assignmentSuccess, setAssignmentSuccess] = useState("");
+  const currentAdminId = getAdminIdFromAccessToken(getAccessToken("ADMIN"));
 
   const [messageContent, setMessageContent] = useState("");
   const [messageType, setMessageType] =
@@ -413,10 +414,6 @@ function AdminMemberSupportPage() {
 
   async function handleUnassignAdmin(adminId: string) {
     if (!selectedComplaintId || !selectedComplaint) return;
-    if (selectedComplaint.assignments.length <= 1) {
-      setAssignmentError("Phiếu phải luôn có ít nhất một Admin phụ trách.");
-      return;
-    }
     const accessToken = getAccessToken("ADMIN");
     if (!accessToken) {
       setAssignmentError("Phiên đăng nhập không hợp lệ.");
@@ -429,7 +426,7 @@ function AdminMemberSupportPage() {
       await unassignAdminFromComplaint(accessToken, selectedComplaintId, adminId);
       await loadComplaintDetail(selectedComplaintId);
       await loadComplaints();
-      setAssignmentSuccess("Đã gỡ phân công Admin.");
+      setAssignmentSuccess(adminId === currentAdminId ? "Bạn đã rời hội thoại. Phiếu vẫn được lưu và có thể được Admin khác tiếp nhận." : "Đã gỡ phân công Admin.");
     } catch (err) {
       setAssignmentError(err instanceof Error ? err.message : "Không thể gỡ phân công.");
     } finally {
@@ -1347,14 +1344,14 @@ function AdminMemberSupportPage() {
                             minute: "2-digit",
                           },
                         )}
-                        {!isComplaintClosed && selectedComplaint.assignments.length > 1 && (
+                        {!isComplaintClosed && (assignment.adminId === currentAdminId || selectedComplaint.assignments.length > 1) && (
                           <button
                             type="button"
                             onClick={() => void handleUnassignAdmin(assignment.adminId)}
                             disabled={assignmentLoading}
-                            aria-label={`Gỡ Admin #${assignment.adminId}`}
+                            aria-label={assignment.adminId === currentAdminId ? "Rời hội thoại" : `Gỡ Admin #${assignment.adminId}`}
                           >
-                            Gỡ
+                            {assignment.adminId === currentAdminId ? "Rời hỗ trợ" : "Gỡ"}
                           </button>
                         )}
                       </span>
@@ -1381,9 +1378,8 @@ function AdminMemberSupportPage() {
                         .filter(
                           (admin) =>
                             !selectedComplaint.assignments.some(
-                              (assignment) =>
-                                assignment.adminId === String(admin.id),
-                            ),
+                              (assignment) => assignment.adminId === String(admin.id),
+                            ) && (selectedComplaint.assignments.length > 0 || String(admin.id) === currentAdminId),
                         )
                         .map((admin) => (
                           <option
@@ -1402,7 +1398,7 @@ function AdminMemberSupportPage() {
                     >
                       {assignmentLoading
                         ? "Đang phân công..."
-                        : "Phân công"}
+                        : selectedComplaint.assignments.length === 0 ? "Nhận phụ trách" : "Phân công"}
                     </button>
                   </div>
                 )}
