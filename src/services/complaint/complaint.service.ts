@@ -251,6 +251,7 @@ export class ComplaintService {
             "orderNumber", "orderStatusCode", "orderPaymentStatus", "orderPaymentMethod",
             "orderCreatedAt", "orderProcessingAt", "orderShippingAt", "orderShippedAt",
             "orderDeliveredAt", "orderEstimatedDeliveryAt", "orderItemsSummary",
+            "orderIssueType", "orderIssueItem", "orderIssueExpected", "orderIssueActual",
         ];
         const details = Object.fromEntries(
             Object.entries(input.details ?? {})
@@ -297,7 +298,7 @@ export class ComplaintService {
         }
 
         const accountId = BigInt(input.accountId);
-        const referenceRequired = input.category === "RETURN" || (input.category === "ORDER" && (subject === "Theo dõi tiến trình đơn hàng" || subject === "Vấn đề khi nhận hàng")) || (input.category === "PAYMENT" && (subject === "Kiểm tra nạp tiền" || subject === "Đã thanh toán nhưng đơn hàng chưa cập nhật"));
+        const referenceRequired = input.category === "RETURN" || (input.category === "ORDER" && (subject === "Theo dõi tiến trình đơn hàng" || subject === "Vấn đề khi nhận hàng" || subject === "Sai sót thông tin đơn hàng")) || (input.category === "PAYMENT" && (subject === "Kiểm tra nạp tiền" || subject === "Đã thanh toán nhưng đơn hàng chưa cập nhật"));
         if (referenceRequired && !details.reference) throw new Error(input.category === "RETURN" ? "COMPLAINT_RETURN_REFERENCE_REQUIRED" : "COMPLAINT_REFERENCE_REQUIRED");
         if (details.reference) {
             await this.validateMemberReference(accountId, input.platform, input.category, details.reference, subject);
