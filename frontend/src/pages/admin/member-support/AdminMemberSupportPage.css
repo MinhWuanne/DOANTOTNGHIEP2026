@@ -2764,3 +2764,59 @@
 .admin-support-order-data h3 {
   color: #2f4e6b;
 }
+
+
+.admin-support-sidebar-order {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #e0e8f0;
+  border-radius: 13px;
+  background: #f8fafc;
+}
+.admin-support-sidebar-order-heading {
+  display: grid;
+  gap: 4px;
+}
+.admin-support-sidebar-order-heading span {
+  color: #8190a0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.admin-support-sidebar-order-heading strong {
+  color: #2e4863;
+  font-size: 13px;
+}
+.admin-support-sidebar-order-status {
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #eaf1f8;
+  color: #34536f;
+  font-size: 11px;
+  font-weight: 700;
+}
+.admin-support-sidebar-order > p {
+  margin: 0;
+  color: #667587;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.admin-support-sidebar-order-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 7px;
+  border-top: 1px solid #e8edf2;
+  font-size: 10px;
+}
+.admin-support-sidebar-order-row span {
+  color: #84909d;
+}
+.admin-support-sidebar-order-row strong {
+  color: #40546a;
+  text-align: right;
+}
