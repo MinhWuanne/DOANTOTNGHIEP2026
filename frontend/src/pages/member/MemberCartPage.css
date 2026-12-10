@@ -1030,7 +1030,7 @@
     font-weight: 700;
 }
 
-.member-cart-recommendation-info > button {
+.member-cart-recommendation-choose {
     width: 100%;
     min-height: 34px;
     margin-top: 2px;
@@ -1045,7 +1045,7 @@
     cursor: pointer;
 }
 
-.member-cart-recommendation-info > button:disabled {
+.member-cart-recommendation-choose:disabled {
     opacity: .45;
     cursor: not-allowed;
 }
