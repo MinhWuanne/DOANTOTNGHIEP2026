@@ -760,20 +760,11 @@ function AdminMemberSupportPage() {
     try {
       setAccountActionLoading(true);
       setAccountActionError("");
-      const result = await updateAdminComplaintAccountProfile(accessToken, selectedComplaint.id, {
+      await updateAdminComplaintAccountProfile(accessToken, selectedComplaint.id, {
         ...(accountFullName.trim() ? { fullName: accountFullName.trim() } : {}),
         ...(accountEmail.trim() ? { email: accountEmail.trim() } : {}),
         ...(accountPhone.trim() ? { phone: accountPhone.trim() } : {}),
       });
-      setSelectedComplaint((previous) => previous ? {
-        ...previous,
-        account: {
-          ...previous.account,
-          email: result.email,
-          phone: result.phone,
-          person: { fullName: result.fullName },
-        },
-      } : previous);
       await loadComplaintDetail(selectedComplaint.id);
       setStatusSuccess("Đã cập nhật thông tin hồ sơ tài khoản và lưu lịch sử.");
       await loadComplaints();
@@ -793,7 +784,7 @@ function AdminMemberSupportPage() {
     try {
       setAccountActionLoading(true);
       setAccountActionError("");
-      const result = await executeAdminComplaintAccountAction(accessToken, selectedComplaint.id, action);
+      await executeAdminComplaintAccountAction(accessToken, selectedComplaint.id, action);
       await loadComplaintDetail(selectedComplaint.id);
       await loadComplaints();
       setStatusSuccess(action === "LOCK" ? "Đã khóa tài khoản thành viên." : "Đã mở khóa tài khoản thành viên.");
