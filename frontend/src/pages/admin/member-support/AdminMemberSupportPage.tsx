@@ -1208,62 +1208,6 @@ function AdminMemberSupportPage() {
             )}
           </div>
 
-          {selectedComplaint && (
-            <section className="admin-support-complaint-workflow">
-              <div>
-                <span>PHÂN HỆ XỬ LÝ</span>
-                <strong>
-                  {({
-                    ORDER: "Quản lý đơn hàng",
-                    PAYMENT: "Đối soát thanh toán",
-                    RETURN: "Quản lý đổi trả",
-                    WALLET: "Quản lý ví",
-                    COMMISSION: "Quản lý hoa hồng",
-                    WITHDRAWAL: "Quản lý rút tiền",
-                    ACCOUNT: "Quản lý thành viên",
-                    REF: "Quản lý thành viên / giới thiệu",
-                    FEEDBACK: "Tiếp nhận góp ý",
-                    OTHER: "Trung tâm hỗ trợ",
-                  } as Record<string, string>)[selectedComplaint.category]}
-                </strong>
-                <small>Chuyển đến phân hệ nghiệp vụ hiện có để kiểm tra và thực hiện thao tác. Việc mở phân hệ không tự động thay đổi dữ liệu.</small>
-              </div>
-              <button type="button" onClick={() => setShowProcessingModal(true)}>
-                Mở phân hệ xử lý →
-              </button>
-            </section>
-          )}
-
-          {selectedComplaint && !isComplaintClosed && (
-            <section className="admin-support-business-actions admin-support-review-guidance">
-              <div className="admin-support-business-actions-heading">
-                <span>NGUYÊN TẮC XỬ LÝ</span>
-                <strong>Xác minh trước, chỉ can thiệp khi có sai lệch</strong>
-                <small>Chat hỗ trợ dùng để trao đổi và xác minh. Riêng khiếu nại nạp tiền có khu vực đối soát riêng; các thao tác hoàn tiền, đổi trả, rút tiền và điều chỉnh ví khác vẫn thực hiện tại phân hệ nghiệp vụ tương ứng.</small>
-              </div>
-              <p className="admin-support-business-action-note">
-                Nếu Member có thể tự thao tác bằng chức năng hiện có, hãy hướng dẫn đến đúng phân hệ. Mọi vấn đề đều do Admin xử lý; Admin có thể phối hợp hoặc bàn giao ticket cho Admin khác mà không chuyển sang phòng ban riêng.
-              </p>
-            </section>
-          )}
-
-          {selectedComplaint?.details && Object.values(selectedComplaint.details).some(Boolean) && (
-            <section className="admin-support-complaint-context">
-              <div className="admin-support-complaint-context-heading">
-                <span>HỒ SƠ NGHIỆP VỤ</span>
-                <strong>Thông tin Member cung cấp</strong>
-              </div>
-              <dl>
-                {selectedComplaint.details.referenceLabel && <div><dt>Giao dịch / hồ sơ</dt><dd>{selectedComplaint.details.referenceLabel}</dd></div>}
-                {selectedComplaint.details.referenceCode && <div><dt>Nội dung chuyển khoản</dt><dd>{selectedComplaint.details.referenceCode}</dd></div>}
-                {selectedComplaint.details.referenceStatus && <div><dt>Trạng thái hiện tại</dt><dd>{selectedComplaint.details.referenceStatus}</dd></div>}
-                {selectedComplaint.details.amount && <div><dt>Số tiền liên quan</dt><dd>{Number(selectedComplaint.details.amount).toLocaleString("vi-VN")} VNĐ</dd></div>}
-                {selectedComplaint.details.occurredAt && <div><dt>Thời gian phát sinh</dt><dd>{new Date(selectedComplaint.details.occurredAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</dd></div>}
-                {selectedComplaint.details.description && <div><dt>Nội dung ban đầu</dt><dd>{selectedComplaint.details.description}</dd></div>}
-              </dl>
-            </section>
-          )}
-
           {selectedComplaint && !isComplaintClosed && (
             <section className="admin-support-processing-launch">
               <div>
@@ -1282,7 +1226,11 @@ function AdminMemberSupportPage() {
               <div className="admin-support-assignment-header">
                 <strong>Người phụ trách</strong>
                 <span>
-                  {selectedComplaint.assignments.length} Admin đang tham gia
+                  {selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)
+                    ? "Bạn đang tiếp nhận phiếu"
+                    : selectedComplaint.assignments.length > 0
+                      ? "Đang có Admin khác xử lý"
+                      : "Chưa có người tiếp nhận"}
                 </span>
               </div>
 
@@ -1298,7 +1246,7 @@ function AdminMemberSupportPage() {
               </div>
 
               {!isComplaintClosed &&
-                (selectedComplaint.assignments.length < 2 || canRejoinSelectedComplaint || selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) && (
+                (selectedComplaint.assignments.length === 0 || canRejoinSelectedComplaint || selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) && (
                   <div className="admin-support-assignment-controls">
                     <select
                       value={selectedAdminId}
@@ -1309,48 +1257,31 @@ function AdminMemberSupportPage() {
                       }}
                       disabled={assignmentLoading}
                     >
-                      <option value="">Chọn Admin tiếp nhận</option>
-
+                      <option value="">{selectedComplaint.assignments.some((item) => item.adminId === currentAdminId) ? "Chọn Admin nhận bàn giao" : "Chọn Admin tiếp nhận"}</option>
                       {activeAdmins
                         .filter((admin) => {
-                          const adminId = String(admin.id);
-                          if (selectedComplaint.assignments.length === 0) return adminId === currentAdminId;
-                          if (canRejoinSelectedComplaint) return adminId === currentAdminId;
-                          const currentAdminAssigned = selectedComplaint.assignments.some((item) => item.adminId === currentAdminId);
-                          if (currentAdminAssigned) return !selectedComplaint.assignments.some((item) => item.adminId === adminId);
-                          return selectedComplaint.assignments.length < 2 && !selectedComplaint.assignments.some((item) => item.adminId === adminId);
+                          const id = String(admin.id);
+                          if (selectedComplaint.assignments.length === 0 || canRejoinSelectedComplaint) return id === currentAdminId;
+                          return !selectedComplaint.assignments.some((item) => item.adminId === id) && id !== currentAdminId;
                         })
-                        .map((admin) => (
-                          <option
-                            key={admin.id}
-                            value={String(admin.id)}
-                          >
-                            {admin.username} — {admin.email}
-                          </option>
-                        ))}
+                        .map((admin) => <option key={admin.id} value={String(admin.id)}>{admin.username} — {admin.email}</option>)}
                     </select>
-
-                    <button
-                      type="button"
-                      onClick={() => void handleAssignAdmin()}
-                      disabled={assignmentLoading || !selectedAdminId}
-                    >
-                      {assignmentLoading
-                        ? "Đang xử lý..."
-                        : canRejoinSelectedComplaint
-                          ? "Tham gia lại"
-                          : selectedComplaint.assignments.length === 0
-                            ? "Nhận phụ trách"
-                            : "Thêm Admin phối hợp"}
-                    </button>
-                    {selectedComplaint.assignments.some((item) => item.adminId === currentAdminId) && selectedComplaint.assignments.length > 0 && (
+                    {selectedComplaint.assignments.some((item) => item.adminId === currentAdminId) ? (
                       <button
                         type="button"
                         className="admin-support-transfer-button"
                         onClick={() => void handleTransferAdmin()}
                         disabled={assignmentLoading || !selectedAdminId}
                       >
-                        Bàn giao Admin khác
+                        {assignmentLoading ? "Đang bàn giao..." : "Bàn giao Admin khác"}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void handleAssignAdmin()}
+                        disabled={assignmentLoading || !selectedAdminId}
+                      >
+                        {assignmentLoading ? "Đang xử lý..." : canRejoinSelectedComplaint ? "Tham gia lại" : "Nhận phụ trách"}
                       </button>
                     )}
                   </div>
