@@ -2302,3 +2302,103 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+
+
+/* Compact history controls for long-running support tickets */
+.admin-support-history-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 560px);
+  margin: 4px auto 16px;
+  padding: 13px 15px;
+  border: 1px solid #dce4ed;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff 0%, #f7f9fc 100%);
+  color: #34465d;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgb(32 52 82 / 4%);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-support-history-toggle:hover {
+  transform: translateY(-1px);
+  border-color: #b9c9dc;
+  box-shadow: 0 7px 18px rgb(32 52 82 / 7%);
+}
+
+.admin-support-history-toggle > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-support-history-toggle strong {
+  color: #34465d;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-support-history-toggle small {
+  color: #8290a1;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.admin-support-history-toggle > span:last-child {
+  color: #71849a;
+  font-size: 18px;
+}
+
+.admin-support-history-icon {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: #eaf0f6;
+  color: #536d88;
+  font-size: 15px;
+}
+
+.admin-support-history-toggle.is-completed {
+  border-color: #d5e6da;
+  background: linear-gradient(135deg, #fff 0%, #f5faf6 100%);
+}
+
+.admin-support-history-toggle.is-completed .admin-support-history-icon {
+  background: #e5f2e9;
+  color: #39724f;
+}
+
+.admin-support-history-collapse {
+  display: block;
+  margin: 0 auto 13px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #627b96;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-support-history-collapse:hover {
+  background: #edf2f7;
+  color: #2f4b68;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-support-history-toggle {
+    transition: none;
+  }
+
+  .admin-support-history-toggle:hover {
+    transform: none;
+  }
+}
