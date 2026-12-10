@@ -394,17 +394,10 @@ export default function StorefrontHeader() {
 
                     <div className="home-mega-menu-quick-links">
                       <Link
-                        to="/products"
+                        to="/products?sale=true"
                         onClick={handleCategoryClick}
                       >
-                        Sản phẩm mới
-                      </Link>
-
-                      <Link
-                        to="/products"
-                        onClick={handleCategoryClick}
-                      >
-                        Bán chạy nhất
+                        Ưu đãi
                       </Link>
 
 
@@ -432,24 +425,16 @@ export default function StorefrontHeader() {
             </div>
 
             <Link
-              to="/products"
+              to="/products?sale=true"
               className="home-navigation-link"
               onClick={closeMenus}
             >
-              HÀNG MỚI
-            </Link>
-
-            <Link
-              to="/products"
-              className="home-navigation-link"
-              onClick={closeMenus}
-            >
-              HÀNG BÁN CHẠY
+              ƯU ĐÃI
             </Link>
 
 
             <span className="home-navigation-link home-coming-soon-item premium-membership-item" aria-label="Premium Membership, sắp ra mắt">
-              PREMIUM MEMBERSHIP
+              Premium Membership
               <span className="home-coming-soon-badge">COMING SOON</span>
             </span>
 
