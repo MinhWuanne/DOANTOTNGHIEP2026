@@ -99,3 +99,31 @@ export async function getAdminCommissions(
 
   return data.data;
 }
+
+
+async function runAdminCommissionAction(
+  accessToken: string,
+  commissionId: string,
+  action: "approve" | "pay",
+): Promise<AdminCommission> {
+  const response = await fetch(
+    `${API_BASE_URL}/commissions/${encodeURIComponent(commissionId)}/${action}`,
+    {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
+  if (!response.ok) {
+    throw new Error(await getErrorMessage(response, `COMMISSION_${action.toUpperCase()}_FAILED`));
+  }
+  const data = await response.json();
+  return data.data;
+}
+
+export async function approveAdminCommission(accessToken: string, commissionId: string) {
+  return runAdminCommissionAction(accessToken, commissionId, "approve");
+}
+
+export async function payAdminCommission(accessToken: string, commissionId: string) {
+  return runAdminCommissionAction(accessToken, commissionId, "pay");
+}
