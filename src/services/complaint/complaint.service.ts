@@ -2405,10 +2405,11 @@ export class ComplaintService {
             select: { id: true, status: true },
         });
         if (!withdrawal) throw new Error("COMPLAINT_WITHDRAWAL_NOT_FOUND");
-        let result;
-        if (action === "APPROVE") result = await withdrawalService.approveWithdrawal(withdrawal.id);
-        else if (action === "REJECT") result = await withdrawalService.rejectWithdrawal(withdrawal.id, note?.trim());
-        else result = await withdrawalService.completeWithdrawal(withdrawal.id);
+        const result = action === "APPROVE"
+            ? await withdrawalService.approveWithdrawal(withdrawal.id)
+            : action === "REJECT"
+                ? await withdrawalService.rejectWithdrawal(withdrawal.id, note?.trim())
+                : await withdrawalService.completeWithdrawal(withdrawal.id);
         await prisma.complaintHistory.create({
             data: {
                 complaintId: complaint.id,
