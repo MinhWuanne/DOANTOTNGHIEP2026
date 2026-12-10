@@ -2883,7 +2883,11 @@ export class ComplaintService {
                             where: { id: BigInt(complaint.accountId) },
                             select: { status: true },
                         });
-                        if (!account || account.status !== "ACTIVE") {
+                        const unlockAction = await tx.complaintHistory.findFirst({
+                            where: { complaintId: ticketId, action: "ACCOUNT_UNLOCKED_FROM_COMPLAINT" },
+                            select: { id: true },
+                        });
+                        if (!account || account.status !== "ACTIVE" || !unlockAction) {
                             throw new Error("COMPLAINT_ACCOUNT_ACCESS_NOT_RESTORED");
                         }
                     }
