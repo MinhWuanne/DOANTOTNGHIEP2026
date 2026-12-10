@@ -99,11 +99,10 @@ function handleAdminCommissionError(
 
   const statusCode = error.message === "INVALID_COMMISSION_ID" ? 400
     : error.message === "COMMISSION_NOT_FOUND" ? 404
+    : error.message === "ORDER_NOT_FOUND" ? 404
     : error.message === "COMMISSION_ORDER_NOT_DELIVERED" ? 409
     : error.message === "COMMISSION_ORDER_NOT_PAID" ? 409
-    : error.message === "COMMISSION_RETURN_REQUEST_PENDING" ? 409
     : error.message === "COMMISSION_REVIEW_LOCK_ACTIVE" ? 409
-    : error.message === "COMMISSION_RETURN_REQUEST_PENDING" ? 409
     : error.message === "INVALID_COMMISSION_STATUS_TRANSITION" ? 409
     : 500;
   return reply.code(statusCode).send({
