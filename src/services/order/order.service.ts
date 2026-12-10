@@ -460,6 +460,7 @@ export class OrderService {
         status: true,
         paymentMethod: true,
         platform: true,
+        commissionReviewUntil: true,
         items: {
           select: {
             variantId: true,
@@ -471,6 +472,13 @@ export class OrderService {
 
     if (!order) {
       throw new Error("ORDER_NOT_FOUND");
+    }
+
+    if (
+      order.commissionReviewUntil &&
+      order.commissionReviewUntil.getTime() > Date.now()
+    ) {
+      throw new Error("ORDER_COMMISSION_REVIEW_LOCKED");
     }
 
     const allowedTransitions: Record<
