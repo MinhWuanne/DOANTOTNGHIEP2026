@@ -198,18 +198,16 @@ export default function ProductDetailPage() {
   }, [parsedVariants, colorOptions.length, sizeOptions.length, selectedColor, selectedSize, product, selectedVariantId]);
 
   const images = useMemo(() => {
-    if (!product) {
-      return [];
-    }
-
-    return [...product.images].sort((a, b) => {
-      if (a.isPrimary !== b.isPrimary) {
-        return a.isPrimary ? -1 : 1;
-      }
-
+    if (!product) return [];
+    const sorted = [...product.images].sort((a, b) => {
+      if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
       return a.sortOrder - b.sortOrder;
     });
-  }, [product]);
+    const sharedImages = sorted.filter((image) => !getImageColor(image.url));
+    const colorImages = selectedColor ? sorted.filter((image) => getImageColor(image.url) === selectedColor) : [];
+    if (colorImages.length) return [...sharedImages, ...colorImages];
+    return sharedImages.length ? sharedImages : sorted;
+  }, [product, selectedColor]);
 
   const availableQuantity = selectedVariant
     ? getAvailableQuantity(selectedVariant)
@@ -473,25 +471,23 @@ export default function ProductDetailPage() {
                         <h2>Màu sắc</h2>
                         <span>{selectedColor || "Chọn màu"}</span>
                       </div>
-                      <div className="product-detail-variants">
-                        {colorOptions.map((color) => (
-                          <button key={color} type="button"
-                            className={`product-detail-variant ${selectedColor === color ? "is-selected" : ""}`}
-                            onClick={() => {
-                              const next = parsedVariants.find((item) => item.color === color &&
-                                (!sizeOptions.length || item.size === selectedSize)) ??
-                                parsedVariants.find((item) => item.color === color);
-                              setSelectedColor(color);
-                              if (next) {
-                                setSelectedSize(next.size);
-                                setSelectedVariantId(next.variant.id);
-                              }
-                              setSelectedImageIndex(0);
-                              setCartMessage("");
-                            }} aria-pressed={selectedColor === color}>
-                            <span>{color}</span>
-                          </button>
-                        ))}
+                      <div className="product-detail-color-swatches" role="group" aria-label="Chọn màu sản phẩm">
+                        {colorOptions.map((color) => {
+                          const colorHasStock = parsedVariants.some((item) => item.color === color && getAvailableQuantity(item.variant) > 0);
+                          return (
+                            <button key={color} type="button"
+                              className={`product-detail-color-swatch ${selectedColor === color ? "is-selected" : ""} ${!colorHasStock ? "is-unavailable" : ""}`}
+                              onClick={() => {
+                                const next = parsedVariants.find((item) => item.color === color && item.size === selectedSize) ?? parsedVariants.find((item) => item.color === color && getAvailableQuantity(item.variant) > 0) ?? parsedVariants.find((item) => item.color === color);
+                                setSelectedColor(color);
+                                if (next) { setSelectedSize(next.size); setSelectedVariantId(next.variant.id); }
+                                setSelectedImageIndex(0);
+                                setCartMessage("");
+                              }} aria-label={`${color}${colorHasStock ? "" : " - hết hàng"}`} aria-pressed={selectedColor === color} title={color}>
+                              <span className="product-detail-color-dot" style={{ background: getColorSwatchBackground(color) }} />
+                            </button>
+                          );
+                        })}
                       </div>
                     </>
                   )}
