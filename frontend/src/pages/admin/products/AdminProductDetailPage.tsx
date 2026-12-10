@@ -45,6 +45,24 @@ function composeVariantName(color: string, size: string) {
     return [color.trim(), size.trim()].filter(Boolean).join(" - ");
 }
 
+function createVariantSku(productName: string, color: string, size: string) {
+    const normalizePart = (value: string) =>
+        value
+            .trim()
+            .toLocaleLowerCase("vi-VN")
+            .replace(/đ/g, "d")
+            .normalize("NFD")
+            .replace(/[\\u0300-\\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "")
+            .toUpperCase();
+
+    return [productName, color, size]
+        .map(normalizePart)
+        .filter(Boolean)
+        .join("-");
+}
+
 function formatMoney(value: number) {
     return new Intl.NumberFormat("vi-VN", {
         style: "currency",
@@ -142,7 +160,6 @@ function AdminProductDetailPage() {
 
     const [variantColor, setVariantColor] = useState("");
     const [variantSize, setVariantSize] = useState("");
-    const [variantSku, setVariantSku] = useState("");
     const [variantPrice, setVariantPrice] = useState("");
     const [variantCompareAtPrice, setVariantCompareAtPrice] =
         useState("");
@@ -523,7 +540,6 @@ function AdminProductDetailPage() {
     function openCreateVariant() {
         setVariantColor("");
         setVariantSize("");
-        setVariantSku("");
         setVariantPrice("");
         setVariantCompareAtPrice("");
         setVariantStatus("ACTIVE");
@@ -551,7 +567,7 @@ function AdminProductDetailPage() {
         }
 
         const trimmedName = composeVariantName(variantColor, variantSize);
-        const trimmedSku = variantSku.trim();
+        const trimmedSku = createVariantSku(product?.name ?? `SP-${id}`, variantColor, variantSize);
         const trimmedPrice = variantPrice.trim();
         const trimmedCompareAtPrice =
             variantCompareAtPrice.trim();
@@ -562,7 +578,7 @@ function AdminProductDetailPage() {
         }
 
         if (!trimmedSku) {
-            setVariantCreateError("Vui lòng nhập SKU.");
+            setVariantCreateError("Không thể tự tạo SKU. Vui lòng kiểm tra tên sản phẩm, màu sắc và kích cỡ.");
             return;
         }
 
@@ -1714,26 +1730,21 @@ function AdminProductDetailPage() {
 
                             <div className="product-detail-form-group">
                                 <label htmlFor="create-variant-sku">
-                                    SKU
+                                    SKU tự động
                                 </label>
 
                                 <input
                                     id="create-variant-sku"
                                     className="product-detail-input"
                                     type="text"
-                                    value={variantSku}
-                                    onChange={(event) =>
-                                        setVariantSku(
-                                            event.target.value,
-                                        )
-                                    }
+                                    value={createVariantSku(product?.name ?? `SP-${id ?? ""}`, variantColor, variantSize)}
+                                    readOnly
                                     disabled={creatingVariant}
-                                    placeholder="Ví dụ: ATDEN-M"
+                                    placeholder="SKU sẽ được tạo khi nhập màu sắc/kích cỡ"
                                 />
 
                                 <span className="product-detail-field-help">
-                                    SKU là mã định danh riêng của mẫu
-                                    mã.
+                                    SKU được ghép tự động từ tên sản phẩm, màu sắc và kích cỡ. Không cần nhập thủ công.
                                 </span>
                             </div>
 
