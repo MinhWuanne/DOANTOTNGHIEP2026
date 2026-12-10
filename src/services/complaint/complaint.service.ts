@@ -2571,6 +2571,28 @@ export class ComplaintService {
         const expectedStatus = action === "LOCK" ? "ACTIVE" : "LOCKED";
         const nextStatus = action === "LOCK" ? "LOCKED" : "ACTIVE";
         return prisma.$transaction(async (tx) => {
+            const account = await tx.userAccount.findUnique({
+                where: { id: complaint.accountId },
+                select: {
+                    id: true,
+                    platform: true,
+                    status: true,
+                    franchiseProfile: { select: { status: true } },
+                },
+            });
+            if (!account) throw new Error("ACCOUNT_NOT_FOUND");
+            if (account.status !== expectedStatus) {
+                throw new Error(action === "LOCK" ? "ACCOUNT_NOT_ACTIVE" : "ACCOUNT_NOT_LOCKED");
+            }
+            if (
+                action === "UNLOCK" &&
+                account.platform === "FRANCHISE" &&
+                account.franchiseProfile &&
+                account.franchiseProfile.status !== "ACTIVE" &&
+                account.franchiseProfile.status !== "LOCKED"
+            ) {
+                throw new Error("ACCOUNT_FRANCHISE_RESTRICTION_ACTIVE");
+            }
             const updated = await tx.userAccount.updateMany({
                 where: {
                     id: complaint.accountId,
@@ -2579,13 +2601,16 @@ export class ComplaintService {
                 },
                 data: { status: nextStatus },
             });
-            if (updated.count !== 1) {
-                const account = await tx.userAccount.findUnique({
-                    where: { id: complaint.accountId },
-                    select: { id: true, status: true },
+            if (updated.count !== 1) throw new Error("ACCOUNT_STATUS_CHANGED_CONCURRENTLY");
+            if (
+                action === "UNLOCK" &&
+                account.platform === "FRANCHISE" &&
+                account.franchiseProfile?.status === "LOCKED"
+            ) {
+                await tx.franchiseProfile.update({
+                    where: { accountId: complaint.accountId },
+                    data: { status: "ACTIVE" },
                 });
-                if (!account) throw new Error("ACCOUNT_NOT_FOUND");
-                throw new Error(action === "LOCK" ? "ACCOUNT_NOT_ACTIVE" : "ACCOUNT_NOT_LOCKED");
             }
             await tx.complaintHistory.create({
                 data: {
@@ -2593,8 +2618,15 @@ export class ComplaintService {
                     actorType: ComplaintActorType.ADMIN,
                     actorAdminId: BigInt(actorAdminId),
                     action: action === "LOCK" ? "ACCOUNT_LOCKED_FROM_COMPLAINT" : "ACCOUNT_UNLOCKED_FROM_COMPLAINT",
-                    oldValue: JSON.stringify({ status: expectedStatus }),
-                    newValue: JSON.stringify({ status: nextStatus, changedAt: new Date().toISOString() }),
+                    oldValue: JSON.stringify({
+                        accountStatus: expectedStatus,
+                        franchiseStatus: account.franchiseProfile?.status ?? null,
+                    }),
+                    newValue: JSON.stringify({
+                        accountStatus: nextStatus,
+                        franchiseStatus: action === "UNLOCK" && account.franchiseProfile?.status === "LOCKED" ? "ACTIVE" : account.franchiseProfile?.status ?? null,
+                        changedAt: new Date().toISOString(),
+                    }),
                 },
             });
             return { accountId: complaint.accountId.toString(), status: nextStatus };
@@ -2881,13 +2913,22 @@ export class ComplaintService {
                     if (outcomeCode === "ACCESS_RESTORED") {
                         const account = await tx.userAccount.findUnique({
                             where: { id: BigInt(complaint.accountId) },
-                            select: { status: true },
+                            select: {
+                                status: true,
+                                platform: true,
+                                franchiseProfile: { select: { status: true } },
+                            },
                         });
                         const unlockAction = await tx.complaintHistory.findFirst({
                             where: { complaintId: ticketId, action: "ACCOUNT_UNLOCKED_FROM_COMPLAINT" },
                             select: { id: true },
                         });
-                        if (!account || account.status !== "ACTIVE" || !unlockAction) {
+                        if (
+                            !account ||
+                            account.status !== "ACTIVE" ||
+                            (account.platform === "FRANCHISE" && account.franchiseProfile?.status !== "ACTIVE") ||
+                            !unlockAction
+                        ) {
                             throw new Error("COMPLAINT_ACCOUNT_ACCESS_NOT_RESTORED");
                         }
                     }
