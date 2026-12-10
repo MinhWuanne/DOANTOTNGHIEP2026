@@ -200,7 +200,7 @@ function AdminMemberSupportPage() {
   const [assignmentError, setAssignmentError] = useState("");
   const [assignmentSuccess, setAssignmentSuccess] = useState("");
   const currentAdminId = getAdminIdFromAccessToken(getAccessToken("ADMIN"));
-  const canRejoinSelectedComplaint = !!currentAdminId && !!selectedComplaint?.histories.some((history) => history.action === "ADMIN_LEFT" && history.actorAdminId === currentAdminId);
+  const canRejoinSelectedComplaint = !!currentAdminId && !!selectedComplaint && !selectedComplaint.assignments.some((assignment) => assignment.adminId === currentAdminId) && selectedComplaint.histories.some((history) => history.action === "ADMIN_LEFT" && history.actorAdminId === currentAdminId);
 
   const [messageContent, setMessageContent] = useState("");
   const [messageType, setMessageType] =
