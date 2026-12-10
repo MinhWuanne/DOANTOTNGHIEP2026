@@ -34,7 +34,7 @@ const KNOWN_VARIANT_SIZES = ["XXXS", "XXS", "XXXL", "3XL", "XXL", "2XL", "XL", "
 
 function splitVariantName(name: string | null | undefined) {
     const value = (name ?? "").trim();
-    const match = value.match(/^(.*?)\\s*[-–—]\\s*(XXXS|XXS|XXXL|3XL|XXL|2XL|XL|XS|S|M|L|4XL|5XL)$/i);
+    const match = value.match(/^(.*?)\s*[-–—]\s*(XXXS|XXS|XXXL|3XL|XXL|2XL|XL|XS|S|M|L|4XL|5XL)$/i);
     if (match) return { color: match[1].trim(), size: match[2].toUpperCase() };
     if (KNOWN_VARIANT_SIZES.includes(value.toUpperCase())) return { color: "", size: value.toUpperCase() };
     return { color: value, size: "" };
