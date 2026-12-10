@@ -1554,6 +1554,31 @@ function AdminMemberSupportPage() {
             )}
 
             {selectedComplaint?.category === "ORDER" &&
+              ["Vấn đề khi nhận hàng", "Sai sót thông tin đơn hàng"].includes(selectedComplaint.subject) &&
+              messageType === "MESSAGE" && (
+                <div className="admin-support-order-quick-replies">
+                  <span>{selectedComplaint.subject === "Vấn đề khi nhận hàng" ? "XÁC MINH SỰ CỐ GIAO NHẬN" : "ĐỐI CHIẾU THÔNG TIN ĐƠN"}</span>
+                  <div>
+                    {selectedComplaint.subject === "Vấn đề khi nhận hàng" ? (
+                      <>
+                        <button type="button" onClick={() => setMessageContent("Chúng tôi đã tiếp nhận phản ánh về tình trạng nhận hàng và đang kiểm tra lịch sử giao nhận với đơn vị vận chuyển. Chúng tôi sẽ cập nhật kết quả xác minh tại đây.")} disabled={sendingMessage || Boolean(isComplaintClosed)}>Đang xác minh giao nhận</button>
+                        <button type="button" onClick={() => setMessageContent("Chúng tôi đang liên hệ nhân viên giao hàng/đơn vị vận chuyển để xác minh việc bàn giao kiện hàng. Bạn vui lòng giữ lại bao bì và sản phẩm hiện có (nếu có) để thuận tiện đối chiếu.")} disabled={sendingMessage || Boolean(isComplaintClosed)}>Liên hệ đơn vị vận chuyển</button>
+                        <button type="button" onClick={() => setMessageContent("Chúng tôi đã ghi nhận thông tin và đang phối hợp kiểm tra phương án xử lý phù hợp. Bộ phận hỗ trợ sẽ phản hồi ngay khi có kết quả.")} disabled={sendingMessage || Boolean(isComplaintClosed)}>Đang tìm phương án xử lý</button>
+                        <button type="button" onClick={() => setMessageContent("Để xác minh nhanh hơn, bạn vui lòng bổ sung hình ảnh kiện hàng, nhãn vận đơn hoặc sản phẩm đã nhận (nếu có). Vui lòng che thông tin cá nhân không liên quan.")} disabled={sendingMessage || Boolean(isComplaintClosed)}>Yêu cầu bổ sung hình ảnh</button>
+                      </>
+                    ) : (
+                      <>
+                        <button type="button" onClick={() => setMessageContent("Chúng tôi đã tiếp nhận yêu cầu và đang đối chiếu thông tin bạn cung cấp với dữ liệu đơn hàng. Vui lòng chờ kết quả xác minh.")} disabled={sendingMessage || Boolean(isComplaintClosed)}>Đang đối chiếu thông tin</button>
+                        <button type="button" onClick={() => setMessageContent("Thông tin đơn hàng đã được kiểm tra. Chúng tôi sẽ hướng dẫn bạn các bước tiếp theo sau khi hoàn tất đối chiếu.")} disabled={sendingMessage || Boolean(isComplaintClosed)}>Đã kiểm tra, cần hướng dẫn</button>
+                        <button type="button" onClick={() => setMessageContent("Để xác minh yêu cầu điều chỉnh, bạn vui lòng cung cấp thông tin chính xác cần cập nhật. Không gửi mật khẩu, mã OTP hoặc thông tin thanh toán nhạy cảm.")} disabled={sendingMessage || Boolean(isComplaintClosed)}>Yêu cầu xác nhận lại</button>
+                      </>
+                    )}
+                  </div>
+                  <small>Mẫu chỉ được đưa vào khung soạn thảo. Admin cần xác minh dữ liệu và chỉnh sửa nội dung trước khi gửi.</small>
+                </div>
+              )}
+
+            {selectedComplaint?.category === "ORDER" &&
               selectedComplaint.subject === "Theo dõi tiến trình đơn hàng" &&
               messageType === "MESSAGE" && (
                 <div className="admin-support-order-quick-replies">
@@ -1853,6 +1878,18 @@ function AdminMemberSupportPage() {
                     {selectedComplaint.details.orderShippedAt && <div><dt>Bàn giao vận chuyển</dt><dd>{formatComplaintTime(selectedComplaint.details.orderShippedAt)}</dd></div>}
                     {selectedComplaint.details.orderDeliveredAt && <div><dt>Hệ thống ghi nhận đã giao</dt><dd>{formatComplaintTime(selectedComplaint.details.orderDeliveredAt)}</dd></div>}
                     {selectedComplaint.details.orderEstimatedDeliveryAt && <div><dt>Dự kiến giao</dt><dd>{formatComplaintTime(selectedComplaint.details.orderEstimatedDeliveryAt)}</dd></div>}
+                  </dl>
+                </section>
+              )}
+              {selectedComplaint.category === "ORDER" && selectedComplaint.details?.orderIssueType && (
+                <section className="admin-support-processing-data admin-support-order-issue-data">
+                  <h3>Chi tiết vấn đề thành viên phản ánh</h3>
+                  <dl>
+                    <div><dt>Loại vấn đề</dt><dd>{selectedComplaint.details.orderIssueType}</dd></div>
+                    {selectedComplaint.details.orderIssueItem && <div><dt>Sản phẩm liên quan</dt><dd>{selectedComplaint.details.orderIssueItem}</dd></div>}
+                    {selectedComplaint.details.orderIssueExpected && <div><dt>Thông tin đang hiển thị</dt><dd>{selectedComplaint.details.orderIssueExpected}</dd></div>}
+                    {selectedComplaint.details.orderIssueActual && <div><dt>Thông tin thành viên cung cấp</dt><dd>{selectedComplaint.details.orderIssueActual}</dd></div>}
+                    {selectedComplaint.details.description && <div><dt>Mô tả bổ sung</dt><dd>{selectedComplaint.details.description}</dd></div>}
                   </dl>
                 </section>
               )}
