@@ -30,12 +30,35 @@ function formatPrice(price: string | number): string {
   }).format(Number(price));
 }
 
-function getImageUrl(url: string): string {
-  if (url.startsWith("http://") || url.startsWith("https://")) {
-    return url;
-  }
+function getImageColor(url: string): string {
+  const match = url.match(/#color=([^&]+)/);
+  if (!match) return "";
+  try { return decodeURIComponent(match[1]); } catch { return match[1]; }
+}
 
-  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+function getImageUrl(url: string): string {
+  const cleanUrl = url.split("#")[0];
+  if (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://")) return cleanUrl;
+  return `${API_BASE_URL}${cleanUrl.startsWith("/") ? "" : "/"}${cleanUrl}`;
+}
+
+function getColorSwatchBackground(color: string): string {
+  const value = color.toLocaleLowerCase("vi-VN");
+  if (value.includes("sọc") || value.includes("kẻ")) {
+    const tones = [value.includes("xanh") ? "#607c83" : "#77716a", value.includes("be") ? "#d7c7a7" : "#f1eee7", value.includes("đen") ? "#292929" : "#a6a39b"];
+    return `linear-gradient(135deg, ${tones[0]} 0 34%, ${tones[1]} 34% 67%, ${tones[2]} 67% 100%)`;
+  }
+  if (value.includes("trắng") || value.includes("white")) return "#f7f6f2";
+  if (value.includes("đen") || value.includes("black")) return "#242424";
+  if (value.includes("be") || value.includes("kem") || value.includes("cream")) return "#d9c9aa";
+  if (value.includes("xám") || value.includes("ghi") || value.includes("grey")) return "#969795";
+  if (value.includes("navy")) return "#26374b";
+  if (value.includes("xanh")) return "#5d8190";
+  if (value.includes("đỏ") || value.includes("red")) return "#a33c36";
+  if (value.includes("nâu") || value.includes("brown")) return "#79563e";
+  if (value.includes("vàng") || value.includes("yellow")) return "#d8b94f";
+  if (value.includes("hồng") || value.includes("pink")) return "#d9a6ad";
+  return "linear-gradient(135deg, #d8d4ca, #8c8981)";
 }
 
 function getAvailableQuantity(
