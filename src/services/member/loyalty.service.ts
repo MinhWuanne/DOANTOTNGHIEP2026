@@ -43,19 +43,19 @@ export class LoyaltyService {
         balanceAfter: true, description: true, expiresAt: true, createdAt: true,
       },
     });
-    const expiring = await prisma.pointsTransaction.aggregate({
+    const expiring = await prisma.pointsLot.aggregate({
       where: {
         pointsAccountId: points.id,
-        type: PointsTransactionType.EARN,
+        remainingPoints: { gt: 0 },
         expiresAt: { gt: new Date(), lte: addMonths(new Date(), 1) },
       },
-      _sum: { pointsDelta: true },
+      _sum: { remainingPoints: true },
     });
     return {
       balance: points.balance,
       lifetimeEarned: points.lifetimeEarned,
       lifetimeSpent: points.lifetimeSpent,
-      expiringIn30Days: expiring._sum.pointsDelta ?? 0,
+      expiringIn30Days: expiring._sum.remainingPoints ?? 0,
       transactions,
       policy: {
         earnRate: 1,
@@ -102,7 +102,8 @@ export class LoyaltyService {
       where: { id: account.id },
       data: { balance: { increment: earned }, lifetimeEarned: { increment: earned } },
     });
-    await tx.pointsTransaction.create({
+    const expiresAt = addMonths(new Date(), POINTS_EXPIRY_MONTHS);
+    const earning = await tx.pointsTransaction.create({
       data: {
         pointsAccountId: account.id,
         type: PointsTransactionType.EARN,
@@ -110,8 +111,17 @@ export class LoyaltyService {
         balanceBefore,
         balanceAfter,
         referenceOrderId: order.id,
-        expiresAt: addMonths(new Date(), POINTS_EXPIRY_MONTHS),
+        expiresAt,
         description: `Tích điểm từ đơn hàng #${order.id.toString()}`,
+      },
+    });
+    await tx.pointsLot.create({
+      data: {
+        pointsAccountId: account.id,
+        sourceTransactionId: earning.id,
+        originalPoints: earned,
+        remainingPoints: earned,
+        expiresAt,
       },
     });
     return earned;
@@ -127,7 +137,6 @@ export class LoyaltyService {
       }),
     ]);
     if (!earned && !redeemed) return 0;
-
     const reversed = await tx.pointsTransaction.findFirst({
       where: { referenceOrderId: orderId, type: PointsTransactionType.REFUND_REVERSAL },
     });
@@ -137,21 +146,37 @@ export class LoyaltyService {
     if (!pointsAccountId) return 0;
     const account = await tx.pointsAccount.findUnique({ where: { id: pointsAccountId } });
     if (!account) return 0;
-
     const balanceBefore = await getLockedBalance(tx, account.id);
-    const earnedToRevoke = Math.min(balanceBefore, earned?.pointsDelta ?? 0);
-    const redeemedToRestore = Math.abs(redeemed?.pointsDelta ?? 0);
+
+    let earnedToRevoke = 0;
+    if (earned) {
+      const earnedLot = await tx.pointsLot.findUnique({ where: { sourceTransactionId: earned.id } });
+      earnedToRevoke = earnedLot?.remainingPoints ?? 0;
+      if (earnedLot && earnedToRevoke > 0) {
+        await tx.pointsLot.update({ where: { id: earnedLot.id }, data: { remainingPoints: 0 } });
+      }
+    }
+
+    let redeemedToRestore = 0;
+    if (redeemed) {
+      const allocations = await tx.pointsRedemptionAllocation.findMany({
+        where: { redemptionTransactionId: redeemed.id },
+        include: { pointsLot: true },
+      });
+      for (const allocation of allocations) {
+        if (allocation.pointsLot.expiresAt > new Date()) {
+          await tx.pointsLot.update({
+            where: { id: allocation.pointsLotId },
+            data: { remainingPoints: { increment: allocation.pointsConsumed } },
+          });
+          redeemedToRestore += allocation.pointsConsumed;
+        }
+      }
+    }
+
     const netDelta = redeemedToRestore - earnedToRevoke;
     const balanceAfter = balanceBefore + netDelta;
-    await tx.pointsAccount.update({
-      where: { id: account.id },
-      data: {
-        balance: balanceAfter,
-        ...(redeemedToRestore > 0
-          ? { lifetimeSpent: { decrement: Math.min(account.lifetimeSpent, redeemedToRestore) } }
-          : {}),
-      },
-    });
+    await tx.pointsAccount.update({ where: { id: account.id }, data: { balance: balanceAfter } });
     await tx.pointsTransaction.create({
       data: {
         pointsAccountId: account.id,
@@ -168,46 +193,46 @@ export class LoyaltyService {
 
   async expirePointsForAccount(accountId: bigint) {
     const now = new Date();
-    const expiredEarnings = await prisma.pointsTransaction.findMany({
+    const expiredLots = await prisma.pointsLot.findMany({
       where: {
         pointsAccount: { accountId },
-        type: PointsTransactionType.EARN,
+        remainingPoints: { gt: 0 },
         expiresAt: { lte: now },
       },
-      select: { id: true, pointsAccountId: true, pointsDelta: true, referenceOrderId: true },
+      select: { id: true, pointsAccountId: true, sourceTransactionId: true },
+      orderBy: [{ expiresAt: "asc" }, { id: "asc" }],
     });
 
-    for (const earning of expiredEarnings) {
+    for (const lot of expiredLots) {
       await prisma.$transaction(async (tx) => {
-        const balanceBefore = await getLockedBalance(tx, earning.pointsAccountId);
-        const alreadyExpired = await tx.pointsTransaction.findFirst({
-          where: { sourceTransactionId: earning.id, type: PointsTransactionType.EXPIRE },
-          select: { id: true },
+        const balanceBefore = await getLockedBalance(tx, lot.pointsAccountId);
+        const lockedLotRows = await tx.$queryRaw<Array<{ remainingPoints: number }>>`SELECT remainingPoints FROM points_lots WHERE id = ${lot.id} FOR UPDATE`;
+        const remaining = Number(lockedLotRows[0]?.remainingPoints ?? 0);
+        if (remaining <= 0) return;
+
+        const earning = await tx.pointsTransaction.findUnique({
+          where: { id: lot.sourceTransactionId },
+          select: { referenceOrderId: true },
         });
-        if (alreadyExpired) return;
-        const account = await tx.pointsAccount.findUnique({ where: { id: earning.pointsAccountId } });
-        if (!account) return;
-        const expired = Math.min(balanceBefore, earning.pointsDelta);
-        if (expired <= 0) {
-          await tx.pointsTransaction.create({
-            data: {
-              pointsAccountId: account.id, type: PointsTransactionType.EXPIRE,
-              pointsDelta: 0, balanceBefore, balanceAfter: balanceBefore,
-              sourceTransactionId: earning.id,
-              referenceOrderId: earning.referenceOrderId,
-              description: "Điểm tích lũy đã hết hạn (đã được sử dụng trước đó)",
-            },
-          });
-          return;
-        }
+        const expired = Math.min(balanceBefore, remaining);
         const after = balanceBefore - expired;
-        await tx.pointsAccount.update({ where: { id: account.id }, data: { balance: after } });
+        await tx.pointsAccount.update({
+          where: { id: lot.pointsAccountId },
+          data: { balance: after },
+        });
+        await tx.pointsLot.update({
+          where: { id: lot.id },
+          data: { remainingPoints: 0 },
+        });
         await tx.pointsTransaction.create({
           data: {
-            pointsAccountId: account.id, type: PointsTransactionType.EXPIRE,
-            pointsDelta: -expired, balanceBefore, balanceAfter: after,
-            sourceTransactionId: earning.id,
-            referenceOrderId: earning.referenceOrderId,
+            pointsAccountId: lot.pointsAccountId,
+            type: PointsTransactionType.EXPIRE,
+            pointsDelta: -expired,
+            balanceBefore,
+            balanceAfter: after,
+            sourceTransactionId: lot.sourceTransactionId,
+            referenceOrderId: earning?.referenceOrderId ?? null,
             description: "Điểm tích lũy hết hạn sau 12 tháng",
           },
         });
