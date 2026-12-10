@@ -120,6 +120,8 @@ export default function MemberComplaintWidget() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
+    const [showEarlierMessages, setShowEarlierMessages] = useState(false);
+    const [showClosedHistory, setShowClosedHistory] = useState(false);
 
     //   const accessToken = getAccessToken("MEMBER");
 
@@ -159,6 +161,8 @@ export default function MemberComplaintWidget() {
         try {
             const detail = await getMemberComplaintById(token, complaintId);
             setSelectedComplaint(detail);
+            setShowEarlierMessages(false);
+            setShowClosedHistory(false);
             setView("detail");
         } catch (detailError) {
             setError(getErrorMessage(detailError));
@@ -410,6 +414,25 @@ export default function MemberComplaintWidget() {
         setView("create");
     };
 
+    const activeComplaints = complaints.filter(
+        (complaint) => !isComplaintClosed(complaint.status),
+    );
+    const completedComplaints = complaints.filter(
+        (complaint) => isComplaintClosed(complaint.status),
+    );
+    const conversationMessages = selectedComplaint?.messages ?? [];
+    const olderMessages = conversationMessages.slice(
+        0,
+        Math.max(0, conversationMessages.length - 10),
+    );
+    const recentMessages = conversationMessages.slice(-10);
+    const selectedIsClosed = selectedComplaint
+        ? isComplaintClosed(selectedComplaint.status)
+        : false;
+    const displayedMessages = selectedIsClosed
+        ? (showClosedHistory ? conversationMessages : [])
+        : (showEarlierMessages ? conversationMessages : recentMessages);
+
     return (
         <div className="member-complaint-widget">
             {isOpen && (
@@ -523,40 +546,78 @@ export default function MemberComplaintWidget() {
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="member-complaint-ticket-list">
-                                        {complaints.map((complaint) => (
-                                            <button
-                                                type="button"
-                                                className="member-complaint-ticket"
-                                                key={complaint.id}
-                                                onClick={() => void openComplaint(complaint.id)}
-                                            >
-                                                <div className="member-complaint-ticket-top">
-                                                    <span className="member-complaint-ticket-code">
-                                                        {complaint.ticketCode}
-                                                    </span>
-
-                                                    <span
-                                                        className={`member-complaint-status status-${complaint.status.toLowerCase()}`}
-                                                    >
-                                                        {STATUS_LABELS[complaint.status]}
-                                                    </span>
+                                    <div className="member-complaint-ticket-groups">
+                                        {activeComplaints.length > 0 && (
+                                            <section className="member-complaint-ticket-group">
+                                                <div className="member-complaint-group-heading">
+                                                    <span>ĐANG TRAO ĐỔI</span>
+                                                    <strong>{activeComplaints.length}</strong>
                                                 </div>
+                                                <div className="member-complaint-ticket-list">
+                                                    {activeComplaints.map((complaint) => (
+                                                        <button
+                                                            type="button"
+                                                            className="member-complaint-ticket"
+                                                            key={complaint.id}
+                                                            onClick={() => void openComplaint(complaint.id)}
+                                                        >
+                                                            <div className="member-complaint-ticket-top">
+                                                                <span className="member-complaint-ticket-code">
+                                                                    {complaint.ticketCode}
+                                                                </span>
+                                                                <span className={`member-complaint-status status-${complaint.status.toLowerCase()}`}>
+                                                                    {STATUS_LABELS[complaint.status]}
+                                                                </span>
+                                                            </div>
+                                                            <strong>{complaint.subject}</strong>
+                                                            <span className="member-complaint-ticket-category">
+                                                                {getCategoryLabel(complaint.category)}
+                                                            </span>
+                                                            <div className="member-complaint-ticket-bottom">
+                                                                <span>Cập nhật {formatDate(complaint.updatedAt)}</span>
+                                                                <span>{complaint._count.messages} tin nhắn&nbsp; →</span>
+                                                            </div>
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </section>
+                                        )}
 
-                                                <strong>{complaint.subject}</strong>
-
-                                                <span className="member-complaint-ticket-category">
-                                                    {getCategoryLabel(complaint.category)}
-                                                </span>
-
-                                                <div className="member-complaint-ticket-bottom">
-                                                    <span>{formatDate(complaint.updatedAt)}</span>
+                                        {completedComplaints.length > 0 && (
+                                            <details className="member-complaint-completed-group">
+                                                <summary>
                                                     <span>
-                                                        {complaint._count.messages} tin nhắn&nbsp; →
+                                                        <strong>PHIẾU ĐÃ HOÀN TẤT</strong>
+                                                        <small>Các yêu cầu cũ được lưu riêng, không gộp vào cuộc trò chuyện mới.</small>
                                                     </span>
+                                                    <span className="member-complaint-completed-count">{completedComplaints.length}</span>
+                                                </summary>
+                                                <div className="member-complaint-ticket-list">
+                                                    {completedComplaints.map((complaint) => (
+                                                        <button
+                                                            type="button"
+                                                            className="member-complaint-ticket member-complaint-ticket-completed"
+                                                            key={complaint.id}
+                                                            onClick={() => void openComplaint(complaint.id)}
+                                                        >
+                                                            <div className="member-complaint-ticket-top">
+                                                                <span className="member-complaint-ticket-code">
+                                                                    {complaint.ticketCode}
+                                                                </span>
+                                                                <span className={`member-complaint-status status-${complaint.status.toLowerCase()}`}>
+                                                                    {STATUS_LABELS[complaint.status]}
+                                                                </span>
+                                                            </div>
+                                                            <strong>{complaint.subject}</strong>
+                                                            <div className="member-complaint-ticket-bottom">
+                                                                <span>Hoàn tất {formatDate(complaint.updatedAt)}</span>
+                                                                <span>{complaint._count.messages} tin nhắn · Xem phiếu&nbsp; →</span>
+                                                            </div>
+                                                        </button>
+                                                    ))}
                                                 </div>
-                                            </button>
-                                        ))}
+                                            </details>
+                                        )}
                                     </div>
                                 )}
                             </div>
@@ -662,74 +723,105 @@ export default function MemberComplaintWidget() {
                                 )}
 
                                 <div className="member-complaint-conversation-label">
-                                    <span className="member-complaint-eyebrow">CONVERSATION</span>
-                                    <span>{selectedComplaint.messages.length} tin nhắn</span>
+                                    <span className="member-complaint-eyebrow">TRAO ĐỔI CỦA PHIẾU NÀY</span>
+                                    <span>{conversationMessages.length} tin nhắn</span>
                                 </div>
 
-                                <div className="member-complaint-messages" aria-live="polite">
-                                    {selectedComplaint.messages.length === 0 ? (
-                                        <div className="member-complaint-empty">
-                                            Chưa có tin nhắn trao đổi.
-                                        </div>
-                                    ) : (
-                                        selectedComplaint.messages.map((item) => {
-                                            const isMemberMessage = item.senderType === "ACCOUNT";
+                                {selectedIsClosed && !showClosedHistory ? (
+                                    <button
+                                        type="button"
+                                        className="member-complaint-history-toggle member-complaint-history-completed"
+                                        onClick={() => setShowClosedHistory(true)}
+                                    >
+                                        <span className="member-complaint-history-icon">✓</span>
+                                        <span>
+                                            <strong>Phiếu đã hoàn thành</strong>
+                                            <small>{conversationMessages.length} tin nhắn được lưu trong hồ sơ này. Nhấn để xem lại lịch sử.</small>
+                                        </span>
+                                        <span aria-hidden="true">＋</span>
+                                    </button>
+                                ) : (
+                                    <>
+                                        {!selectedIsClosed && olderMessages.length > 0 && !showEarlierMessages && (
+                                            <button
+                                                type="button"
+                                                className="member-complaint-history-toggle"
+                                                onClick={() => setShowEarlierMessages(true)}
+                                            >
+                                                <span className="member-complaint-history-icon">↟</span>
+                                                <span>
+                                                    <strong>Xem {olderMessages.length} tin nhắn cũ</strong>
+                                                    <small>Lịch sử trước đó được thu gọn để cuộc trò chuyện gọn hơn.</small>
+                                                </span>
+                                                <span aria-hidden="true">＋</span>
+                                            </button>
+                                        )}
 
-                                            return (
-                                                <article
-                                                    className={`member-complaint-message ${isMemberMessage
-                                                            ? "message-member"
-                                                            : "message-support"
-                                                        }`}
-                                                    key={item.id}
-                                                >
-                                                    <div className="member-complaint-message-meta">
-                                                        <strong>
-                                                            {isMemberMessage
-                                                                ? "Bạn"
-                                                                : "Đội ngũ IconDenim"}
-                                                        </strong>
-                                                        <time>{formatDate(item.createdAt)}</time>
-                                                    </div>
+                                        {selectedIsClosed && showClosedHistory && (
+                                            <button
+                                                type="button"
+                                                className="member-complaint-history-collapse"
+                                                onClick={() => setShowClosedHistory(false)}
+                                            >
+                                                Thu gọn lịch sử phiếu
+                                            </button>
+                                        )}
 
-                                                    {item.content && <p>{item.content}</p>}
-
-                                                    {item.attachments &&
-                                                        item.attachments.length > 0 && (
-                                                            <div className="member-complaint-attachments">
-                                                                {item.attachments.map((file) => (
-                                                                    <button
-                                                                        type="button"
-                                                                        key={file.id}
-                                                                        className="member-complaint-attachment"
-                                                                        onClick={() =>
-                                                                            void handleDownloadAttachment(
-                                                                                file.id,
-                                                                                file.originalName,
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        <span aria-hidden="true">
-                                                                            {file.mimeType.startsWith("image/")
-                                                                                ? "▧"
-                                                                                : "↧"}
-                                                                        </span>
-                                                                        <span className="member-complaint-attachment-info">
-                                                                            <strong>{file.originalName}</strong>
-                                                                            <small>
-                                                                                {formatFileSize(file.sizeBytes)} · Tải
-                                                                                xuống
-                                                                            </small>
-                                                                        </span>
-                                                                    </button>
-                                                                ))}
+                                        <div className="member-complaint-messages" aria-live="polite">
+                                            {conversationMessages.length === 0 ? (
+                                                <div className="member-complaint-empty">
+                                                    Chưa có tin nhắn trao đổi.
+                                                </div>
+                                            ) : (
+                                                displayedMessages.map((item) => {
+                                                    const isMemberMessage = item.senderType === "ACCOUNT";
+                                                    return (
+                                                        <article
+                                                            className={`member-complaint-message ${isMemberMessage ? "message-member" : "message-support"}`}
+                                                            key={item.id}
+                                                        >
+                                                            <div className="member-complaint-message-meta">
+                                                                <strong>{isMemberMessage ? "Bạn" : "Đội ngũ IconDenim"}</strong>
+                                                                <time>{formatDate(item.createdAt)}</time>
                                                             </div>
-                                                        )}
-                                                </article>
-                                            );
-                                        })
-                                    )}
-                                </div>
+                                                            {item.content && <p>{item.content}</p>}
+                                                            {item.attachments && item.attachments.length > 0 && (
+                                                                <div className="member-complaint-attachments">
+                                                                    {item.attachments.map((file) => (
+                                                                        <button
+                                                                            type="button"
+                                                                            key={file.id}
+                                                                            className="member-complaint-attachment"
+                                                                            onClick={() => void handleDownloadAttachment(file.id, file.originalName)}
+                                                                        >
+                                                                            <span aria-hidden="true">
+                                                                                {file.mimeType.startsWith("image/") ? "▧" : "↧"}
+                                                                            </span>
+                                                                            <span className="member-complaint-attachment-info">
+                                                                                <strong>{file.originalName}</strong>
+                                                                                <small>{formatFileSize(file.sizeBytes)} · Tải xuống</small>
+                                                                            </span>
+                                                                        </button>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                        </article>
+                                                    );
+                                                })
+                                            )}
+                                        </div>
+
+                                        {!selectedIsClosed && showEarlierMessages && olderMessages.length > 0 && (
+                                            <button
+                                                type="button"
+                                                className="member-complaint-history-collapse"
+                                                onClick={() => setShowEarlierMessages(false)}
+                                            >
+                                                Thu gọn tin nhắn cũ
+                                            </button>
+                                        )}
+                                    </>
+                                )}
 
                                 {isComplaintClosed(selectedComplaint.status) ? (
                                     <div className="member-complaint-closed-notice">
