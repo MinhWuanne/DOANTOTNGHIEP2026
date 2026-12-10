@@ -620,3 +620,19 @@ export async function rejectAdminComplaintPayment(
   });
   return parseResponse<unknown>(response, "COMPLAINT_PAYMENT_REJECTION_FAILED");
 }
+
+
+export async function executeAdminComplaintWithdrawalAction(
+  accessToken: string,
+  complaintId: string,
+  withdrawalId: string,
+  action: "APPROVE" | "REJECT" | "COMPLETE",
+  note?: string,
+): Promise<unknown> {
+  const response = await fetch(`${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/withdrawal/action`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ withdrawalId, action, note }),
+  });
+  return parseResponse<unknown>(response, "COMPLAINT_WITHDRAWAL_ACTION_FAILED");
+}
