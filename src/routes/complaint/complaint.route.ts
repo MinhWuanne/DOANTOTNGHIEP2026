@@ -119,6 +119,7 @@ export async function complaintRoutes(
         return reply
           .type(attachment.mimeType)
           .header("X-Content-Type-Options", "nosniff")
+          .header("Cache-Control", "private, no-store")
           .header(
             "Content-Disposition",
             `attachment; filename="${fallbackName}"; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
@@ -166,6 +167,7 @@ export async function complaintRoutes(
         return reply
           .type(attachment.mimeType)
           .header("X-Content-Type-Options", "nosniff")
+          .header("Cache-Control", "private, no-store")
           .header(
             "Content-Disposition",
             `attachment; filename="${fallbackName}"; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
