@@ -15,12 +15,10 @@ import {
   getPendingAdminBankTransactions,
   manuallyApproveWalletTopUp,
   rejectWalletTopUp,
-  type UpdateAdminComplaintStatusInput,
-  type ActiveAdminOption,
+  type type ActiveAdminOption,
   type AdminComplaintDetail,
   type AdminComplaintListItem,
-  type AdminPendingBankTransaction,
-} from "../../../services/api/admin-complaint.api";
+  type AdminPendingBankTransaction } from "../../../services/api/admin-complaint.api";
 
 import { getAccessToken } from "../../../utils/auth";
 import "./AdminMemberSupportPage.css";
@@ -227,10 +225,6 @@ function AdminMemberSupportPage() {
     text: string;
   } | null>(null);
 
-  const [statusAction, setStatusAction] = useState<
-    UpdateAdminComplaintStatusInput["status"] | null
-  >(null);
-  const [resolutionReasonInput, setResolutionReasonInput] = useState("");
   const [statusLoading, setStatusLoading] = useState(false);
   const [statusError, setStatusError] = useState("");
   const [statusSuccess, setStatusSuccess] = useState("");
@@ -559,27 +553,16 @@ function AdminMemberSupportPage() {
     }
   }
 
-  async function handleUpdateComplaintStatus() {
-    if (!selectedComplaint || !statusAction || statusLoading) {
-      return;
-    }
-
-    const isClosing =
-      statusAction === "RESOLVED" || statusAction === "REJECTED";
-
-    const reason = resolutionReasonInput.trim();
-
-    if (isClosing && !reason) {
-      setStatusError("Vui lòng nhập lý do giải quyết hoặc từ chối.");
+  async function handleCloseConversation() {
+    if (!selectedComplaint || isComplaintClosed || statusLoading) return;
+    if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
+      setStatusError("Chỉ Admin đang phụ trách mới có thể kết thúc phiếu.");
       return;
     }
 
     const accessToken = getAccessToken("ADMIN");
-
     if (!accessToken) {
-      setStatusError(
-        "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
-      );
+      setStatusError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
       return;
     }
 
@@ -588,28 +571,18 @@ function AdminMemberSupportPage() {
     setStatusSuccess("");
 
     try {
-      const input: UpdateAdminComplaintStatusInput = {
-        status: statusAction,
-        ...(isClosing ? { resolutionReason: reason } : {}),
-      };
-
-      await updateAdminComplaintStatus(
-        accessToken,
-        selectedComplaint.id,
-        input,
-      );
-
+      await updateAdminComplaintStatus(accessToken, selectedComplaint.id, {
+        status: "RESOLVED",
+        resolutionReason: "Cuộc trò chuyện đã được Admin kết thúc.",
+      });
       await loadComplaintDetail(selectedComplaint.id);
       await loadComplaints();
-
-      setStatusAction(null);
-      setResolutionReasonInput("");
-      setStatusSuccess("Cập nhật trạng thái khiếu nại thành công.");
+      setStatusSuccess("Đã kết thúc phiếu hỗ trợ.");
     } catch (err) {
       setStatusError(
         err instanceof Error
           ? err.message
-          : "Không thể cập nhật trạng thái khiếu nại.",
+          : "Không thể kết thúc phiếu hỗ trợ.",
       );
     } finally {
       setStatusLoading(false);
@@ -1730,182 +1703,25 @@ function AdminMemberSupportPage() {
             <span>Người gửi khiếu nại</span>
           </div>
 
-          <div className="admin-support-detail-section">
-            <h3>Phân loại</h3>
-
-            <div className="admin-support-detail-field">
-              <label>Nhãn khiếu nại</label>
-              <div className="admin-support-fake-select">
-                {selectedComplaint ? (
-                  <span
-                    className={`admin-support-tag ${getComplaintCategoryClass(
-                      selectedComplaint.category,
-                    )}`}
-                  >
-                    {getComplaintCategoryLabel(
-                      selectedComplaint.category,
-                    )}
-                  </span>
-                ) : (
-                  <span>Chưa có dữ liệu</span>
-                )}
-              </div>
-            </div>
-
-            <div className="admin-support-detail-field">
-              <label>Trạng thái</label>
-
-              <div className="admin-support-status-panel">
-                <div className="admin-support-fake-select">
-                  {selectedComplaint ? (
-                    <span
-                      className={`admin-support-status ${getComplaintStatusClass(
-                        selectedComplaint.status,
-                      )}`}
-                    >
-                      {getComplaintStatusLabel(
-                        selectedComplaint.status,
-                      )}
-                    </span>
-                  ) : (
-                    <span>Chưa có dữ liệu</span>
-                  )}
-                </div>
-
-
-                {selectedComplaint &&
-                  !isComplaintClosed &&
-                  selectedComplaint.status === "IN_PROGRESS" && (
-                    <div className="admin-support-status-actions">
-                      <button
-                        type="button"
-                        className="admin-support-action-button admin-support-action-success"
-                        disabled={statusLoading || detailLoading}
-                        onClick={() => {
-                          setStatusAction("RESOLVED");
-                          setResolutionReasonInput("");
-                          setStatusError("");
-                          setStatusSuccess("");
-                        }}
-                      >
-                        Giải quyết
-                      </button>
-
-                      <button
-                        type="button"
-                        className="admin-support-action-button admin-support-action-danger"
-                        disabled={statusLoading || detailLoading}
-                        onClick={() => {
-                          setStatusAction("REJECTED");
-                          setResolutionReasonInput("");
-                          setStatusError("");
-                          setStatusSuccess("");
-                        }}
-                      >
-                        Từ chối
-                      </button>
-                    </div>
-                  )}
-
-
-                {statusAction && selectedComplaint && (
-                  <div className="admin-support-status-editor">
-                    <label htmlFor="admin-support-resolution-reason">
-                      {statusAction === "RESOLVED"
-                        ? "Lý do giải quyết"
-                        : "Lý do từ chối"}
-                    </label>
-
-                    {statusAction !== "IN_PROGRESS" && (
-                      <textarea
-                        id="admin-support-resolution-reason"
-                        className="admin-support-resolution-textarea"
-                        value={resolutionReasonInput}
-                        onChange={(event) =>
-                          setResolutionReasonInput(event.target.value)
-                        }
-                        placeholder="Nhập lý do xử lý..."
-                        rows={4}
-                        disabled={statusLoading}
-                      />
-                    )}
-
-                    {statusError && (
-                      <p className="admin-support-status-feedback is-error">
-                        {statusError}
-                      </p>
-                    )}
-
-                    <div className="admin-support-status-editor-actions">
-                      <button
-                        type="button"
-                        className="admin-support-action-button admin-support-action-primary"
-                        disabled={statusLoading}
-                        onClick={() =>
-                          void handleUpdateComplaintStatus()
-                        }
-                      >
-                        {statusLoading
-                          ? "Đang cập nhật..."
-                          : "Xác nhận"}
-                      </button>
-
-                      <button
-                        type="button"
-                        className="admin-support-action-button admin-support-action-secondary"
-                        disabled={statusLoading}
-                        onClick={() => {
-                          setStatusAction(null);
-                          setResolutionReasonInput("");
-                          setStatusError("");
-                        }}
-                      >
-                        Hủy
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {statusError && !statusAction && (
-                  <p className="admin-support-status-feedback is-error">
-                    {statusError}
-                  </p>
-                )}
-
-                {statusSuccess && (
-                  <p className="admin-support-status-feedback is-success">
-                    {statusSuccess}
-                  </p>
-                )}
-              </div>
-            </div>
+          <div className="admin-support-close-conversation">
+            {selectedComplaint && !isComplaintClosed ? (
+              selectedComplaint.assignments.some((item) => item.adminId === currentAdminId) ? (
+                <button
+                  type="button"
+                  onClick={() => void handleCloseConversation()}
+                  disabled={statusLoading || detailLoading}
+                >
+                  {statusLoading ? "Đang kết thúc..." : "Kết thúc cuộc trò chuyện"}
+                </button>
+              ) : (
+                <p>Chỉ Admin đang phụ trách mới có thể kết thúc phiếu. Hãy tiếp nhận hoặc yêu cầu bàn giao trước.</p>
+              )
+            ) : selectedComplaint && isComplaintClosed ? (
+              <div className="admin-support-conversation-closed">Phiếu đã kết thúc · {getComplaintStatusLabel(selectedComplaint.status)}</div>
+            ) : null}
+            {statusError && <p className="admin-support-status-feedback is-error">{statusError}</p>}
+            {statusSuccess && <p className="admin-support-status-feedback is-success">{statusSuccess}</p>}
           </div>
-
-          <div className="admin-support-detail-section">
-            <h3>Kết quả xử lý</h3>
-
-            <div className="admin-support-detail-field">
-              <label>
-                {selectedComplaint?.status === "REJECTED"
-                  ? "Lý do từ chối"
-                  : "Lý do giải quyết"}
-              </label>
-
-              <div
-                className={`admin-support-note-preview ${selectedComplaint?.resolutionReason
-                  ? "has-resolution"
-                  : "is-empty"
-                  }`}
-              >
-                {selectedComplaint?.resolutionReason ||
-                  "Chưa có kết luận cuối cùng."}
-              </div>
-            </div>
-          </div>
-
-
-
-          <div className="admin-support-review-footnote">Mọi điều chỉnh tài chính, nếu được xác minh là cần thiết, phải thực hiện tại phân hệ tài chính chuyên trách và theo đúng quy trình phê duyệt. Không thao tác cộng/trừ số dư ngay trong cuộc trò chuyện.</div>
 
           <div className="admin-support-detail-section admin-support-collapsible">
             <div className="admin-support-collapse-heading">
