@@ -5,6 +5,7 @@ import {
   AccountPlatform,
   AdminRole,
   AdminStatus,
+  ComplaintActorType,
   ComplaintStatus,
   FinancialAdjustmentDirection,
   FinancialAdjustmentReason,
@@ -132,6 +133,7 @@ export class FinancialAdjustmentService {
     );
     const amount = this.parseAmount(input.amount);
     const note = input.note?.trim() || null;
+    let linkedComplaintId: bigint | null = null;
 
     this.validateDirection(input.direction);
     this.validateReason(input.reason);
@@ -191,6 +193,7 @@ export class FinancialAdjustmentService {
       ) {
         throw new Error("COMPLAINT_ALREADY_RESOLVED");
       }
+      linkedComplaintId = complaint.id;
     }
 
     const recipient = await prisma.userAccount.findUnique({
@@ -226,19 +229,45 @@ export class FinancialAdjustmentService {
       now.getTime() + ADJUSTMENT_EXPIRY_MINUTES * 60 * 1000,
     );
 
-    return prisma.financialAdjustment.create({
-      data: {
-        ticketCode: `FA-${randomUUID().toUpperCase()}`,
-        recipientAccountId,
-        createdByAdminId,
-        direction: input.direction,
-        amount,
-        reason: input.reason,
-        note,
-        status: FinancialAdjustmentStatus.PENDING,
-        expiresAt,
-      },
-      include: adjustmentInclude,
+    const ticketCode = `FA-${randomUUID().toUpperCase()}`;
+    return prisma.$transaction(async (tx) => {
+      const adjustment = await tx.financialAdjustment.create({
+        data: {
+          ticketCode,
+          recipientAccountId,
+          createdByAdminId,
+          direction: input.direction,
+          amount,
+          reason: input.reason,
+          note,
+          status: FinancialAdjustmentStatus.PENDING,
+          expiresAt,
+        },
+        include: adjustmentInclude,
+      });
+
+      if (linkedComplaintId) {
+        await tx.complaintHistory.create({
+          data: {
+            complaintId: linkedComplaintId,
+            actorType: ComplaintActorType.ADMIN,
+            actorAdminId: createdByAdminId,
+            action: "WALLET_ADJUSTMENT_CREATED",
+            oldValue: null,
+            newValue: JSON.stringify({
+              ticketCode,
+              direction: input.direction,
+              amount: amount.toString(),
+              reason: input.reason,
+              note,
+              status: FinancialAdjustmentStatus.PENDING,
+              expiresAt: expiresAt.toISOString(),
+            }),
+          },
+        });
+      }
+
+      return adjustment;
     });
   }
 
@@ -531,6 +560,34 @@ export class FinancialAdjustmentService {
               walletTransactionId: walletTransaction.id,
             },
           });
+
+          const complaintLink = await tx.complaintHistory.findFirst({
+            where: {
+              action: "WALLET_ADJUSTMENT_CREATED",
+              newValue: { contains: normalizedCode },
+            },
+            select: { complaintId: true },
+          });
+          if (complaintLink) {
+            await tx.complaintHistory.create({
+              data: {
+                complaintId: complaintLink.complaintId,
+                actorType: ComplaintActorType.ADMIN,
+                actorAdminId: confirmerAdminId,
+                action: "WALLET_ADJUSTMENT_COMPLETED",
+                oldValue: null,
+                newValue: JSON.stringify({
+                  ticketCode: normalizedCode,
+                  direction: adjustment.direction,
+                  amount: amount.toString(),
+                  walletTransactionId: walletTransaction.id.toString(),
+                  balanceBefore: balanceBefore.toString(),
+                  balanceAfter: balanceAfter.toString(),
+                  status: FinancialAdjustmentStatus.COMPLETED,
+                }),
+              },
+            });
+          }
 
           return {
             expired: false as const,
