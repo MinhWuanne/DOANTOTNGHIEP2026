@@ -40,6 +40,18 @@ export async function adminProductImageRoutes(
     },
   );
 
+  // ASSIGN PRODUCT IMAGE TO A COLOR
+  app.patch(
+    "/admin/products/:id/images/:imageId/color",
+    adminAuth,
+    async (request, reply) => {
+      return adminProductImageController.updateImageColor(
+        request as any,
+        reply,
+      );
+    },
+  );
+
   // SET PRIMARY PRODUCT IMAGE
   app.patch(
     "/admin/products/:id/images/:imageId/primary",
