@@ -2596,3 +2596,68 @@
   font-size: 13px;
   line-height: 1.65;
 }
+
+/* Wallet top-up reconciliation in support tickets */
+.admin-support-topup-review {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 18px;
+  border: 1px solid var(--admin-border, #dfe5ee);
+  border-radius: 16px;
+  background: var(--admin-surface, #fff);
+}
+.admin-support-topup-review > label {
+  color: var(--admin-text, #263244);
+  font-size: 13px;
+  font-weight: 700;
+}
+.admin-support-topup-review select,
+.admin-support-topup-review textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--admin-border, #dfe5ee);
+  border-radius: 10px;
+  padding: 11px 12px;
+  color: var(--admin-text, #263244);
+  background: var(--admin-input, #fff);
+  font: inherit;
+  font-size: 13px;
+}
+.admin-support-topup-review small {
+  color: var(--admin-muted, #718096);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.admin-support-topup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.admin-support-topup-actions button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 15px;
+  background: var(--admin-primary, #243b65);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-support-topup-actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.admin-support-topup-actions .admin-support-topup-reject-button {
+  border: 1px solid #e5b7b7;
+  background: #fff7f7;
+  color: #a53232;
+}
+.admin-support-topup-success {
+  margin: 0;
+  color: #16734b;
+  font-size: 13px;
+  font-weight: 700;
+}
