@@ -81,7 +81,7 @@ async function getQuarterMetrics(accountId: bigint, start: Date, end: Date) {
 }
 
 export async function getMemberMembership(accountId: string | number) {
-  const { year, quarter, start: currentStart } = vietnamQuarterStart(new Date());
+  const { start: currentStart } = vietnamQuarterStart(new Date());
   const localCurrentStart = new Date(currentStart.getTime() + 7 * 60 * 60 * 1000);
   const previousStart = new Date(Date.UTC(
     localCurrentStart.getUTCFullYear(),
