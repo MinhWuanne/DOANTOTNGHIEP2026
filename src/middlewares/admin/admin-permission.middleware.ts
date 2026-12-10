@@ -45,6 +45,7 @@ function getPermissionForRequest(request: FastifyRequest): string | null {
     "user-accounts": "MEMBERS",
     franchises: "FRANCHISES",
     "franchise-analytics": "FRANCHISES",
+    "franchise-performance": "FRANCHISES",
     orders: "ORDERS",
     "order-processing": "ORDERS",
     payments: "PAYMENTS",
@@ -64,7 +65,7 @@ function getPermissionForRequest(request: FastifyRequest): string | null {
 
   const approvalAction = [
     "approve", "reject", "complete", "confirm", "assign",
-    "resolve", "lock", "unlock", "process",
+    "resolve", "lock", "unlock", "process", "cancel", "verify",
   ].includes(actionPart);
 
   let action = "VIEW";
