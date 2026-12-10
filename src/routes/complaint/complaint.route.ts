@@ -347,7 +347,9 @@ export async function complaintRoutes(
           return parsed;
         };
 
+        const auth = request.adminAuth!;
         const result = await complaintController.listAdmin({
+          adminId: auth.adminId,
           status: query.status,
           category: query.category,
           search: query.search,
@@ -387,8 +389,9 @@ export async function complaintRoutes(
           });
         }
 
+        const auth = request.adminAuth!;
         const complaint =
-          await complaintController.getAdmin(params.id);
+          await complaintController.getAdmin(params.id, auth.adminId);
 
         return reply.send({
           success: true,
