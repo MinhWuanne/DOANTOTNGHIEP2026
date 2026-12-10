@@ -2432,8 +2432,8 @@ function AdminMemberSupportPage() {
                           <input id="wallet-adjustment-amount" type="number" min="0.01" step="0.01" value={walletAdjustmentAmount} onChange={(event) => setWalletAdjustmentAmount(event.target.value)} placeholder="Nhập số tiền cần điều chỉnh" disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"} />
                           <label htmlFor="wallet-adjustment-reason">Lý do điều chỉnh</label>
                           <select id="wallet-adjustment-reason" value={walletAdjustmentReason} onChange={(event) => setWalletAdjustmentReason(event.target.value as typeof walletAdjustmentReason)} disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"}>
-                            <option value="MEMBER_COMPLAINT">Xử lý khiếu nại thành viên</option>
-                            <option value="FRANCHISE_COMPLAINT">Xử lý khiếu nại Franchise</option>
+                            {selectedComplaint.account.platform === "MEMBER" && <option value="MEMBER_COMPLAINT">Xử lý khiếu nại thành viên</option>}
+                            {selectedComplaint.account.platform === "FRANCHISE" && <option value="FRANCHISE_COMPLAINT">Xử lý khiếu nại Franchise</option>}
                             <option value="TRANSACTION_CORRECTION">Điều chỉnh sai lệch giao dịch</option>
                             <option value="COMPENSATION">Bồi hoàn / đền bù</option>
                             <option value="OTHER">Lý do khác</option>
