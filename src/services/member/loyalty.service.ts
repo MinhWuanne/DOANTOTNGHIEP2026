@@ -246,6 +246,7 @@ export class LoyaltyService {
     }
     if (!reason.trim()) throw new Error("ADJUSTMENT_REASON_REQUIRED");
     const id = BigInt(accountId);
+    await this.expirePointsForAccount(id);
     return prisma.$transaction(async (tx) => {
       const member = await tx.userAccount.findFirst({
         where: { id, platform: AccountPlatform.MEMBER },
@@ -310,7 +311,20 @@ export class LoyaltyService {
     });
   }
 
+  async expireAllPoints() {
+    const accountRows = await prisma.pointsLot.findMany({
+      where: { remainingPoints: { gt: 0 }, expiresAt: { lte: new Date() } },
+      distinct: ["pointsAccountId"],
+      select: { pointsAccountId: true },
+      take: 500,
+    });
+    for (const row of accountRows) {
+      await this.expirePointsForAccount(row.pointsAccountId);
+    }
+  }
+
   async getAdminOverview(page = 1, limit = 20, search = "") {
+    await this.expireAllPoints();
     const where = {
       account: {
         platform: AccountPlatform.MEMBER,
