@@ -1030,7 +1030,10 @@
     font-weight: 700;
 }
 
-.member-cart-recommendation-choose {
+ .member-cart-recommendation-choose {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     min-height: 34px;
     margin-top: 2px;
@@ -1042,12 +1045,9 @@
     font-size: 9px;
     font-weight: 750;
     letter-spacing: .5px;
+    text-align: center;
+    text-decoration: none;
     cursor: pointer;
-}
-
-.member-cart-recommendation-choose:disabled {
-    opacity: .45;
-    cursor: not-allowed;
 }
 
 @media (max-width: 900px) {
