@@ -26,6 +26,43 @@ import "./AdminMemberSupportPage.css";
 
 const ORDER_CONFIRMATION_MESSAGE = "__ORDER_CONFIRMATION_CARD__";
 
+const ORDER_RESOLUTION_OPTIONS: Record<string, { value: string; label: string }[]> = {
+  "Theo dõi tiến trình đơn hàng": [
+    { value: "DELIVERY_PENDING", label: "Đơn hàng chưa được giao, tiếp tục theo dõi" },
+    { value: "REDELIVERY", label: "Yêu cầu giao hàng lại" },
+    { value: "MISDELIVERED", label: "Xác định giao nhầm, đang thu hồi/giao lại" },
+    { value: "LOST", label: "Xác nhận thất lạc, chuyển phương án bồi hoàn/thay thế" },
+    { value: "DELIVERED_CONFIRMED", label: "Đã xác minh giao đúng người nhận" },
+    { value: "OTHER", label: "Phương án khác" },
+  ],
+  "Vấn đề khi nhận hàng": [
+    { value: "MISSING_ITEMS_SENT", label: "Bổ sung sản phẩm/phụ kiện còn thiếu" },
+    { value: "REPLACEMENT", label: "Đổi sản phẩm mới" },
+    { value: "REFUND", label: "Hoàn tiền theo chính sách" },
+    { value: "CARRIER_CLAIM", label: "Đang xử lý khiếu nại với đơn vị vận chuyển" },
+    { value: "NO_FAULT", label: "Không xác định được lỗi sau khi đối chiếu" },
+    { value: "OTHER", label: "Phương án khác" },
+  ],
+  "Sai sót thông tin đơn hàng": [
+    { value: "UPDATED", label: "Đã cập nhật thông tin đơn hàng" },
+    { value: "CARRIER_CHANGE_REQUESTED", label: "Đã yêu cầu đơn vị vận chuyển điều chỉnh" },
+    { value: "CANNOT_CHANGE", label: "Không thể điều chỉnh, đã thông báo phương án thay thế" },
+    { value: "ORDER_CORRECTION", label: "Đã điều chỉnh dữ liệu đơn hàng" },
+    { value: "CANCEL_REORDER", label: "Hủy đơn và hướng dẫn tạo đơn mới" },
+    { value: "NO_ERROR", label: "Thông tin đơn hàng chính xác, không phát hiện sai sót" },
+    { value: "OTHER", label: "Phương án khác" },
+  ],
+};
+
+function parseOrderResolution(value: string | null) {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value) as Record<string, unknown>;
+    if (typeof parsed.outcomeLabel !== "string" || typeof parsed.resultSummary !== "string") return null;
+    return parsed as { outcomeCode: string; outcomeLabel: string; executionStatus: "PENDING" | "COMPLETED"; resultSummary: string; memberMessage: string; internalNote?: string; recordedAt?: string };
+  } catch { return null; }
+}
+
 const pageConfig = {
   "/admin/member-support": {
     title: "Xử lý khiếu nại",
@@ -231,6 +268,13 @@ function AdminMemberSupportPage() {
   const [statusLoading, setStatusLoading] = useState(false);
   const [statusError, setStatusError] = useState("");
   const [statusSuccess, setStatusSuccess] = useState("");
+  const [orderResolutionOutcome, setOrderResolutionOutcome] = useState("");
+  const [orderResolutionExecution, setOrderResolutionExecution] = useState<"PENDING" | "COMPLETED">("PENDING");
+  const [orderResolutionSummary, setOrderResolutionSummary] = useState("");
+  const [orderResolutionMemberMessage, setOrderResolutionMemberMessage] = useState("");
+  const [orderResolutionInternalNote, setOrderResolutionInternalNote] = useState("");
+  const [orderResolutionError, setOrderResolutionError] = useState("");
+  const [orderResolutionSaving, setOrderResolutionSaving] = useState(false);
 
   const [pendingTopUpTransactions, setPendingTopUpTransactions] = useState<AdminPendingBankTransaction[]>([]);
   const [topUpTransactionsLoading, setTopUpTransactionsLoading] = useState(false);
@@ -297,6 +341,12 @@ function AdminMemberSupportPage() {
       setMessageError("");
       setStatusError("");
       setStatusSuccess("");
+      setOrderResolutionOutcome("");
+      setOrderResolutionExecution("PENDING");
+      setOrderResolutionSummary("");
+      setOrderResolutionMemberMessage("");
+      setOrderResolutionInternalNote("");
+      setOrderResolutionError("");
       setSelectedAdminId("");
       setPendingTopUpTransactions([]);
       setTopUpTransactionsError("");
@@ -552,6 +602,46 @@ function AdminMemberSupportPage() {
     } finally {
       setAssignmentLoading(false);
     }
+  }
+
+  async function handleSaveOrderResolution() {
+    if (!selectedComplaint || selectedComplaint.category !== "ORDER") return;
+    const options = ORDER_RESOLUTION_OPTIONS[selectedComplaint.subject] ?? [];
+    const outcome = options.find((option) => option.value === orderResolutionOutcome);
+    if (!outcome) { setOrderResolutionError("Vui lòng chọn kết quả xử lý."); return; }
+    if (!orderResolutionSummary.trim() || !orderResolutionMemberMessage.trim()) {
+      setOrderResolutionError("Vui lòng nhập kết quả thực tế và nội dung thông báo cho thành viên."); return;
+    }
+    if (!selectedComplaint.assignments.some((item) => item.adminId === currentAdminId)) {
+      setOrderResolutionError("Chỉ Admin đang phụ trách mới có thể ghi nhận kết quả."); return;
+    }
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) { setOrderResolutionError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."); return; }
+    try {
+      setOrderResolutionSaving(true);
+      setOrderResolutionError("");
+      await updateAdminComplaintStatus(accessToken, selectedComplaint.id, {
+        status: orderResolutionExecution === "COMPLETED" ? "RESOLVED" : "IN_PROGRESS",
+        resolutionReason: orderResolutionSummary.trim(),
+        resolutionDetails: {
+          outcomeCode: outcome.value,
+          outcomeLabel: outcome.label,
+          executionStatus: orderResolutionExecution,
+          resultSummary: orderResolutionSummary.trim(),
+          memberMessage: orderResolutionMemberMessage.trim(),
+          internalNote: orderResolutionInternalNote.trim() || undefined,
+        },
+      });
+      await loadComplaintDetail(selectedComplaint.id);
+      await loadComplaints();
+      setOrderResolutionOutcome("");
+      setOrderResolutionSummary("");
+      setOrderResolutionMemberMessage("");
+      setOrderResolutionInternalNote("");
+      setStatusSuccess(orderResolutionExecution === "COMPLETED" ? "Đã lưu kết quả và hoàn tất phiếu hỗ trợ." : "Đã lưu kết quả tạm thời. Phiếu tiếp tục ở trạng thái đang xử lý.");
+    } catch (err) {
+      setOrderResolutionError(err instanceof Error ? err.message : "Không thể lưu kết quả xử lý.");
+    } finally { setOrderResolutionSaving(false); }
   }
 
   async function handleCloseConversation() {
@@ -1879,6 +1969,56 @@ function AdminMemberSupportPage() {
                     {selectedComplaint.details.orderDeliveredAt && <div><dt>Hệ thống ghi nhận đã giao</dt><dd>{formatComplaintTime(selectedComplaint.details.orderDeliveredAt)}</dd></div>}
                     {selectedComplaint.details.orderEstimatedDeliveryAt && <div><dt>Dự kiến giao</dt><dd>{formatComplaintTime(selectedComplaint.details.orderEstimatedDeliveryAt)}</dd></div>}
                   </dl>
+                </section>
+              )}
+              {selectedComplaint.category === "ORDER" && selectedComplaint.histories.some((history) => history.action === "ORDER_RESOLUTION_RECORDED") && (
+                <section className="admin-support-processing-data admin-support-order-resolution-history">
+                  <h3>Kết quả xử lý đã ghi nhận</h3>
+                  {[...selectedComplaint.histories].filter((history) => history.action === "ORDER_RESOLUTION_RECORDED").reverse().map((history, index) => {
+                    const resolution = parseOrderResolution(history.newValue);
+                    if (!resolution) return null;
+                    return (
+                      <article className="admin-support-order-resolution-record" key={history.createdAt + "-" + index}>
+                        <div className="admin-support-order-resolution-record-top">
+                          <strong>{resolution.outcomeLabel}</strong>
+                          <span>{resolution.executionStatus === "COMPLETED" ? "Đã hoàn tất nghiệp vụ" : "Đang tiếp tục xử lý"}</span>
+                        </div>
+                        <p>{resolution.resultSummary}</p>
+                        <small>Thông báo thành viên: {resolution.memberMessage}</small>
+                        {resolution.internalNote && <small>Ghi chú nội bộ: {resolution.internalNote}</small>}
+                        <time>{formatComplaintTime(history.createdAt)}</time>
+                      </article>
+                    );
+                  })}
+                </section>
+              )}
+              {selectedComplaint.category === "ORDER" && !isComplaintClosed && (
+                <section className="admin-support-processing-data admin-support-order-resolution-form">
+                  <div className="admin-support-business-actions-heading">
+                    <span>KẾT QUẢ XỬ LÝ ĐƠN HÀNG</span>
+                    <strong>Ghi nhận phương án và kết quả thực tế</strong>
+                    <small>Lưu kết quả tạm thời để tiếp tục theo dõi, hoặc xác nhận hoàn tất khi nghiệp vụ đã thực sự kết thúc.</small>
+                  </div>
+                  <label htmlFor="order-resolution-outcome">Kết quả / phương án xử lý</label>
+                  <select id="order-resolution-outcome" value={orderResolutionOutcome} onChange={(event) => setOrderResolutionOutcome(event.target.value)} disabled={orderResolutionSaving}>
+                    <option value="">Chọn kết quả xử lý</option>
+                    {(ORDER_RESOLUTION_OPTIONS[selectedComplaint.subject] ?? [{ value: "OTHER", label: "Phương án khác" }]).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                  <label htmlFor="order-resolution-execution">Tiến độ thực hiện</label>
+                  <select id="order-resolution-execution" value={orderResolutionExecution} onChange={(event) => setOrderResolutionExecution(event.target.value as "PENDING" | "COMPLETED")} disabled={orderResolutionSaving}>
+                    <option value="PENDING">Chưa hoàn tất – tiếp tục theo dõi</option>
+                    <option value="COMPLETED">Đã hoàn tất nghiệp vụ</option>
+                  </select>
+                  <label htmlFor="order-resolution-summary">Kết quả xác minh / việc đã thực hiện</label>
+                  <textarea id="order-resolution-summary" rows={3} value={orderResolutionSummary} onChange={(event) => setOrderResolutionSummary(event.target.value)} placeholder="Ví dụ: Đã xác minh với đơn vị vận chuyển và yêu cầu giao lại kiện hàng..." disabled={orderResolutionSaving} />
+                  <label htmlFor="order-resolution-member-message">Nội dung thông báo cho thành viên</label>
+                  <textarea id="order-resolution-member-message" rows={3} value={orderResolutionMemberMessage} onChange={(event) => setOrderResolutionMemberMessage(event.target.value)} placeholder="Nội dung thành viên sẽ nhìn thấy trong phiếu kết quả..." disabled={orderResolutionSaving} />
+                  <label htmlFor="order-resolution-internal-note">Ghi chú nội bộ (không hiển thị cho thành viên)</label>
+                  <textarea id="order-resolution-internal-note" rows={2} value={orderResolutionInternalNote} onChange={(event) => setOrderResolutionInternalNote(event.target.value)} placeholder="Thông tin đối soát, mã vận đơn, người liên hệ..." disabled={orderResolutionSaving} />
+                  {orderResolutionError && <p className="admin-support-error" role="alert">{orderResolutionError}</p>}
+                  <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleSaveOrderResolution()} disabled={orderResolutionSaving}>
+                    {orderResolutionSaving ? "Đang lưu kết quả..." : orderResolutionExecution === "COMPLETED" ? "Lưu và hoàn tất phiếu" : "Lưu kết quả, tiếp tục theo dõi"}
+                  </button>
                 </section>
               )}
               {selectedComplaint.category === "ORDER" && selectedComplaint.details?.orderIssueType && (
