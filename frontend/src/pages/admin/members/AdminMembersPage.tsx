@@ -346,6 +346,9 @@ export default function AdminMembersPage() {
   const [recentWalletTransactions, setRecentWalletTransactions] =
     useState<AdminWalletTransaction[]>([]);
 
+  const [memberWalletBalance, setMemberWalletBalance] =
+    useState<string | null>(null);
+
   const [recentWalletTransactionsLoading, setRecentWalletTransactionsLoading] =
     useState(false);
 
@@ -471,6 +474,7 @@ export default function AdminMembersPage() {
     setRecentOrdersLoading(true);
     setRecentOrdersError(null);
     setRecentWalletTransactions([]);
+    setMemberWalletBalance(null);
     setRecentWalletTransactionsLoading(true);
     setRecentWalletTransactionsError(null);
     setMemberComplaints([]);
@@ -540,6 +544,7 @@ export default function AdminMembersPage() {
         setMemberOrderSummary(summary.orderSummary);
         setRecentOrders(summary.orders);
         setRecentWalletTransactions(summary.walletTransactions);
+        setMemberWalletBalance(summary.walletBalance);
         setMemberComplaints(summary.complaints);
         setMemberReturns(summary.returns);
       } catch (err) {
@@ -1686,7 +1691,9 @@ export default function AdminMembersPage() {
                     <div className="admin-member-detail-heading">
                       <h3>Giao dịch ví gần đây</h3>
 
-                      <span>Chỉ xem · Tối đa 5 giao dịch</span>
+                      <span>
+                        Chỉ xem · Số dư: {memberWalletBalance === null ? "Chưa có ví" : formatCurrency(memberWalletBalance)} · 5 giao dịch gần nhất
+                      </span>
                     </div>
 
                     {recentWalletTransactionsLoading ? (
