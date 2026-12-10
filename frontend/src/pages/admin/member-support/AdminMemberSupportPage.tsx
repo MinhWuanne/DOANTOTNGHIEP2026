@@ -274,23 +274,8 @@ function AdminMemberSupportPage() {
       setShowEarlierMessages(false);
       setShowClosedHistory(false);
 
-      // Reset financial adjustment UI when switching complaints.
-      setShowAdjustmentForm(false);
-      setAdjustmentTicket(null);
-      setAdjustmentPassword("");
-      setAdjustmentAmount("");
-      setAdjustmentDirection("CREDIT");
-      setAdjustmentReason("MEMBER_COMPLAINT");
-      setAdjustmentNote("");
-      setAdjustmentError("");
-      setAdjustmentSuccess("");
-
       setDetailLoading(true);
       setDetailError("");
-
-      setBusinessActionError("");
-      setBusinessActionSuccess("");
-      setOrderTargetStatus("CONFIRMED");
 
       setAssignmentError("");
       setAssignmentSuccess("");
