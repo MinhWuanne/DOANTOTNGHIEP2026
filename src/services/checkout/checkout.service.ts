@@ -187,7 +187,7 @@ export class CheckoutService {
 
       const redeemPoints = input.redeemPoints ?? 0;
       if (!Number.isInteger(redeemPoints) || redeemPoints < 0 ||
-          (redeemPoints > 0 && (redeemPoints < 500 || redeemPoints % 100 !== 0))) {
+          (redeemPoints > 0 && redeemPoints < 500)) {
         throw new Error("INVALID_POINTS_REDEMPTION");
       }
       const pointsDiscount = new Prisma.Decimal(redeemPoints * 100);
