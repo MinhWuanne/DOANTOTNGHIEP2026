@@ -483,6 +483,8 @@ export default function MemberComplaintWidget() {
     const selectedIsClosed = selectedComplaint
         ? isComplaintClosed(selectedComplaint.status)
         : false;
+    const selectedReferenceLabel = referenceOptions.find((option) => option.value === reference)?.label ?? "";
+    const orderCanUseMemberReturns = category === "ORDER" && selectedReferenceLabel.includes("Đã giao hàng");
     const displayedMessages = selectedIsClosed
         ? (showClosedHistory ? conversationMessages : [])
         : (showEarlierMessages ? conversationMessages : recentMessages);
@@ -697,6 +699,7 @@ export default function MemberComplaintWidget() {
                                         value={category}
                                         onChange={(event) => {
                                             setCategory(event.target.value as ComplaintCategory);
+                                            setSubject("");
                                             setReference("");
                                             setAmount("");
                                             setOccurredAt("");
@@ -778,6 +781,13 @@ export default function MemberComplaintWidget() {
                                                 : "Không tìm thấy giao dịch liên quan trong danh mục này; bạn vẫn có thể gửi yêu cầu và mô tả chi tiết."}
                                         </span>
                                     </div>
+                                    {orderCanUseMemberReturns && (
+                                        <div className="member-complaint-self-service-note">
+                                            <strong>Đơn hàng đã được giao thành công</strong>
+                                            <p>Nếu bạn muốn đổi hoặc trả sản phẩm, hãy sử dụng quy trình Đổi trả có sẵn trong tài khoản. Yêu cầu này không cần mở cuộc trò chuyện hỗ trợ.</p>
+                                            <a href="/member/returns">Đi đến mục Đổi trả →</a>
+                                        </div>
+                                    )}
                                     {reference && (
                                         <div className="member-complaint-reference-summary">
                                             <span>Thông tin đã chọn</span>
@@ -816,9 +826,9 @@ export default function MemberComplaintWidget() {
                                     <button
                                         type="submit"
                                         className="member-complaint-primary-button"
-                                        disabled={isSubmitting}
+                                        disabled={isSubmitting || orderCanUseMemberReturns}
                                     >
-                                        {isSubmitting ? "Đang gửi..." : "Gửi khiếu nại"}
+                                        {orderCanUseMemberReturns ? "Sử dụng mục Đổi trả" : isSubmitting ? "Đang gửi..." : "Gửi yêu cầu hỗ trợ"}
                                     </button>
                                 </div>
                             </form>
