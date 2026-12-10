@@ -368,35 +368,20 @@ export default function StorefrontHeader() {
                   </section>
 
                   <div className="home-mega-menu-groups">
-                    {categoryMenuGroups.map((group) => {
-                      const parentCategory = findCategory(group.slugs);
-                      const isOverviewGroup = true;
+                    {categoryMenuGroups.map((group) => (
+                      <section
+                        key={group.title}
+                        className="home-mega-menu-group"
+                      >
+                        <h3 className="home-mega-menu-group-title">
+                          {group.title}
+                        </h3>
 
-                      return (
-                        <section
-                          key={group.title}
-                          className="home-mega-menu-group"
-                        >
-                          {parentCategory && !isOverviewGroup ? (
-                            <Link
-                              to={`/products?category=${encodeURIComponent(parentCategory.slug)}`}
-                              className="home-mega-menu-group-title"
-                              onClick={handleCategoryClick}
-                            >
-                              {group.title}
-                            </Link>
-                          ) : (
-                            <h3 className="home-mega-menu-group-title">
-                              {group.title}
-                            </h3>
-                          )}
-
-                          <div className="home-mega-menu-subitems">
-                            {group.items.map(renderCategoryItem)}
-                          </div>
-                        </section>
-                      );
-                    })}
+                        <div className="home-mega-menu-subitems">
+                          {group.items.map(renderCategoryItem)}
+                        </div>
+                      </section>
+                    ))}
                   </div>
                 </div>
               </div>
