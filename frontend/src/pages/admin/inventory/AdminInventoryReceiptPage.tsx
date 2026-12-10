@@ -567,17 +567,7 @@ function AdminInventoryReceiptPage() {
                         <option value="CONFIRMED">Đã nhập</option>
                         <option value="CANCELLED">Đã hủy</option>
                     </select>
-
-                    <select
-                        className="admin-select"
-                        value={limit}
-                        onChange={(event) => setLimit(Number(event.target.value))}
-                        aria-label="Số phiếu mỗi trang"
-                    >
-                        <option value={10}>10 / trang</option>
-                        <option value={20}>20 / trang</option>
-                        <option value={50}>50 / trang</option>
-                    </select>
+ 
                 </div>
 
                 {loading ? (
@@ -612,6 +602,7 @@ function AdminInventoryReceiptPage() {
                                     <tr>
                                         <th>Mã phiếu</th>
                                         <th>Số mặt hàng</th>
+                                        <th>Tổng số lượng</th>
                                         <th>Người tạo</th>
                                         <th>Ngày tạo</th>
                                         <th>Trạng thái</th>
@@ -625,6 +616,7 @@ function AdminInventoryReceiptPage() {
                                                 <strong>{receipt.receiptNumber}</strong>
                                             </td>
                                             <td>{formatNumber(receipt.items.length)}</td>
+                                            <td>{formatNumber(receipt.items.reduce((total, item) => total + item.quantity, 0))}</td>
                                             <td>{receipt.createdBy.username}</td>
                                             <td>{formatDate(receipt.createdAt)}</td>
                                             <td>
