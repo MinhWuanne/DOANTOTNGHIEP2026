@@ -40,22 +40,10 @@ export default function StorefrontFooter() {
 
         <div className="home-footer-column">
           <h2>HỖ TRỢ KHÁCH HÀNG</h2>
-          <span className="home-coming-soon-item">
-            Hướng dẫn mua hàng
-            <small className="home-coming-soon-badge">Coming soon</small>
-          </span>
-          <span className="home-coming-soon-item">
-            Chính sách giao hàng
-            <small className="home-coming-soon-badge">Coming soon</small>
-          </span>
-          <span className="home-coming-soon-item">
-            Chính sách đổi trả
-            <small className="home-coming-soon-badge">Coming soon</small>
-          </span>
-          <span className="home-coming-soon-item">
-            Phương thức thanh toán
-            <small className="home-coming-soon-badge">Coming soon</small>
-          </span>
+          <Link to="/help/huong-dan-mua-hang">Hướng dẫn mua hàng</Link>
+          <Link to="/help/chinh-sach-giao-hang">Chính sách giao hàng</Link>
+          <Link to="/help/chinh-sach-doi-tra">Chính sách đổi trả</Link>
+          <Link to="/help/phuong-thuc-thanh-toan">Phương thức thanh toán</Link>
         </div>
 
         <div className="home-footer-column">
