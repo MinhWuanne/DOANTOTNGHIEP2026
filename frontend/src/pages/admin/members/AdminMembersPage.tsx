@@ -1465,7 +1465,7 @@ export default function AdminMembersPage() {
                       </div>
                     </div>
 
-                    <div className="admin-member-tree-stats">
+                    <div className="admin-member-order-stats">
                       <div className="admin-member-tree-stat">
                         <span>Tổng đơn hàng</span>
                         <strong>{memberOrderSummary.total}</strong>
@@ -1481,6 +1481,9 @@ export default function AdminMembersPage() {
                         <strong>{memberOrderSummary.inProgress}</strong>
                         <small>Chờ xử lý đến đang giao</small>
                       </div>
+                    </div>
+
+                    <div className="admin-member-tree-stats">
                       <div className="admin-member-tree-stat">
                         <span>Cấp dưới trực tiếp</span>
 
