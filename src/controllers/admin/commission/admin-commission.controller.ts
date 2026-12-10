@@ -6,6 +6,13 @@ export class AdminCommissionController {
     return adminCommissionService.getCommissions();
   }
 
+  async approveCommission(id: string) {
+    if (!/^[1-9]\\d*$/.test(id)) {
+      throw new Error("INVALID_COMMISSION_ID");
+    }
+    return commissionService.approveCommission(BigInt(id));
+  }
+
   async getCommissionById(id: string) {
     if (!/^[1-9]\d*$/.test(id)) {
       throw new Error("INVALID_COMMISSION_ID");
