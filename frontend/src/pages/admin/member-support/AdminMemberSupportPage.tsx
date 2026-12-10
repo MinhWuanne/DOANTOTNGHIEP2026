@@ -25,6 +25,10 @@ import {
   type FinancialAdjustmentDirection,
   type FinancialAdjustmentReason,
 } from "../../../services/api/admin-wallet.api";
+import { approveAdminReturn, rejectAdminReturn } from "../../../services/api/admin-return.api";
+import { approveAdminWithdrawal, rejectAdminWithdrawal, completeAdminWithdrawal } from "../../../services/api/admin-withdrawal.api";
+import { approveAdminCommission, payAdminCommission } from "../../../services/api/admin-commission.api";
+import { updateAdminOrderStatus, type OrderStatus } from "../../../services/api/admin-order.api";
 import { getAccessToken } from "../../../utils/auth";
 import "./AdminMemberSupportPage.css";
 
@@ -248,6 +252,10 @@ function AdminMemberSupportPage() {
   const [adjustmentLoading, setAdjustmentLoading] = useState(false);
   const [adjustmentError, setAdjustmentError] = useState("");
   const [adjustmentSuccess, setAdjustmentSuccess] = useState("");
+  const [businessActionLoading, setBusinessActionLoading] = useState(false);
+  const [businessActionError, setBusinessActionError] = useState("");
+  const [businessActionSuccess, setBusinessActionSuccess] = useState("");
+  const [orderTargetStatus, setOrderTargetStatus] = useState<OrderStatus>("CONFIRMED");
 
   async function loadComplaints(search = searchTerm) {
     const accessToken = getAccessToken("ADMIN");
@@ -307,6 +315,10 @@ function AdminMemberSupportPage() {
 
       setDetailLoading(true);
       setDetailError("");
+
+      setBusinessActionError("");
+      setBusinessActionSuccess("");
+      setOrderTargetStatus("CONFIRMED");
 
       setAssignmentError("");
       setAssignmentSuccess("");
@@ -652,6 +664,56 @@ function AdminMemberSupportPage() {
       });
     } finally {
       setRecallingMessageId(null);
+    }
+  }
+
+  async function handleComplaintBusinessAction(action: string) {
+    if (!selectedComplaint || businessActionLoading) return;
+    const reference = selectedComplaint.details?.reference;
+    const category = selectedComplaint.category;
+    const isReferenceAction = ["ORDER", "RETURN", "WITHDRAWAL", "COMMISSION"].includes(category);
+    if (isReferenceAction && (!reference || !/^[1-9]\\d*$/.test(reference))) {
+      setBusinessActionError("Phiếu chưa liên kết với bản ghi hợp lệ. Vui lòng yêu cầu Member bổ sung mã tham chiếu.");
+      return;
+    }
+    const token = getAccessToken("ADMIN");
+    if (!token) {
+      setBusinessActionError("Phiên đăng nhập ADMIN không hợp lệ.");
+      return;
+    }
+    const confirmation: Record<string, string> = {
+      approveReturn: "Duyệt yêu cầu này sẽ thực hiện hoàn tiền, cập nhật đơn hàng và khôi phục tồn kho trong cùng một giao dịch. Tiếp tục?",
+      rejectReturn: "Bạn có chắc chắn muốn từ chối yêu cầu trả hàng này?",
+      approveWithdrawal: "Bạn có chắc chắn muốn duyệt yêu cầu rút tiền này?",
+      rejectWithdrawal: "Bạn có chắc chắn muốn từ chối yêu cầu rút tiền này?",
+      completeWithdrawal: "Xác nhận hoàn tất chi trả cho yêu cầu rút tiền này?",
+      approveCommission: "Bạn có chắc chắn muốn duyệt khoản hoa hồng này?",
+      payCommission: "Xác nhận thanh toán khoản hoa hồng này?",
+      updateOrder: `Cập nhật trạng thái đơn hàng sang ${orderTargetStatus}?`,
+    };
+    if (confirmation[action] && !window.confirm(confirmation[action])) return;
+
+    setBusinessActionLoading(true);
+    setBusinessActionError("");
+    setBusinessActionSuccess("");
+    try {
+      if (action === "approveReturn") await approveAdminReturn(token, reference!);
+      else if (action === "rejectReturn") await rejectAdminReturn(token, reference!, { note: "Từ chối qua phiếu hỗ trợ " + selectedComplaint.ticketCode });
+      else if (action === "approveWithdrawal") await approveAdminWithdrawal(token, reference!);
+      else if (action === "rejectWithdrawal") await rejectAdminWithdrawal(token, reference!, "Từ chối qua phiếu hỗ trợ " + selectedComplaint.ticketCode);
+      else if (action === "completeWithdrawal") await completeAdminWithdrawal(token, reference!);
+      else if (action === "approveCommission") await approveAdminCommission(token, reference!);
+      else if (action === "payCommission") await payAdminCommission(token, reference!);
+      else if (action === "updateOrder") await updateAdminOrderStatus(token, reference!, { status: orderTargetStatus });
+      else return;
+
+      setBusinessActionSuccess("Đã gửi thao tác nghiệp vụ. Dữ liệu được cập nhật từ phân hệ gốc.");
+      await loadComplaintDetail(selectedComplaint.id);
+      await loadComplaints();
+    } catch (err) {
+      setBusinessActionError(err instanceof Error ? err.message : "Không thể thực hiện thao tác nghiệp vụ.");
+    } finally {
+      setBusinessActionLoading(false);
     }
   }
 
@@ -1225,6 +1287,60 @@ function AdminMemberSupportPage() {
               >
                 Mở phân hệ xử lý →
               </button>
+            </section>
+          )}
+
+          {selectedComplaint && !isComplaintClosed && (
+            <section className="admin-support-business-actions">
+              <div className="admin-support-business-actions-heading">
+                <span>THAO TÁC NGHIỆP VỤ</span>
+                <strong>Xử lý trực tiếp từ phiếu hỗ trợ</strong>
+                <small>Các thao tác gọi API của phân hệ gốc, có kiểm tra trạng thái và xác nhận trước khi thực hiện.</small>
+              </div>
+
+              {selectedComplaint.category === "ORDER" && selectedComplaint.details?.reference && (
+                <div className="admin-support-business-action-row">
+                  <label htmlFor="complaint-order-status">Trạng thái đơn hàng</label>
+                  <select id="complaint-order-status" value={orderTargetStatus} onChange={(event) => setOrderTargetStatus(event.target.value as OrderStatus)} disabled={businessActionLoading}>
+                    {(["CONFIRMED", "PROCESSING", "SHIPPING", "DELIVERED", "CANCELLED"] as OrderStatus[]).map((status) => <option key={status} value={status}>{status}</option>)}
+                  </select>
+                  <button type="button" onClick={() => void handleComplaintBusinessAction("updateOrder")} disabled={businessActionLoading}>Cập nhật đơn hàng</button>
+                </div>
+              )}
+
+              {selectedComplaint.category === "RETURN" && selectedComplaint.details?.reference && (
+                <div className="admin-support-business-action-row">
+                  <button type="button" onClick={() => void handleComplaintBusinessAction("approveReturn")} disabled={businessActionLoading}>Duyệt & hoàn tiền</button>
+                  <button type="button" className="is-danger" onClick={() => void handleComplaintBusinessAction("rejectReturn")} disabled={businessActionLoading}>Từ chối yêu cầu</button>
+                </div>
+              )}
+
+              {selectedComplaint.category === "WITHDRAWAL" && selectedComplaint.details?.reference && (
+                <div className="admin-support-business-action-row">
+                  <button type="button" onClick={() => void handleComplaintBusinessAction("approveWithdrawal")} disabled={businessActionLoading}>Duyệt rút tiền</button>
+                  <button type="button" className="is-danger" onClick={() => void handleComplaintBusinessAction("rejectWithdrawal")} disabled={businessActionLoading}>Từ chối</button>
+                  <button type="button" onClick={() => void handleComplaintBusinessAction("completeWithdrawal")} disabled={businessActionLoading}>Xác nhận đã chi trả</button>
+                </div>
+              )}
+
+              {selectedComplaint.category === "COMMISSION" && selectedComplaint.details?.reference && (
+                <div className="admin-support-business-action-row">
+                  <button type="button" onClick={() => void handleComplaintBusinessAction("approveCommission")} disabled={businessActionLoading}>Duyệt hoa hồng</button>
+                  <button type="button" onClick={() => void handleComplaintBusinessAction("payCommission")} disabled={businessActionLoading}>Xác nhận thanh toán</button>
+                </div>
+              )}
+
+              {selectedComplaint.category === "PAYMENT" && (
+                <p className="admin-support-business-action-note">Đối soát thanh toán cần xác minh giao dịch ngân hàng. Hãy dùng phân hệ thanh toán để xử lý; hệ thống không cho phép tự đánh dấu đã thanh toán khi chưa có giao dịch xác thực.</p>
+              )}
+
+              {selectedComplaint.category === "WALLET" && (
+                <p className="admin-support-business-action-note">Điều chỉnh số dư được thực hiện bằng phiếu tài chính riêng, yêu cầu mật khẩu xác nhận và có thời hạn hiệu lực ở phần bên dưới.</p>
+              )}
+
+              {businessActionError && <p role="alert" className="admin-support-business-action-error">{businessActionError}</p>}
+              {businessActionSuccess && <p role="status" className="admin-support-business-action-success">{businessActionSuccess}</p>}
+              {businessActionLoading && <p className="admin-support-business-action-note">Đang xử lý và đồng bộ dữ liệu...</p>}
             </section>
           )}
 
