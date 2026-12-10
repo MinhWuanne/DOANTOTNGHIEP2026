@@ -28,6 +28,7 @@ export interface CreateComplaintInput {
     category: string;
     subject: string;
     content: string;
+    details?: Record<string, string>;
 }
 
 export interface SendComplaintMessageWithAttachmentInput {
@@ -64,6 +65,13 @@ export class ComplaintService {
 
         const subject = input.subject?.trim();
         const content = input.content?.trim();
+        const allowedDetailKeys = ["reference", "amount", "occurredAt", "requestedResolution", "description"];
+        const details = Object.fromEntries(
+            Object.entries(input.details ?? {})
+                .filter(([key, value]) => allowedDetailKeys.includes(key) && typeof value === "string")
+                .map(([key, value]) => [key, value.trim().slice(0, 1000)])
+                .filter(([, value]) => value.length > 0),
+        );
 
         if (!subject || subject.length > MAX_SUBJECT_LENGTH) {
             throw new Error("COMPLAINT_INVALID_SUBJECT");
@@ -135,6 +143,7 @@ export class ComplaintService {
                                 | "REF"
                                 | "OTHER",
                             subject,
+                            details: Object.keys(details).length ? details : undefined,
                             status: ComplaintStatus.PENDING,
                             firstResponseAt: null,
                             lastMemberMessageAt: now,
@@ -318,6 +327,7 @@ export class ComplaintService {
                 subject: true,
                 status: true,
                 resolutionReason: true,
+                details: true,
                 responseDueAt: true,
                 responsePending: true,
                 firstResponseAt: true,
@@ -487,6 +497,7 @@ export class ComplaintService {
                 subject: true,
                 status: true,
                 resolutionReason: true,
+                details: true,
                 firstResponseAt: true,
                 lastMemberMessageAt: true,
                 lastAdminReplyAt: true,
