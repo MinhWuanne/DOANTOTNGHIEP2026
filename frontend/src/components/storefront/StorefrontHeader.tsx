@@ -352,15 +352,13 @@ export default function StorefrontHeader() {
               onMouseLeave={() => setMegaMenuOpen(false)}
             >
 
-              <Link
-                to="/products"
+              <button
+                type="button"
                 className="home-navigation-link home-mega-menu-trigger"
                 aria-expanded={megaMenuOpen}
                 aria-haspopup="true"
-                onClick={(event) => {
-                  event.preventDefault();
-                  setMegaMenuOpen((current) => !current);
-                }}
+                aria-controls="member-product-mega-menu"
+                onClick={() => setMegaMenuOpen((current) => !current)}
               >
                 SẢN PHẨM
                 <span
@@ -368,10 +366,10 @@ export default function StorefrontHeader() {
                     }`}
                   aria-hidden="true"
                 />
-              </Link>
+              </button>
 
 
-              <div className="home-mega-menu-panel">
+              <div className="home-mega-menu-panel" id="member-product-mega-menu">
                 <div className="home-mega-menu-content">
                   <section className="home-mega-menu-heading">
                     <span className="home-mega-menu-eyebrow">
