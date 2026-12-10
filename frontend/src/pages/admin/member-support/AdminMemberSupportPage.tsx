@@ -507,8 +507,8 @@ function AdminMemberSupportPage() {
       return;
     }
 
-    if (!content) {
-      setMessageError("Vui lòng nhập nội dung tin nhắn.");
+    if (!content && !selectedAttachment) {
+      setMessageError("Vui lòng nhập nội dung hoặc chọn tệp đính kèm.");
       return;
     }
 
