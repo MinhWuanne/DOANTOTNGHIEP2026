@@ -616,6 +616,10 @@ export class ComplaintService {
                 throw new Error("COMPLAINT_ALREADY_CLOSED");
             }
 
+            if (!complaint.assignments.some((assignment) => assignment.adminId === actorId)) {
+                throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
+            }
+
             const targetAdmin = await tx.adminAccount.findUnique({
                 where: {
                     id: targetAdminId,
