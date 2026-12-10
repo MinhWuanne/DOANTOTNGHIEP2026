@@ -10,6 +10,7 @@ export type MemberPaymentMethod =
 export interface MemberCheckoutInput {
   addressId: string | number;
   paymentMethod: MemberPaymentMethod;
+  redeemPoints?: number;
 }
 
 export interface MemberCheckoutOrder {
@@ -47,6 +48,7 @@ export async function checkoutMemberCart(
         platform: "MEMBER",
         addressId: input.addressId,
         paymentMethod: input.paymentMethod,
+        redeemPoints: input.redeemPoints ?? 0,
       }),
     },
   );
