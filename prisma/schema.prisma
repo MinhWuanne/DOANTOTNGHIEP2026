@@ -463,6 +463,7 @@ model PointsAccount {
   updatedAt     DateTime            @updatedAt
   account       UserAccount         @relation(fields: [accountId], references: [id])
   transactions  PointsTransaction[]
+  lots          PointsLot[]
 
   @@map("points_accounts")
 }
@@ -486,6 +487,34 @@ model PointsTransaction {
   @@index([expiresAt])
   @@index([type, createdAt])
   @@map("points_transactions")
+}
+
+model PointsLot {
+  id                 BigInt   @id @default(autoincrement())
+  pointsAccountId    BigInt
+  sourceTransactionId BigInt  @unique
+  originalPoints     Int
+  remainingPoints    Int
+  expiresAt          DateTime
+  createdAt          DateTime @default(now())
+  pointsAccount      PointsAccount @relation(fields: [pointsAccountId], references: [id])
+  allocations        PointsRedemptionAllocation[]
+
+  @@index([pointsAccountId, expiresAt, remainingPoints])
+  @@map("points_lots")
+}
+
+model PointsRedemptionAllocation {
+  id                     BigInt   @id @default(autoincrement())
+  redemptionTransactionId BigInt
+  pointsLotId            BigInt
+  pointsConsumed         Int
+  createdAt              DateTime @default(now())
+  pointsLot              PointsLot @relation(fields: [pointsLotId], references: [id])
+
+  @@unique([redemptionTransactionId, pointsLotId])
+  @@index([redemptionTransactionId])
+  @@map("points_redemption_allocations")
 }
 
 model Wallet {
