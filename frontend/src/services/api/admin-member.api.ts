@@ -1,4 +1,8 @@
 ﻿import { API_BASE_URL } from "./api-config";
+import type { AdminOrderListItem } from "./admin-order.api";
+import type { AdminWalletTransaction } from "./admin-wallet.api";
+import type { AdminComplaintListItem } from "./admin-complaint.api";
+import type { AdminReturnListItem } from "./admin-return.api";
 
 export type MemberStatus =
   | "ACTIVE"
@@ -82,6 +86,42 @@ export interface AdminMemberReferralTree {
   directCount: number;
   totalDescendantCount: number;
   directMembers: AdminMemberReferralTreeMember[];
+}
+
+
+export interface AdminMember360Summary {
+  orders: AdminOrderListItem[];
+  orderSummary: {
+    total: number;
+    delivered: number;
+    inProgress: number;
+  };
+  walletBalance: string | null;
+  walletTransactions: AdminWalletTransaction[];
+  complaints: AdminComplaintListItem[];
+  returns: AdminReturnListItem[];
+}
+
+export async function getAdminMember360Summary(
+  accessToken: string,
+  id: string,
+): Promise<AdminMember360Summary> {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/members/${encodeURIComponent(id)}/360`,
+    {
+      method: "GET",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await getErrorMessage(response, "MEMBER_360_SUMMARY_FAILED"),
+    );
+  }
+
+  const data = await response.json();
+  return data.data;
 }
 
 export interface UpdateAdminMemberInput {
