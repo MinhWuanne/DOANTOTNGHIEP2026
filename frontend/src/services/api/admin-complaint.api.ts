@@ -495,6 +495,66 @@ export async function transferAdminComplaint(
 }
 
 
+export interface AdminMissingCommissionOrder {
+  id: string;
+  orderNumber: string;
+  platform: "MEMBER" | "FRANCHISE";
+  totalAmount: string;
+  deliveredAt: string | null;
+  commissionEligibleAt: string | null;
+  buyerName: string;
+}
+
+export async function getAdminComplaintCommissionCandidates(
+  accessToken: string,
+  complaintId: string,
+): Promise<AdminMissingCommissionOrder[]> {
+  const response = await fetch(`${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/commission-candidates`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  return parseResponse<AdminMissingCommissionOrder[]>(response, "COMPLAINT_COMMISSION_CANDIDATES_FAILED");
+}
+
+export async function createAdminComplaintCommission(
+  accessToken: string,
+  complaintId: string,
+  orderId: string,
+): Promise<unknown> {
+  const response = await fetch(`${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/commission/create`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ orderId }),
+  });
+  return parseResponse<unknown>(response, "COMPLAINT_COMMISSION_CREATE_FAILED");
+}
+
+export async function approveAdminComplaintCommission(
+  accessToken: string,
+  complaintId: string,
+  commissionId: string,
+): Promise<unknown> {
+  const response = await fetch(`${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/commission/approve`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ commissionId }),
+  });
+  return parseResponse<unknown>(response, "COMPLAINT_COMMISSION_APPROVE_FAILED");
+}
+
+export async function payAdminComplaintCommission(
+  accessToken: string,
+  complaintId: string,
+  commissionId: string,
+): Promise<unknown> {
+  const response = await fetch(`${API_BASE_URL}/admin/complaints/${encodeURIComponent(complaintId)}/commission/pay`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ commissionId }),
+  });
+  return parseResponse<unknown>(response, "COMPLAINT_COMMISSION_PAY_FAILED");
+}
+
 export async function updateAdminComplaintAccountProfile(
   accessToken: string,
   complaintId: string,
