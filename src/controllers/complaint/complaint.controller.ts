@@ -15,6 +15,7 @@ export interface CreateComplaintRequest {
     category: string;
     subject: string;
     content: string;
+    details?: Record<string, string>;
 }
 
 export class ComplaintController {
@@ -29,6 +30,7 @@ export class ComplaintController {
             category: input.category,
             subject: input.subject,
             content: input.content,
+            details: input.details,
         });
     }
 
