@@ -489,6 +489,16 @@ function AdminSidebar() {
             </NavLink>
 
             <NavLink
+              to="/admin/loyalty"
+              className={`admin-sidebar-link${location.pathname.startsWith("/admin/loyalty") ? " active" : ""}`}
+            >
+              <MenuIcon>
+                <span aria-hidden="true">✦</span>
+              </MenuIcon>
+              <span>Loyalty & Rewards</span>
+            </NavLink>
+
+            <NavLink
               to="/admin/withdrawals"
               className={`admin-sidebar-link${location.pathname.startsWith("/admin/withdrawals") ? " active" : ""}`}
             >
