@@ -204,6 +204,19 @@ function getWithdrawalStatusLabel(status: AdminWithdrawal["status"]) {
   return labels[status];
 }
 
+function getOrderStatusLabel(status: AdminOrderListItem["status"]) {
+  const labels: Record<AdminOrderListItem["status"], string> = {
+    PENDING: "Chờ xác nhận",
+    CONFIRMED: "Đã xác nhận",
+    PROCESSING: "Đang xử lý",
+    SHIPPING: "Đang giao",
+    DELIVERED: "Đã giao",
+    CANCELLED: "Đã hủy",
+    RETURNED: "Đã trả hàng",
+  };
+  return labels[status];
+}
+
 async function getAllAdminComplaints(accessToken: string) {
   const firstPage = await getAdminComplaints(accessToken, {
     page: 1,
@@ -1606,6 +1619,289 @@ function AdminFranchisesPage() {
     );
   }
 
+  function renderPerformanceTab() {
+    const summary = franchiseAnalytics?.summary;
+    const timeline = franchiseAnalytics?.timeline.slice(-7) ?? [];
+
+    return (
+      <section className="admin-franchise-section admin-franchise-360-section">
+        <div className="admin-franchise-section-header">
+          <div>
+            <h3>Hiệu suất hoạt động</h3>
+            <p className="admin-muted">
+              Tổng hợp 30 ngày gần nhất theo dữ liệu phân tích Franchise.
+            </p>
+          </div>
+          <span className="admin-franchise-360-period">30 ngày gần nhất</span>
+        </div>
+
+        {activityLoading ? (
+          <div className="admin-card admin-franchise-360-state">Đang tải hiệu suất...</div>
+        ) : (
+          <>
+            {performanceError && (
+              <div className="admin-franchise-360-error">{performanceError}</div>
+            )}
+
+            {summary ? (
+              <div className="admin-franchise-360-grid">
+                <article className="admin-card admin-franchise-360-stat">
+                  <span>Đơn hàng ghi nhận</span>
+                  <strong>{formatNumber(summary.orders)}</strong>
+                  <small>Trong kỳ phân tích</small>
+                </article>
+                <article className="admin-card admin-franchise-360-stat">
+                  <span>Doanh số ghi nhận</span>
+                  <strong>{formatCurrency(summary.revenue)}</strong>
+                  <small>Theo API phân tích Franchise</small>
+                </article>
+                <article className="admin-card admin-franchise-360-stat">
+                  <span>Hoa hồng đã thanh toán</span>
+                  <strong>{formatCurrency(summary.paidCommission)}</strong>
+                  <small>Trong kỳ phân tích</small>
+                </article>
+              </div>
+            ) : (
+              <div className="admin-card admin-franchise-360-empty">
+                Chưa có dữ liệu hiệu suất trong kỳ hoặc API chưa trả về dữ liệu.
+              </div>
+            )}
+
+            <article className="admin-card admin-franchise-360-panel">
+              <div className="admin-franchise-360-panel-heading">
+                <div>
+                  <h4>Diễn biến theo ngày</h4>
+                  <p>Đơn hàng, doanh số và hoa hồng đã thanh toán.</p>
+                </div>
+              </div>
+              {timeline.length === 0 ? (
+                <div className="admin-franchise-360-empty">Chưa có dữ liệu theo ngày.</div>
+              ) : (
+                <div className="admin-franchise-360-table-wrap">
+                  <table className="admin-franchise-360-table">
+                    <thead>
+                      <tr>
+                        <th>Ngày</th>
+                        <th>Đơn hàng</th>
+                        <th>Doanh số</th>
+                        <th>Hoa hồng đã trả</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {timeline.map((item) => (
+                        <tr key={item.date}>
+                          <td>{formatDate(item.date)}</td>
+                          <td>{formatNumber(item.orders)}</td>
+                          <td>{formatCurrency(item.revenue)}</td>
+                          <td>{formatCurrency(item.paidCommission)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </article>
+
+            <article className="admin-card admin-franchise-360-panel">
+              <div className="admin-franchise-360-panel-heading">
+                <div>
+                  <h4>Đơn hàng trực tiếp gần đây</h4>
+                  <p>Đơn gắn trực tiếp với tài khoản Franchise này.</p>
+                </div>
+                <span>{franchiseOrders.length} đơn</span>
+              </div>
+              {franchiseOrders.length === 0 ? (
+                <div className="admin-franchise-360-empty">Chưa có đơn hàng trực tiếp.</div>
+              ) : (
+                <div className="admin-franchise-360-list">
+                  {franchiseOrders.map((order) => (
+                    <div className="admin-franchise-360-item" key={order.id}>
+                      <div className="admin-franchise-360-item-head">
+                        <strong>{order.orderNumber}</strong>
+                        <strong>{formatCurrency(order.totalAmount)}</strong>
+                      </div>
+                      <div className="admin-franchise-360-meta">
+                        <span>{getOrderStatusLabel(order.status)}</span>
+                        <span>{formatDate(order.createdAt)}</span>
+                        <span>Thanh toán: {order.paymentStatus}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </article>
+          </>
+        )}
+      </section>
+    );
+  }
+
+  function renderFinanceTab() {
+    const commissionTotal = franchiseCommissions.reduce(
+      (sum, item) => sum + Number(item.amount || 0),
+      0,
+    );
+    const paidCommission = franchiseCommissions
+      .filter((item) => item.status === "PAID")
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const pendingCommission = franchiseCommissions
+      .filter((item) => item.status === "PENDING")
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const withdrawalTotal = franchiseWithdrawals.reduce(
+      (sum, item) => sum + Number(item.amount || 0),
+      0,
+    );
+
+    return (
+      <section className="admin-franchise-section admin-franchise-360-section">
+        <div className="admin-franchise-section-header">
+          <div>
+            <h3>Hoa hồng & rút tiền</h3>
+            <p className="admin-muted">
+              Lịch sử tài chính thuộc trực tiếp tài khoản Franchise đang xem.
+            </p>
+          </div>
+        </div>
+
+        {activityLoading ? (
+          <div className="admin-card admin-franchise-360-state">Đang tải dữ liệu tài chính...</div>
+        ) : (
+          <>
+            {financeError && (
+              <div className="admin-franchise-360-error">{financeError}</div>
+            )}
+
+            <div className="admin-franchise-360-grid">
+              <article className="admin-card admin-franchise-360-stat">
+                <span>Tổng hoa hồng trong danh sách</span>
+                <strong>{formatCurrency(commissionTotal)}</strong>
+                <small>{franchiseCommissions.length} bản ghi gần nhất</small>
+              </article>
+              <article className="admin-card admin-franchise-360-stat">
+                <span>Đã thanh toán</span>
+                <strong>{formatCurrency(paidCommission)}</strong>
+                <small>Trong các bản ghi đang hiển thị</small>
+              </article>
+              <article className="admin-card admin-franchise-360-stat">
+                <span>Chờ duyệt</span>
+                <strong>{formatCurrency(pendingCommission)}</strong>
+                <small>Trong các bản ghi đang hiển thị</small>
+              </article>
+              <article className="admin-card admin-franchise-360-stat">
+                <span>Tổng yêu cầu rút tiền</span>
+                <strong>{formatCurrency(withdrawalTotal)}</strong>
+                <small>{franchiseWithdrawals.length} yêu cầu gần nhất</small>
+              </article>
+            </div>
+
+            <article className="admin-card admin-franchise-360-panel">
+              <div className="admin-franchise-360-panel-heading">
+                <div>
+                  <h4>Lịch sử hoa hồng</h4>
+                  <p>Tối đa 10 giao dịch gần nhất của Franchise.</p>
+                </div>
+              </div>
+              {franchiseCommissions.length === 0 ? (
+                <div className="admin-franchise-360-empty">Chưa có bản ghi hoa hồng.</div>
+              ) : (
+                <div className="admin-franchise-360-list">
+                  {franchiseCommissions.map((item) => (
+                    <div className="admin-franchise-360-item" key={item.id}>
+                      <div className="admin-franchise-360-item-head">
+                        <strong>Đơn {item.order.orderNumber}</strong>
+                        <strong>{formatCurrency(item.amount)}</strong>
+                      </div>
+                      <div className="admin-franchise-360-meta">
+                        <span>{getCommissionStatusLabel(item.status)}</span>
+                        <span>{item.percentage}%</span>
+                        <span>{formatDate(item.createdAt)}</span>
+                      </div>
+                      <small className="admin-franchise-360-note">
+                        {item.rule?.name ?? item.sourceType}
+                      </small>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </article>
+
+            <article className="admin-card admin-franchise-360-panel">
+              <div className="admin-franchise-360-panel-heading">
+                <div>
+                  <h4>Yêu cầu rút tiền</h4>
+                  <p>Tối đa 10 yêu cầu gần nhất.</p>
+                </div>
+              </div>
+              {franchiseWithdrawals.length === 0 ? (
+                <div className="admin-franchise-360-empty">Chưa có yêu cầu rút tiền.</div>
+              ) : (
+                <div className="admin-franchise-360-list">
+                  {franchiseWithdrawals.map((item) => (
+                    <div className="admin-franchise-360-item" key={item.id}>
+                      <div className="admin-franchise-360-item-head">
+                        <strong>{formatCurrency(item.amount)}</strong>
+                        <strong>{getWithdrawalStatusLabel(item.status)}</strong>
+                      </div>
+                      <div className="admin-franchise-360-meta">
+                        <span>{formatDate(item.createdAt)}</span>
+                        <span>{item.bankAccount ? "Đã chọn tài khoản ngân hàng" : "Chưa liên kết tài khoản ngân hàng"}</span>
+                      </div>
+                      {item.note && <small className="admin-franchise-360-note">{item.note}</small>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </article>
+          </>
+        )}
+      </section>
+    );
+  }
+
+  function renderSupportTab() {
+    return (
+      <section className="admin-franchise-section admin-franchise-360-section">
+        <div className="admin-franchise-section-header">
+          <div>
+            <h3>Lịch sử hỗ trợ & khiếu nại</h3>
+            <p className="admin-muted">
+              Các ticket CSKH gắn với tài khoản Franchise này.
+            </p>
+          </div>
+        </div>
+
+        {activityLoading ? (
+          <div className="admin-card admin-franchise-360-state">Đang tải lịch sử hỗ trợ...</div>
+        ) : supportError ? (
+          <div className="admin-franchise-360-error">{supportError}</div>
+        ) : franchiseComplaints.length === 0 ? (
+          <div className="admin-card admin-franchise-360-empty">
+            <strong>Chưa có yêu cầu hỗ trợ</strong>
+            <span>Các ticket CSKH của Franchise sẽ hiển thị tại đây.</span>
+          </div>
+        ) : (
+          <div className="admin-card admin-franchise-360-panel">
+            <div className="admin-franchise-360-list">
+              {franchiseComplaints.map((item) => (
+                <div className="admin-franchise-360-item" key={item.id}>
+                  <div className="admin-franchise-360-item-head">
+                    <strong>{item.ticketCode}</strong>
+                    <strong>{getComplaintStatusLabel(item.status)}</strong>
+                  </div>
+                  <div className="admin-franchise-360-meta">
+                    <span>{item.subject}</span>
+                    <span>{item._count.messages} tin nhắn</span>
+                    <span>Cập nhật: {formatDate(item.updatedAt)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+    );
+  }
+
   function renderSelectedDetail() {
     if (!selectedFranchise) {
       return null;
@@ -1682,7 +1978,7 @@ function AdminFranchisesPage() {
             aria-label="Các mục chi tiết Franchise"
           >
             {(
-              ["NETWORK", "ACCOUNT"] as FranchiseDetailTab[]
+              ["NETWORK", "PERFORMANCE", "FINANCE", "SUPPORT", "ACCOUNT"] as FranchiseDetailTab[]
             ).map((tab) => (
               <button
                 key={tab}
@@ -1701,6 +1997,9 @@ function AdminFranchisesPage() {
         </div>
 
         {detailTab === "NETWORK" && renderNetworkTab()}
+        {detailTab === "PERFORMANCE" && renderPerformanceTab()}
+        {detailTab === "FINANCE" && renderFinanceTab()}
+        {detailTab === "SUPPORT" && renderSupportTab()}
         {detailTab === "ACCOUNT" && renderAccountTab()}
       </div>
     );
