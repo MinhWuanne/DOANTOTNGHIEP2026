@@ -31,3 +31,5 @@ CREATE TABLE `points_transactions` (
   PRIMARY KEY (`id`),
   CONSTRAINT `points_transactions_pointsAccountId_fkey` FOREIGN KEY (`pointsAccountId`) REFERENCES `points_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `orders` ADD COLUMN `pointsRedeemed` INT NOT NULL DEFAULT 0, ADD COLUMN `pointsDiscount` DECIMAL(15,2) NOT NULL DEFAULT 0.00;
