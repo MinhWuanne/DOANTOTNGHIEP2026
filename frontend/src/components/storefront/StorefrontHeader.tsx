@@ -524,13 +524,29 @@ export default function StorefrontHeader() {
                       const image = item.variant.product.images?.find((entry) => entry.isPrimary) ?? item.variant.product.images?.[0];
                       return <article className="storefront-mini-cart-item" key={item.id}>
                         <div className="storefront-mini-cart-image">{image ? <img src={getApiAssetUrl(image.url.split("#")[0])} alt={item.variant.product.name} /> : <span>ICON</span>}</div>
-                        <div className="storefront-mini-cart-item-info"><strong>{item.variant.product.name}</strong><span>{item.variant.name || item.variant.sku}</span><small>Số lượng: {item.quantity}</small><b>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(Number(item.variant.price) * item.quantity)}</b></div>
+                        <div className="storefront-mini-cart-item-info"><strong>{item.variant.product.name}</strong><span>{item.variant.name || item.variant.sku}</span><small>Số lượng: {item.quantity}</small><b>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(Number(item.variant.price) * item.quantity)}</b>
+                          {item.variant.inventory && (item.variant.inventory.quantity - item.variant.inventory.reservedQty) <= 0 && <em className="storefront-mini-cart-stock-warning">Tạm hết hàng khả dụng</em>}
+                          {item.variant.inventory && (item.variant.inventory.quantity - item.variant.inventory.reservedQty) > 0 && item.quantity > (item.variant.inventory.quantity - item.variant.inventory.reservedQty) && <em className="storefront-mini-cart-stock-warning">Số lượng vượt tồn kho hiện tại</em>}
+                        </div>
                       </article>;
                     })}
                   </div>
                   <div className="storefront-mini-cart-footer">
-                    <div><span>Tạm tính</span><strong>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(miniCart.items.reduce((sum, item) => sum + Number(item.variant.price) * item.quantity, 0))}</strong></div>
+                    {(() => {
+                      const subtotal = miniCart.items.reduce((sum, item) => sum + Number(item.variant.price) * item.quantity, 0);
+                      const discount = Math.round(subtotal * 0.10);
+                      const shipping = 30000;
+                      return (
+                        <>
+                          <div><span>Tạm tính</span><strong>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(subtotal)}</strong></div>
+                          <div><span>Phí vận chuyển</span><strong>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(shipping)}</strong></div>
+                          <div><span>Ưu đãi hiện tại (10%)</span><strong className="storefront-mini-cart-discount">−{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(discount)}</strong></div>
+                          <div className="storefront-mini-cart-estimated-total"><span>Tạm tính sau ưu đãi</span><strong>{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(subtotal + shipping - discount)}</strong></div>
+                        </>
+                      );
+                    })()}
                     {miniCart.items.length > 5 && <p>Hiển thị 5 trên {miniCart.items.length} sản phẩm.</p>}
+                    <p>Ước tính chưa bao gồm điểm Loyalty. Hệ thống xác nhận tổng tiền khi thanh toán.</p>
                     <button type="button" onClick={() => { setMiniCartOpen(false); navigate("/member/cart"); }}>Xem giỏ hàng & thanh toán</button>
                   </div>
                 </>
