@@ -681,7 +681,7 @@ export default function ProductDetailPage() {
               <div className="product-detail-benefits">
                 <div>
                   <span className="product-detail-benefit-icon">
-                    âœ“
+                    ✓
                   </span>
                   <div>
                     <strong>Sản phẩm chính hãng IconDenim</strong>
