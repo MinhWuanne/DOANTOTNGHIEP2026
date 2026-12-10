@@ -421,7 +421,8 @@ export default function MemberComplaintWidget() {
                         <div className="member-complaint-header-brand">
                             <span className="member-complaint-brand-mark">ID</span>
 
-                            <div>
+                            <div className="member-complaint-header-copy">
+                                <span className="member-complaint-header-eyebrow">MEMBER CARE</span>
                                 <h2>ICONDENIM SUPPORT</h2>
                                 <p>Trung tâm hỗ trợ khách hàng</p>
                             </div>
@@ -473,13 +474,21 @@ export default function MemberComplaintWidget() {
                     </div>
 
                     {error && (
-                        <div className="member-complaint-alert member-complaint-alert-error">
+                        <div
+                            className="member-complaint-alert member-complaint-alert-error"
+                            role="alert"
+                            aria-live="assertive"
+                        >
                             {error}
                         </div>
                     )}
 
                     {notice && (
-                        <div className="member-complaint-alert member-complaint-alert-success">
+                        <div
+                            className="member-complaint-alert member-complaint-alert-success"
+                            role="status"
+                            aria-live="polite"
+                        >
                             {notice}
                         </div>
                     )}
@@ -488,6 +497,7 @@ export default function MemberComplaintWidget() {
                         {view === "list" && (
                             <div className="member-complaint-list-view">
                                 <div className="member-complaint-section-heading">
+                                    <span className="member-complaint-eyebrow">SUPPORT OVERVIEW</span>
                                     <h3>Yêu cầu hỗ trợ</h3>
                                     <p>Theo dõi các yêu cầu bạn đã gửi đến IconDenim.</p>
                                 </div>
@@ -558,6 +568,7 @@ export default function MemberComplaintWidget() {
                                 onSubmit={handleCreateComplaint}
                             >
                                 <div className="member-complaint-section-heading">
+                                    <span className="member-complaint-eyebrow">NEW REQUEST</span>
                                     <h3>Gửi yêu cầu hỗ trợ</h3>
                                     <p>Mô tả rõ vấn đề để đội ngũ hỗ trợ xử lý nhanh hơn.</p>
                                 </div>
@@ -650,7 +661,12 @@ export default function MemberComplaintWidget() {
                                     </div>
                                 )}
 
-                                <div className="member-complaint-messages">
+                                <div className="member-complaint-conversation-label">
+                                    <span className="member-complaint-eyebrow">CONVERSATION</span>
+                                    <span>{selectedComplaint.messages.length} tin nhắn</span>
+                                </div>
+
+                                <div className="member-complaint-messages" aria-live="polite">
                                     {selectedComplaint.messages.length === 0 ? (
                                         <div className="member-complaint-empty">
                                             Chưa có tin nhắn trao đổi.
