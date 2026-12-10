@@ -1,20 +1,10 @@
-
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
-import {
-  getAccessToken,
-  saveAuthSession,
-} from "../../utils/auth";
-
-import {
-  loginMember,
-} from "../../services/api/auth.api";
-
-import type {
-  LoginInput,
-} from "../../services/api/auth.api";
+import { getAccessToken, saveAuthSession } from "../../utils/auth";
+import { loginMember } from "../../services/api/auth.api";
+import type { LoginInput } from "../../services/api/auth.api";
 
 import "./LoginPage.css";
 
@@ -44,11 +34,8 @@ function LoginPage() {
     setCheckingSession(false);
   }, [navigate]);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     setError("");
     setLoading(true);
 
@@ -67,9 +54,7 @@ function LoginPage() {
       };
 
       const result = await loginMember(input);
-
       saveAuthSession(result.accessToken, "MEMBER");
-
       navigate("/member", { replace: true });
     } catch (error) {
       if (error instanceof Error) {
@@ -84,7 +69,7 @@ function LoginPage() {
 
   if (checkingSession) {
     return (
-      <main className="member-login-page">
+      <main className="member-login-page member-login-page--checking">
         <div className="member-login-loading">
           <span className="member-login-spinner" />
           <p>Đang kiểm tra phiên đăng nhập...</p>
@@ -95,183 +80,104 @@ function LoginPage() {
 
   return (
     <main className="member-login-page">
-      <div className="member-login-shell">
-        <section className="member-login-brand">
-          <Link
-            to="/"
-            className="member-login-logo"
-            aria-label="IconDenim - Trang chủ"
-          >
-            ICON<span>DENIM</span>
-          </Link>
+      <div className="member-login-watermark" aria-hidden="true">DENIM</div>
 
-          <div className="member-login-brand-content">
-            <p className="member-login-eyebrow">
-              YOUR STYLE. YOUR DENIM.
-            </p>
+      <header className="member-login-topbar">
+        <Link
+          to="/"
+          className="member-login-logo"
+          aria-label="IconDenim - Trang chủ"
+        >
+          ICON<span>DENIM</span>
+        </Link>
 
+        <div className="member-login-topbar-meta">
+          <span>MEMBER ACCESS</span>
+          <span className="member-login-topbar-dot" />
+          <Link to="/">QUAY LẠI CỬA HÀNG</Link>
+        </div>
+      </header>
 
-            <h1 className="member-login-title">
-              <span className="member-login-title-line">Phong cách</span>
-              <span className="member-login-title-line">bắt đầu từ</span>
-              <span className="member-login-title-line member-login-title-emphasis">
-                chính bạn.
-              </span>
-            </h1>
+      <section className="member-login-main" aria-labelledby="member-login-title">
+        <div className="member-login-intro">
+          <p className="member-login-eyebrow">THE ICONDENIM MEMBERS CLUB</p>
+          <h1 id="member-login-title">
+            Chào mừng
+            <br />
+            <em>trở lại.</em>
+          </h1>
+          <p className="member-login-description">
+            Đăng nhập tài khoản để tiếp tục khám phá và quản lý trải nghiệm mua sắm của bạn.
+          </p>
+        </div>
 
-
-            <p className="member-login-brand-description">
-              Khám phá phong cách denim của riêng bạn
-              cùng IconDenim.
-            </p>
+        <div className="member-login-form-wrap">
+          <div className="member-login-form-heading">
+            <span>01 / ACCOUNT</span>
+            <span>ĐĂNG NHẬP</span>
           </div>
 
-          <div className="member-login-brand-footer">
-            <span>ICON DENIM</span>
-            <span>EST. IN DENIM</span>
-          </div>
-        </section>
+          {registered && (
+            <div className="member-login-success" role="status">
+              Đăng ký thành công. Vui lòng đăng nhập.
+            </div>
+          )}
 
-        <section className="member-login-form-panel">
-          <Link
-            to="/"
-            className="member-login-mobile-logo"
-            aria-label="IconDenim - Trang chủ"
-          >
-            ICON<span>DENIM</span>
-          </Link>
-
-          <div className="member-login-form-container">
-            <div className="member-login-heading">
-              <p className="member-login-eyebrow">
-                MEMBER ACCOUNT
-              </p>
-
-              <h2>Chào mừng trở lại</h2>
-
-              <p>
-                Đăng nhập để tiếp tục hành trình cùng
-                IconDenim.
-              </p>
+          <form className="member-login-form" onSubmit={handleSubmit}>
+            <div className="member-login-field">
+              <label htmlFor="identifier">EMAIL HOẶC SỐ ĐIỆN THOẠI</label>
+              <input
+                id="identifier"
+                name="identifier"
+                type="text"
+                autoComplete="username"
+                placeholder="Nhập email hoặc số điện thoại"
+                value={identifier}
+                onChange={(event) => setIdentifier(event.target.value)}
+                required
+                disabled={loading}
+              />
             </div>
 
-            {registered && (
-              <div
-                className="member-login-success"
-                role="status"
-              >
-                Đăng ký thành công. Vui lòng đăng nhập.
+            <div className="member-login-field">
+              <label htmlFor="password">MẬT KHẨU</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="Nhập mật khẩu"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                disabled={loading}
+              />
+            </div>
+
+            {error && (
+              <div className="member-login-error" role="alert">
+                <span className="member-login-error-icon">!</span>
+                <p>Đăng nhập thất bại: {error}</p>
               </div>
             )}
 
-            <form
-              className="member-login-form"
-              onSubmit={handleSubmit}
-            >
-              <div className="member-login-field">
-                <label htmlFor="identifier">
-                  Email hoặc số điện thoại
-                </label>
+            <button className="member-login-submit" type="submit" disabled={loading}>
+              <span>{loading ? "ĐANG ĐĂNG NHẬP..." : "ĐĂNG NHẬP TÀI KHOẢN"}</span>
+              {!loading && <span className="member-login-submit-arrow" aria-hidden="true">↗</span>}
+            </button>
+          </form>
 
-                <input
-                  id="identifier"
-                  name="identifier"
-                  type="text"
-                  autoComplete="username"
-                  placeholder="Nhập email hoặc số điện thoại"
-                  value={identifier}
-                  onChange={(event) =>
-                    setIdentifier(event.target.value)
-                  }
-                  required
-                  disabled={loading}
-                />
-              </div>
-
-              <div className="member-login-field">
-                <label htmlFor="password">
-                  Mật khẩu
-                </label>
-
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Nhập mật khẩu"
-                  value={password}
-                  onChange={(event) =>
-                    setPassword(event.target.value)
-                  }
-                  required
-                  disabled={loading}
-                />
-              </div>
-
-              {error && (
-                <div
-                  className="member-login-error"
-                  role="alert"
-                >
-                  <span className="member-login-error-icon">
-                    !
-                  </span>
-
-                  <p>
-                    Đăng nhập thất bại: {error}
-                  </p>
-                </div>
-              )}
-
-              <button
-                className="member-login-submit"
-                type="submit"
-                disabled={loading}
-              >
-                <span>
-                  {loading
-                    ? "ĐANG ĐĂNG NHẬP..."
-                    : "ĐĂNG NHẬP"}
-                </span>
-
-                {!loading && (
-                  <span
-                    className="member-login-submit-arrow"
-                    aria-hidden="true"
-                  >
-                    →
-                  </span>
-                )}
-              </button>
-            </form>
-
-            <div className="member-login-divider">
-              <span />
-              <p>ICON DENIM</p>
-              <span />
-            </div>
-
-            <p className="member-login-back">
-              Chưa có tài khoản?{" "}
-              <Link to="/register">
-                Đăng ký ngay
-              </Link>
-            </p>
-
-            <p className="member-login-back">
-              Bạn chưa muốn đăng nhập?{" "}
-              <Link to="/">
-                Tiếp tục mua sắm
-              </Link>
-            </p>
+          <div className="member-login-alternatives">
+            <p>Chưa có tài khoản? <Link to="/register">Tạo tài khoản</Link></p>
+            <p><Link to="/">Tiếp tục mua sắm với tư cách khách</Link></p>
           </div>
+        </div>
+      </section>
 
-          <footer className="member-login-footer">
-            <span>© IconDenim</span>
-            <span>Denim made for you.</span>
-          </footer>
-        </section>
-      </div>
+      <footer className="member-login-footer">
+        <span>© {new Date().getFullYear()} ICONDENIM</span>
+        <span>DENIM, MADE PERSONAL.</span>
+      </footer>
     </main>
   );
 }
