@@ -245,6 +245,14 @@ export class ComplaintController {
         input: {
             status: "IN_PROGRESS" | "RESOLVED" | "REJECTED";
             resolutionReason?: string;
+            resolutionDetails?: {
+                outcomeCode: string;
+                outcomeLabel: string;
+                executionStatus: "PENDING" | "COMPLETED";
+                resultSummary: string;
+                memberMessage: string;
+                internalNote?: string;
+            };
         },
     ) {
         return complaintService.updateStatus(
@@ -252,6 +260,7 @@ export class ComplaintController {
             actorAdminId,
             input.status,
             input.resolutionReason,
+            input.resolutionDetails,
         );
     }
 
