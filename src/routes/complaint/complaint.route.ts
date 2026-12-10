@@ -427,6 +427,67 @@ export async function complaintRoutes(
     },
   );
 
+  app.get(
+    "/admin/complaints/:id/commission-candidates",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        if (!/^[1-9]\d*$/.test(params.id)) return reply.code(400).send({ success: false, error: "COMPLAINT_INVALID_ID" });
+        const result = await complaintService.getMissingCommissionOrders(params.id, request.adminAuth!.adminId);
+        return reply.send({ success: true, data: result });
+      } catch (error) { return handleComplaintError(reply, error); }
+    },
+  );
+
+  app.post(
+    "/admin/complaints/:id/commission/create",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { orderId?: string };
+        if (!/^[1-9]\d*$/.test(params.id) || typeof body?.orderId !== "string" || !/^[1-9]\d*$/.test(body.orderId)) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_COMMISSION_ORDER_REQUIRED" });
+        }
+        const result = await complaintService.createMissingCommissionFromComplaint(params.id, request.adminAuth!.adminId, body.orderId);
+        return reply.code(201).send({ success: true, data: result });
+      } catch (error) { return handleComplaintError(reply, error); }
+    },
+  );
+
+  app.post(
+    "/admin/complaints/:id/commission/approve",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { commissionId?: string };
+        if (!/^[1-9]\d*$/.test(params.id) || typeof body?.commissionId !== "string" || !/^[1-9]\d*$/.test(body.commissionId)) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_COMMISSION_NOT_FOUND" });
+        }
+        const result = await complaintService.approveCommissionFromComplaint(params.id, request.adminAuth!.adminId, body.commissionId);
+        return reply.send({ success: true, data: result });
+      } catch (error) { return handleComplaintError(reply, error); }
+    },
+  );
+
+  app.post(
+    "/admin/complaints/:id/commission/pay",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { commissionId?: string };
+        if (!/^[1-9]\d*$/.test(params.id) || typeof body?.commissionId !== "string" || !/^[1-9]\d*$/.test(body.commissionId)) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_COMMISSION_NOT_FOUND" });
+        }
+        const result = await complaintService.payCommissionFromComplaint(params.id, request.adminAuth!.adminId, body.commissionId);
+        return reply.send({ success: true, data: result });
+      } catch (error) { return handleComplaintError(reply, error); }
+    },
+  );
+
   // Complaint-linked business actions: assignment is enforced in the service.
   app.patch(
     "/admin/complaints/:id/account-profile",
@@ -966,6 +1027,17 @@ function handleComplaintError(
     COMPLAINT_RETURN_USES_DEDICATED_WORKFLOW: 400,
     COMPLAINT_WALLET_ADJUSTMENT_NOT_COMPLETED: 409,
     COMPLAINT_COMMISSION_NOT_FOUND: 404,
+    COMPLAINT_COMMISSION_CREATION_NOT_ALLOWED: 400,
+    COMPLAINT_COMMISSION_ORDER_REQUIRED: 400,
+    COMPLAINT_COMMISSION_ORDER_NOT_OWNED: 403,
+    COMPLAINT_COMMISSION_ORDER_NOT_ELIGIBLE: 409,
+    COMMISSION_ALREADY_EXISTS: 409,
+    COMMISSION_NOT_FOUND: 404,
+    COMMISSION_NOT_ELIGIBLE: 409,
+    INVALID_COMMISSION_STATUS_TRANSITION: 409,
+    DIRECT_REFERRER_NOT_FOUND: 409,
+    FRANCHISE_NOT_ACTIVE: 409,
+    COMMISSION_RULE_NOT_FOUND: 409,
     COMPLAINT_COMMISSION_NOT_COMPLETED: 409,
     COMPLAINT_WITHDRAWAL_NOT_FOUND: 404,
     COMPLAINT_WITHDRAWAL_NOT_COMPLETED: 409,
