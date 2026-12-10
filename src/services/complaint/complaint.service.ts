@@ -1337,10 +1337,6 @@ export class ComplaintService {
             if (complaint.assignments.length === 0) {
                 throw new Error("COMPLAINT_ADMIN_NOT_ASSIGNED");
             }
-            if (normalizedOrderResolution && complaint.category !== "ORDER") {
-                throw new Error("COMPLAINT_ORDER_RESOLUTION_NOT_ALLOWED");
-            }
-
             const actor = await tx.adminAccount.findUnique({
                 where: { id: actorId },
                 select: {
