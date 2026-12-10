@@ -11,6 +11,7 @@ import {
   PointsTransactionType,
 } from "../../generated/prisma/enums.js";
 import { inventoryService } from "../inventory/inventory.service.js";
+import { loyaltyService } from "../member/loyalty.service.js";
 
 const MAX_CHECKOUT_ITEM_QUANTITY = 99;
 const DEFAULT_SHIPPING_FEE = new Prisma.Decimal(30000);
