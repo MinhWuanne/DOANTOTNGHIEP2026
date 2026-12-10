@@ -16,6 +16,7 @@ export interface AdminLoginInput {
 export interface AdminJwtPayload {
   adminId: string;
   role: AdminRole;
+  permissions?: string[];
 }
 
 export class AdminAuthService {
