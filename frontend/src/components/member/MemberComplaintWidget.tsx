@@ -767,7 +767,8 @@ export default function MemberComplaintWidget() {
                                             onChange={(event) => {
                                                 const selected = referenceOptions.find((option) => option.value === event.target.value);
                                                 setReference(event.target.value);
-                                                if (selected?.amount) setAmount(selected.amount);
+                                                setAmount(selected?.amount ?? "");
+                                                if (!selected?.occurredAt) setOccurredAt("");
                                                 if (selected?.occurredAt) {
                                                     const date = new Date(selected.occurredAt);
                                                     if (!Number.isNaN(date.getTime())) {
