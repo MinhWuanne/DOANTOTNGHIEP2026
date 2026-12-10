@@ -637,6 +637,10 @@ export class OrderService {
           where: {
             id: orderId,
             status: order.status,
+            OR: [
+              { commissionReviewUntil: null },
+              { commissionReviewUntil: { lte: new Date() } },
+            ],
           },
           data,
         });
@@ -709,6 +713,10 @@ export class OrderService {
           where: {
             id: orderId,
             status: OrderStatus.SHIPPING,
+            OR: [
+              { commissionReviewUntil: null },
+              { commissionReviewUntil: { lte: new Date() } },
+            ],
           },
           data,
         });
@@ -784,9 +792,24 @@ export class OrderService {
     }
 
 
-    return prisma.order.update({
-      where: { id: orderId },
+    const transition = await prisma.order.updateMany({
+      where: {
+        id: orderId,
+        status: order.status,
+        OR: [
+          { commissionReviewUntil: null },
+          { commissionReviewUntil: { lte: new Date() } },
+        ],
+      },
       data,
+    });
+
+    if (transition.count !== 1) {
+      throw new Error("ORDER_COMMISSION_REVIEW_LOCKED");
+    }
+
+    return prisma.order.findUniqueOrThrow({
+      where: { id: orderId },
       include: {
         account: {
           select: {
