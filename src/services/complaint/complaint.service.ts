@@ -213,6 +213,7 @@ export class ComplaintService {
                     (a.id < b.id ? -1 : 1),
                 )[0];
 
+                if (!assignee) throw new Error("COMPLAINT_ASSIGNEE_NOT_ACTIVE");
                 await tx.complaintAssignment.create({
                     data: { complaintId: complaint.id, adminId: assignee.id },
                 });
@@ -1094,6 +1095,13 @@ export class ComplaintService {
                     }),
                 },
             });
+
+            if (messageType === ComplaintMessageType.INTERNAL_NOTE) {
+                await tx.complaint.update({
+                    where: { id: ticketId },
+                    data: { updatedAt: now },
+                });
+            }
 
             return message;
         });
