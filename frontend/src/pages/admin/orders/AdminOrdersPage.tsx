@@ -811,13 +811,13 @@ function AdminOrdersPage() {
                 <table className="admin-table">
                   <thead>
                     <tr>
-                      <th>Order Number</th>
+                      <th>Mã đơn hàng</th>
                       <th>Khách hàng</th>
                       <th>Kênh bán</th>
                       <th>Tổng tiền</th>
+                      <th>Phương thức</th>
                       <th>Thanh toán</th>
-                      <th>Payment Status</th>
-                      <th>Order Status</th>
+                      <th>Trạng thái đơn</th>
                       <th>Ngày tạo</th>
                       <th></th>
                     </tr>
