@@ -429,6 +429,29 @@ export async function complaintRoutes(
 
   // Complaint-linked business actions: assignment is enforced in the service.
   app.patch(
+    "/admin/complaints/:id/account-profile",
+    { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { fullName?: string; email?: string; phone?: string };
+        if (!/^[1-9]\d*$/.test(params.id)) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_INVALID_ID" });
+        }
+        if ([body?.fullName, body?.email, body?.phone].some((value) => value !== undefined && typeof value !== "string")) {
+          return reply.code(400).send({ success: false, error: "COMPLAINT_ACCOUNT_PROFILE_INVALID" });
+        }
+        const result = await complaintService.updateAccountProfileFromComplaint(
+          params.id,
+          request.adminAuth!.adminId,
+          body,
+        );
+        return reply.send({ success: true, data: result });
+      } catch (error) { return handleComplaintError(reply, error); }
+    },
+  );
+
+  app.patch(
     "/admin/complaints/:id/account-action",
     { preHandler: [adminAuthMiddleware, adminOnlyMiddleware] },
     async (request, reply) => {
@@ -957,6 +980,9 @@ function handleComplaintError(
     COMPLAINT_ORDER_ACTION_INVALID: 400,
     COMPLAINT_ORDER_NOT_FOUND: 404,
     COMPLAINT_ACCOUNT_ACTION_INVALID: 400,
+    COMPLAINT_ACCOUNT_PROFILE_FIELDS_REQUIRED: 400,
+    COMPLAINT_ACCOUNT_PROFILE_INVALID: 400,
+    COMPLAINT_ACCOUNT_CONTACT_DUPLICATE: 409,
     ACCOUNT_NOT_FOUND: 404,
     ACCOUNT_NOT_ACTIVE: 409,
     ACCOUNT_NOT_LOCKED: 409,
