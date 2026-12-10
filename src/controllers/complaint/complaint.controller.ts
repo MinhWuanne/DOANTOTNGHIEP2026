@@ -171,6 +171,7 @@ export class ComplaintController {
     }
 
     async listAdmin(input: {
+        adminId: string;
         status?: string;
         category?: string;
         search?: string;
@@ -180,8 +181,8 @@ export class ComplaintController {
         return complaintService.listAdmin(input);
     }
 
-    async getAdmin(complaintId: string) {
-        return complaintService.getAdmin(complaintId);
+    async getAdmin(complaintId: string, adminId: string) {
+        return complaintService.getAdmin(complaintId, adminId);
     }
 
     async assignAdmin(
