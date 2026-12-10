@@ -49,6 +49,11 @@ export class AdminCommissionService {
             totalAmount: true,
             commissionEligibleAt: true,
             commissionReviewUntil: true,
+            returnRequest: {
+              select: {
+                status: true,
+              },
+            },
           },
         },
 
