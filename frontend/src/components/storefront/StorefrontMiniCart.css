@@ -79,3 +79,42 @@
 @media (prefers-reduced-motion: reduce) {
   .storefront-mini-cart-backdrop, .storefront-mini-cart { animation: none; }
 }
+
+
+/* Smart Cart 2.0 */
+.storefront-mini-cart-stock-warning {
+  display: block;
+  margin-top: 4px;
+  color: #9a5a19;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.storefront-mini-cart-footer > div + div {
+  margin-top: 10px;
+}
+.storefront-mini-cart-footer > div strong {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.storefront-mini-cart-footer .storefront-mini-cart-discount {
+  color: #347653;
+}
+.storefront-mini-cart-footer .storefront-mini-cart-estimated-total {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid #e8e5de;
+}
+.storefront-mini-cart-footer .storefront-mini-cart-estimated-total span {
+  color: #25241f;
+  font-weight: 700;
+}
+.storefront-mini-cart-footer .storefront-mini-cart-estimated-total strong {
+  color: #191916;
+  font-size: 17px;
+  font-weight: 750;
+}
+.storefront-mini-cart-footer > p + p {
+  margin-top: 7px;
+}
