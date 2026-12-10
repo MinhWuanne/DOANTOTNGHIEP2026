@@ -495,7 +495,7 @@ export async function complaintRoutes(
       try {
         const params = request.params as { id: string };
         const body = request.body as { adminId?: string };
-        if (!/^[1-9]\\d*$/.test(params.id) || typeof body?.adminId !== "string" || !/^[1-9]\\d*$/.test(body.adminId)) {
+        if (!/^[1-9]\d*$/.test(params.id) || typeof body?.adminId !== "string" || !/^[1-9]\d*$/.test(body.adminId)) {
           return reply.code(400).send({ success: false, error: "COMPLAINT_INVALID_ID" });
         }
         const auth = request.adminAuth!;
@@ -825,6 +825,11 @@ function handleComplaintError(
     COMPLAINT_INVALID_CONTENT: 400,
     COMPLAINT_INVALID_CATEGORY: 400,
     COMPLAINT_REFERENCE_NOT_OWNED: 403,
+    COMPLAINT_REFERENCE_REQUIRED: 400,
+    COMPLAINT_RETURN_REFERENCE_REQUIRED: 400,
+    COMPLAINT_TOPUP_OUTSIDE_SUPPORT_WINDOW: 400,
+    COMPLAINT_ORDER_ALREADY_DELIVERED: 400,
+    COMPLAINT_ORDER_NOT_DELIVERED: 400,
     INVALID_COMPLAINT_ID: 400,
 
     COMPLAINT_PLATFORM_NOT_ALLOWED: 403,
