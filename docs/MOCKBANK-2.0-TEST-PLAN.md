@@ -4,15 +4,15 @@
 
 MockBank 2.0 is an internal bank simulator only. It does not connect to a real bank, initiate real transfers, or represent real money.
 
-All MockBank API routes now live under `/admin/mockbank/*` and are protected by Admin authentication and the Payments permission group. The standalone `/mockbank` page is restricted to Admin users. Admin write operations are also captured by the existing Admin audit-log hook.
+All MockBank API routes now live under `/admin/mockbank/*` and are protected by Admin authentication and the Payments permission group. The standalone `/admin/mockbank` page is restricted to Admin users. Admin write operations are also captured by the existing Admin audit-log hook.
 
 No database migration is required for this phase.
 
 ## 1. Access control
 
-1. Open `/mockbank` while signed out or signed in as a Member/Franchise.
+1. Open `/admin/mockbank` while signed out or signed in as a Member/Franchise.
    - Expected: access is denied or redirected to the Admin login.
-2. Sign in as an Admin and open `/mockbank`.
+2. Sign in as an Admin and open `/admin/mockbank`.
    - Expected: MockBank 2.0 dashboard loads.
 3. Call any `/admin/mockbank/*` endpoint without an Admin bearer token.
    - Expected: HTTP 401.
