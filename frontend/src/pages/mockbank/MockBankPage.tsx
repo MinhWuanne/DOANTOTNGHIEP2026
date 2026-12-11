@@ -266,7 +266,7 @@ export default function MockBankPage() {
   }
 
   return (
-    <main className="mockbank-page">
+    <div className="mockbank-page">
       <header className="mockbank-header">
         <div className="mockbank-brand">
           <div className="mockbank-brand-mark">MB</div>
@@ -688,6 +688,6 @@ export default function MockBankPage() {
         <span>MockBank · Môi trường kiểm thử nội bộ</span>
         <span>Không thực hiện giao dịch ngân hàng thật</span>
       </footer>
-    </main>
+    </div>
   );
 }
