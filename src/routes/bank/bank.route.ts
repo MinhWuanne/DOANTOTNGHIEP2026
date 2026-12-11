@@ -1,13 +1,14 @@
 import { FastifyInstance } from "fastify";
 import {
   BankAccountOwnerType,
+  BankAccountStatus,
 } from "../../generated/prisma/enums.js";
 import { bankController } from "../../controllers/bank/bank.controller.js";
 
 export async function bankRoutes(app: FastifyInstance) {
-  // GET /bank/accounts
+  // GET /admin/mockbank/accounts
   app.get(
-    "/bank/accounts",
+    "/admin/mockbank/accounts",
     async (_request, reply) => {
       try {
         const accounts = await bankController.listAccounts();
@@ -27,9 +28,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // GET /bank/transactions?accountId=123
+  // GET /admin/mockbank/transactions?accountId=123
   app.get(
-    "/bank/transactions",
+    "/admin/mockbank/transactions",
     async (request, reply) => {
       try {
         const query = request.query as {
@@ -82,9 +83,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // POST /bank/accounts
+  // POST /admin/mockbank/accounts
   app.post(
-    "/bank/accounts",
+    "/admin/mockbank/accounts",
     async (request, reply) => {
       try {
         const body = request.body as {
@@ -107,9 +108,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // GET /bank/accounts/:id
+  // GET /admin/mockbank/accounts/:id
   app.get(
-    "/bank/accounts/:id",
+    "/admin/mockbank/accounts/:id",
     async (request, reply) => {
       try {
         const params = request.params as {
@@ -128,9 +129,39 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // GET /bank/accounts/:id/balance
+
+  // PATCH /admin/mockbank/accounts/:id/status
+  app.patch(
+    "/admin/mockbank/accounts/:id/status",
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as { status: BankAccountStatus };
+        if (!/^[1-9]\\d*$/.test(params.id)) {
+          return reply.code(400).send({ success: false, error: "INVALID_BANK_ACCOUNT_ID" });
+        }
+        if (!Object.values(BankAccountStatus).includes(body.status)) {
+          return reply.code(400).send({ success: false, error: "INVALID_BANK_ACCOUNT_STATUS" });
+        }
+        const account = await bankController.updateAccountStatus(params.id, body.status);
+        return reply.send({
+          success: true,
+          data: {
+            ...account,
+            id: account.id.toString(),
+            ownerAccountId: account.ownerAccountId?.toString() ?? null,
+            balance: account.balance.toString(),
+          },
+        });
+      } catch (error) {
+        return handleBankError(reply, error);
+      }
+    },
+  );
+
+  // GET /admin/mockbank/accounts/:id/balance
   app.get(
-    "/bank/accounts/:id/balance",
+    "/admin/mockbank/accounts/:id/balance",
     async (request, reply) => {
       try {
         const params = request.params as {
@@ -151,9 +182,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // POST /bank/accounts/:id/deposit
+  // POST /admin/mockbank/accounts/:id/deposit
   app.post(
-    "/bank/accounts/:id/deposit",
+    "/admin/mockbank/accounts/:id/deposit",
     async (request, reply) => {
       try {
         const params = request.params as {
@@ -181,9 +212,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // POST /bank/transfers
+  // POST /admin/mockbank/transfers
   app.post(
-    "/bank/transfers",
+    "/admin/mockbank/transfers",
     async (request, reply) => {
       try {
         const body = request.body as {
@@ -227,6 +258,7 @@ function handleBankError(reply: any, error: unknown) {
     BANK_SELF_TRANSFER_NOT_ALLOWED: 400,
     INSUFFICIENT_BANK_BALANCE: 400,
     INVALID_BANK_ACCOUNT_ID: 400,
+    INVALID_BANK_ACCOUNT_STATUS: 400,
   };
 
   const statusCode = statusMap[error.message] ?? 500;
