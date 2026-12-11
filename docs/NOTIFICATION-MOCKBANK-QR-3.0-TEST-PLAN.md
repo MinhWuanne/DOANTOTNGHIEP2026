@@ -31,6 +31,7 @@ Branch: `release/v1.3.0`
 - [ ] Commission payment sends wallet-credit notification to its beneficiary.
 - [ ] Bank transfer order reconciliation sends payment success notification after the transaction commits.
 - [ ] Wallet top-up reconciliation sends wallet credit notification after commit.
+- [ ] New wallet withdrawal request notifies its Member/Franchise owner and active Admin accounts.
 - [ ] New complaint notifies the customer and assigned Admin.
 - [ ] New return request notifies Member and Admin.
 - [ ] Rejected return request notifies Member.
