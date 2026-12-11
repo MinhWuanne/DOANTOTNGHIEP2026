@@ -151,6 +151,14 @@ function FranchiseSidebar() {
                     <span className="franchise-sidebar-section-title">
                         TÀI KHOẢN
                     </span>
+                    <NavLink to="/franchise/notifications" className={({ isActive }) => `franchise-sidebar-link${isActive ? " active" : ""}`}>
+                        <span aria-hidden="true">♧</span>
+                        <span>Thông báo</span>
+                    </NavLink>
+
+                    <span className="franchise-sidebar-section-title">
+                        TÀI KHOẢN
+                    </span>
 
                     <NavLink
                         to="/franchise/profile"
