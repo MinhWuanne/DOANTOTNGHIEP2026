@@ -1,7 +1,10 @@
 import { FastifyInstance } from "fastify";
+import { prisma } from "../../lib/prisma.js";
 import {
   BankAccountOwnerType,
   BankAccountStatus,
+  PaymentInstructionStatus,
+  PaymentInstructionType,
 } from "../../generated/prisma/enums.js";
 import { bankController } from "../../controllers/bank/bank.controller.js";
 import { createMockBankToken, verifyMockBankToken } from "../../middlewares/bank/mockbank-auth.middleware.js";
@@ -34,6 +37,56 @@ export async function bankRoutes(app: FastifyInstance) {
         .send({ success: false, error: code });
     }
   });
+  // GET /mockbank/payment-instructions/:id — operator-only QR lookup.
+  app.get("/mockbank/payment-instructions/:id", async (request, reply) => {
+    const { id } = request.params as { id: string };
+    if (!isPositiveBankId(id)) {
+      return reply.code(400).send({ success: false, error: "INVALID_PAYMENT_ID" });
+    }
+    const instruction = await prisma.paymentInstruction.findUnique({
+      where: { id: BigInt(id) },
+      include: {
+        bankAccount: { select: { id: true, accountNumber: true, ownerType: true, status: true } },
+        order: { select: { id: true, orderNumber: true, status: true, paymentStatus: true, paymentMethod: true } },
+      },
+    });
+    if (!instruction || instruction.type !== PaymentInstructionType.ORDER_PAYMENT) {
+      return reply.code(404).send({ success: false, error: "PAYMENT_INSTRUCTION_NOT_FOUND" });
+    }
+    if (![PaymentInstructionStatus.WAITING, PaymentInstructionStatus.PARTIALLY_PAID].includes(instruction.status)) {
+      return reply.code(409).send({ success: false, error: "PAYMENT_INSTRUCTION_NOT_ACTIVE" });
+    }
+    if (instruction.expiresAt.getTime() <= Date.now()) {
+      return reply.code(410).send({ success: false, error: "PAYMENT_INSTRUCTION_EXPIRED" });
+    }
+    if (!instruction.order || instruction.order.paymentStatus === "PAID" ||
+        instruction.order.status === "CANCELLED" || instruction.order.status === "RETURNED") {
+      return reply.code(409).send({ success: false, error: "ORDER_NOT_PAYABLE" });
+    }
+    if (instruction.bankAccount.status !== BankAccountStatus.ACTIVE) {
+      return reply.code(409).send({ success: false, error: "BANK_ACCOUNT_NOT_ACTIVE" });
+    }
+    return reply.send({
+      success: true,
+      data: {
+        id: instruction.id.toString(),
+        status: instruction.status,
+        expectedAmount: instruction.expectedAmount.toString(),
+        receivedAmount: instruction.receivedAmount.toString(),
+        transferContent: instruction.transferContent,
+        expiresAt: instruction.expiresAt,
+        destination: {
+          id: instruction.bankAccount.id.toString(),
+          accountNumber: instruction.bankAccount.accountNumber,
+        },
+        order: {
+          id: instruction.order.id.toString(),
+          orderNumber: instruction.order.orderNumber,
+        },
+      },
+    });
+  });
+
   // GET /mockbank/accounts
   app.get(
     "/mockbank/accounts",
