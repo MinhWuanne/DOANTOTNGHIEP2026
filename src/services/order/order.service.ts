@@ -721,7 +721,7 @@ export class OrderService {
           );
         }
 
-        return tx.order.findUniqueOrThrow({
+        const deliveredOrder = await tx.order.findUniqueOrThrow({
           where: { id: orderId },
           include: {
             account: {
@@ -748,7 +748,64 @@ export class OrderService {
             commissionTransactions: true,
           },
         });
+        return { order: deliveredOrder, earnedPoints };
       });
+
+      const deliveredOrder = deliveredResult.order;
+      const actor = order.platform === AccountPlatform.FRANCHISE ? "FRANCHISE" : "MEMBER";
+      await publishAccountNotification({
+        recipientType: actor,
+        recipientId: order.accountId,
+        type: "ORDER_DELIVERED",
+        title: "Đơn hàng đã giao thành công",
+        message: `Đơn hàng ${order.orderNumber} đã được giao thành công.`,
+        targetUrl: actor === "FRANCHISE" ? "/franchise" : "/member",
+        metadata: { orderId: order.id.toString(), orderNumber: order.orderNumber },
+      });
+      if (order.paymentMethod === PaymentMethod.COD) {
+        await publishAccountNotification({
+          recipientType: actor,
+          recipientId: order.accountId,
+          type: "PAYMENT_COD_COLLECTED",
+          title: "Đã ghi nhận thu tiền COD",
+          message: `Khoản thanh toán COD của đơn ${order.orderNumber} đã được ghi nhận khi giao hàng thành công.`,
+          targetUrl: actor === "FRANCHISE" ? "/franchise" : "/member",
+          metadata: { orderId: order.id.toString(), amount: String(order.totalAmount) },
+        });
+      }
+      if (deliveredResult.earnedPoints > 0 && actor === "MEMBER") {
+        await publishAccountNotification({
+          recipientType: "MEMBER",
+          recipientId: order.accountId,
+          type: "LOYALTY_POINTS_EARNED",
+          title: "Bạn vừa nhận điểm Loyalty",
+          message: `Đơn hàng ${order.orderNumber} đã tích lũy ${deliveredResult.earnedPoints.toLocaleString("vi-VN")} điểm thưởng.`,
+          targetUrl: "/member",
+          metadata: { orderId: order.id.toString(), points: deliveredResult.earnedPoints },
+        });
+      }
+      const newCommission = await prisma.commissionTransaction.findUnique({
+        where: { orderId: order.id },
+        select: { id: true, accountId: true, amount: true },
+      });
+      if (newCommission) {
+        const beneficiary = await prisma.userAccount.findUnique({
+          where: { id: newCommission.accountId },
+          select: { id: true, platform: true },
+        });
+        if (beneficiary) {
+          await publishAccountNotification({
+            recipientType: beneficiary.platform,
+            recipientId: beneficiary.id,
+            type: "COMMISSION_CREATED",
+            title: "Hoa hồng mới đang chờ xử lý",
+            message: `Bạn có khoản hoa hồng ${newCommission.amount.toString()} VNĐ từ đơn hàng ${order.orderNumber}.`,
+            targetUrl: beneficiary.platform === "FRANCHISE" ? "/franchise/commission" : "/member",
+            metadata: { commissionId: newCommission.id.toString(), orderId: order.id.toString() },
+          });
+        }
+      }
+      return deliveredOrder;
     }
 
     // =====================================================
@@ -756,7 +813,7 @@ export class OrderService {
     // =====================================================
 
     if (newStatus === OrderStatus.DELIVERED) {
-      return prisma.$transaction(async (tx) => {
+      const deliveredResult = await prisma.$transaction(async (tx) => {
         const transition = await tx.order.updateMany({
           where: {
             id: orderId,
@@ -787,7 +844,7 @@ export class OrderService {
         );
 
         // Award member loyalty points only after a paid order is delivered.
-        await loyaltyService.awardForDeliveredOrder(tx, orderId);
+        const earnedPoints = await loyaltyService.awardForDeliveredOrder(tx, orderId);
 
         // =====================================================
         // AUTO CREATE COMMISSION
