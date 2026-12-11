@@ -8,7 +8,19 @@ MockBank is a separate business actor inside the same repository and deployment.
 
 No database migration is required for this phase.
 
-## 1. Independent operator access\n\n1. Configure the three MockBank environment variables on the backend.\n2. Open `/mockbank`; verify it is not inside AdminLayout and does not appear in Admin Sidebar.\n3. Sign in using the configured MockBank operator credentials.\n4. Sign out and verify the MockBank session is cleared.\n5. Call `/mockbank/accounts` without a MockBank bearer token.\n   - Expected: HTTP 401.\n6. Call `/mockbank/auth/login` with invalid credentials.\n   - Expected: HTTP 401.\n7. Verify Admin credentials alone cannot access MockBank API.\n\n## 2. Account management
+## 1. Independent operator access
+
+1. Configure the three MockBank environment variables on the backend.
+2. Open `/mockbank`; verify it is not inside AdminLayout and does not appear in Admin Sidebar.
+3. Sign in using the configured MockBank operator credentials.
+4. Sign out and verify the MockBank session is cleared.
+5. Call `/mockbank/accounts` without a MockBank bearer token.
+   - Expected: HTTP 401.
+6. Call `/mockbank/auth/login` with invalid credentials.
+   - Expected: HTTP 401.
+7. Verify Admin credentials alone cannot access MockBank API.
+
+## 2. Account management
 
 1. Create a USER account with no owner ID.
 2. Create a SHOP account with no owner ID.
@@ -71,4 +83,14 @@ cd ..
 ```
 
 Build and runtime acceptance must be completed locally before this phase is accepted.
-\n\n### Backend environment configuration\n\nAdd these values to the backend environment (do not commit real secrets):\n\n```env\nMOCKBANK_OPERATOR_USERNAME=mockbank_operator\nMOCKBANK_OPERATOR_PASSWORD=replace_with_a_strong_unique_password\nMOCKBANK_JWT_SECRET=replace_with_a_random_secret_at_least_32_characters\n```\n
+
+
+### Backend environment configuration
+
+Add these values to the backend environment (do not commit real secrets):
+
+```env
+MOCKBANK_OPERATOR_USERNAME=mockbank_operator
+MOCKBANK_OPERATOR_PASSWORD=replace_with_a_strong_unique_password
+MOCKBANK_JWT_SECRET=replace_with_a_random_secret_at_least_32_characters
+```
