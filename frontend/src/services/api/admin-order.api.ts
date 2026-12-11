@@ -1,4 +1,4 @@
-﻿import { API_BASE_URL } from "./api-config";
+import { API_BASE_URL } from "./api-config";
 
 export type OrderStatus =
   | "PENDING"
@@ -39,6 +39,7 @@ export interface AdminOrderListItem {
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   status: OrderStatus;
+  commissionReviewUntil?: string | null;
 
   createdAt: string;
   updatedAt: string;
@@ -75,6 +76,7 @@ export interface AdminOrderDetail {
   updatedAt: string;
 
   commissionEligibleAt: string | null;
+  commissionReviewUntil?: string | null;
   deliveredAt: string | null;
   customerReceivedAt: string | null;
   estimatedDeliveryAt: string | null;
