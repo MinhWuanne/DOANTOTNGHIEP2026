@@ -151,9 +151,9 @@ export async function paymentRoutes(app: FastifyInstance) {
           note?: string;
         };
 
-        if (!/^[1-9]\\d*$/.test(params.id) ||
+        if (!/^[1-9]\d*$/.test(params.id) ||
           typeof body?.paymentInstructionId !== "string" ||
-          !/^[1-9]\\d*$/.test(body.paymentInstructionId)) {
+          !/^[1-9]\d*$/.test(body.paymentInstructionId)) {
           return reply.code(400).send({
             success: false,
             error: "INVALID_PAYMENT_ID",
