@@ -9,6 +9,7 @@ import {
 } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
 import { inventoryService } from "../inventory/inventory.service.js";
+import { publishAccountNotification, publishAdminNotifications } from "../notification/notification-publisher.service.js";
 import { walletService } from "../wallet/wallet.service.js";
 import { loyaltyService } from "../member/loyalty.service.js";
 
@@ -38,7 +39,7 @@ export class ReturnService {
     const orderIdBigInt = BigInt(orderId);
     const accountIdBigInt = BigInt(accountId);
 
-    return prisma.$transaction(async (tx) => {
+    const createdRequest = await prisma.$transaction(async (tx) => {
       // Khóa đơn hàng để đồng bộ với luồng thanh toán hoa hồng.
       await tx.$queryRaw`
       SELECT id
@@ -136,6 +137,24 @@ export class ReturnService {
         },
       });
     });
+
+    await publishAccountNotification({
+      recipientType: "MEMBER",
+      recipientId: accountIdBigInt,
+      type: "RETURN_REQUEST_CREATED",
+      title: "Đã tiếp nhận yêu cầu đổi trả",
+      message: `Yêu cầu đổi trả cho đơn hàng #${orderIdBigInt.toString()} đã được gửi đến Admin.`,
+      targetUrl: "/member",
+      metadata: { returnRequestId: createdRequest.id.toString(), orderId: orderIdBigInt.toString() },
+    });
+    await publishAdminNotifications({
+      type: "RETURN_REQUEST_NEW",
+      title: "Có yêu cầu đổi trả mới",
+      message: `Đơn hàng #${orderIdBigInt.toString()} vừa phát sinh yêu cầu đổi trả.`,
+      targetUrl: "/admin/returns",
+      metadata: { returnRequestId: createdRequest.id.toString(), orderId: orderIdBigInt.toString() },
+    });
+    return createdRequest;
   }
 
   // ============================================================
