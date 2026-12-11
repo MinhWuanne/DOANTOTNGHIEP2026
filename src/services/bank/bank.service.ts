@@ -169,7 +169,11 @@ export class BankService {
   ) {
     const accountId = BigInt(id);
 
-    if (!Number.isSafeInteger(amount) || amount <= 0) {
+    if (
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      amount > 9_999_999_999_999
+    ) {
       throw new Error("INVALID_AMOUNT");
     }
 
