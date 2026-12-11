@@ -60,7 +60,8 @@ export async function bankRoutes(app: FastifyInstance) {
       return reply.code(410).send({ success: false, error: "PAYMENT_INSTRUCTION_EXPIRED" });
     }
     if (!instruction.order || instruction.order.platform !== "MEMBER" || instruction.order.paymentMethod !== "BANK_TRANSFER" ||
-        instruction.order.paymentStatus === "PAID" || instruction.order.status === "CANCELLED" || instruction.order.status === "RETURNED") {
+        instruction.order.paymentStatus === "PAID" ||
+        (instruction.order.status !== "PENDING" && instruction.order.status !== "CONFIRMED")) {
       return reply.code(409).send({ success: false, error: "ORDER_NOT_PAYABLE" });
     }
     if (instruction.bankAccount.ownerType !== BankAccountOwnerType.SHOP || instruction.bankAccount.status !== BankAccountStatus.ACTIVE) {
