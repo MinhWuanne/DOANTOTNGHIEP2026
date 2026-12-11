@@ -705,3 +705,7 @@
 .mockbank-selected-account .mockbank-button {
   align-self: flex-start;
 }
+
+.mockbank-selected-account .mockbank-button {
+  margin-top: 6px;
+}
