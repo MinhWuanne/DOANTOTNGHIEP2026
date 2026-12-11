@@ -6,6 +6,7 @@ import {
   getMockBankAccounts,
   getMockBankTransactions,
   transferMockBank,
+  updateMockBankAccountStatus,
 } from "../../services/api/mockbank.api";
 import type {
   MockBankAccount,
@@ -41,6 +42,7 @@ function getErrorText(error: unknown) {
     INSUFFICIENT_BANK_BALANCE: "Số dư không đủ để thực hiện giao dịch.",
     INVALID_BANK_ACCOUNT_ID: "Mã tài khoản không hợp lệ.",
     MOCKBANK_INVALID_RESPONSE: "Máy chủ trả về dữ liệu không hợp lệ.",
+    ADMIN_AUTHORIZATION_REQUIRED: "Phiên Admin không hợp lệ. Vui lòng đăng nhập lại.",
   };
 
   return messages[code] || `Giao dịch thất bại: ${code}`;
@@ -128,6 +130,30 @@ export default function MockBankPage() {
   const selectedAccount = accounts.find(
     (account) => account.id === selectedAccountId,
   );
+
+
+  async function handleToggleAccountStatus(account: MockBankAccount) {
+    const nextStatus = account.status === "ACTIVE" ? "LOCKED" : "ACTIVE";
+    const confirmed = window.confirm(
+      nextStatus === "LOCKED"
+        ? `Khóa tài khoản ${account.accountNumber}? Tài khoản sẽ không thể nạp hoặc chuyển tiền.`
+        : `Mở khóa tài khoản ${account.accountNumber}?`,
+    );
+    if (!confirmed) return;
+
+    setError("");
+    setNotice("");
+    setSubmitting(true);
+    try {
+      const updated = await updateMockBankAccountStatus(account.id, nextStatus);
+      setNotice(`Đã ${nextStatus === "LOCKED" ? "khóa" : "mở khóa"} tài khoản ${updated.accountNumber}.`);
+      await loadData(selectedAccountId || undefined);
+    } catch (statusError) {
+      setError(getErrorText(statusError));
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   async function handleCreateAccount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -393,6 +419,15 @@ export default function MockBankPage() {
                 <strong>{selectedAccount.accountNumber}</strong>
                 <span>Số dư: {formatMoney(selectedAccount.balance)}</span>
                 <span>Loại: {selectedAccount.ownerType}</span>
+                <span>Trạng thái: {selectedAccount.status === "ACTIVE" ? "Đang hoạt động" : "Đã khóa"}</span>
+                <button
+                  type="button"
+                  className={`mockbank-button ${selectedAccount.status === "ACTIVE" ? "mockbank-button-danger" : "mockbank-button-primary"}`}
+                  disabled={submitting}
+                  onClick={() => void handleToggleAccountStatus(selectedAccount)}
+                >
+                  {selectedAccount.status === "ACTIVE" ? "Khóa tài khoản" : "Mở khóa tài khoản"}
+                </button>
               </div>
             )}
           </article>
@@ -612,6 +647,7 @@ export default function MockBankPage() {
                     <th>Tài khoản nhận</th>
                     <th>Số tiền</th>
                     <th>Nội dung</th>
+                    <th>Đối soát</th>
                     <th>Thời gian</th>
                   </tr>
                 </thead>
@@ -628,6 +664,11 @@ export default function MockBankPage() {
                       <td>{transaction.toBankAccount?.accountNumber || "—"}</td>
                       <td className="mockbank-amount">{formatMoney(transaction.amount)}</td>
                       <td>{transaction.description || "—"}</td>
+                      <td>
+                        <span className={`mockbank-reconciliation-pill ${transaction.paymentInstructionId ? "is-matched" : "is-pending"}`}>
+                          {transaction.paymentInstructionId ? `Đã ghép #${transaction.paymentInstructionId}` : "Chưa ghép"}
+                        </span>
+                      </td>
                       <td>{formatDate(transaction.createdAt)}</td>
                     </tr>
                   ))}
