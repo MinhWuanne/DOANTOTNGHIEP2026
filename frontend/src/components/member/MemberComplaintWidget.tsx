@@ -989,6 +989,7 @@ export default function MemberComplaintWidget() {
                                                 {isOrderReceivingIssue ? "Chỉ hiển thị đơn hàng có trạng thái Đã giao." : "Chọn đơn hàng có thông tin cần kiểm tra hoặc điều chỉnh."}
                                             </span>
                                         </div>
+                                        {selectedReference?.commissionReviewUntil && new Date(selectedReference.commissionReviewUntil).getTime() > Date.now() && <div className="member-complaint-review-lock-notice" role="status"><strong>🔒 Đơn hàng đang khóa duyệt hoa hồng</strong><span>Dự kiến mở khóa: {formatDate(selectedReference.commissionReviewUntil)}</span></div>}
                                         {selectedReference && (
                                             <div className="member-complaint-order-current">
                                                 <div className="member-complaint-order-current-heading">
@@ -1145,6 +1146,13 @@ export default function MemberComplaintWidget() {
                                     </p>
                                 </div>
 
+                                {selectedComplaint.category === "ORDER" && selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > Date.now() && (
+                                    <div className="member-complaint-review-lock-notice" role="status">
+                                        <strong>🔒 Đơn hàng liên quan đang khóa duyệt hoa hồng</strong>
+                                        <span>Dự kiến mở khóa: {formatDate(selectedComplaint.details.commissionReviewUntil)}</span>
+                                        <small>Một số thao tác liên quan đến đơn hàng, bao gồm yêu cầu trả hàng và cập nhật trạng thái, tạm thời bị giới hạn.</small>
+                                    </div>
+                                )}
                                 {selectedComplaint.resolutionReason && !(selectedComplaint.category !== "RETURN" && selectedComplaint.histories.some((history) => ["ORDER_RESOLUTION_RECORDED", "BUSINESS_RESOLUTION_RECORDED"].includes(history.action))) && (
                                     <div className="member-complaint-resolution">
                                         <strong>Thông tin xử lý</strong>
