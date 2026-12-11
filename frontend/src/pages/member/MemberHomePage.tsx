@@ -23,9 +23,7 @@ import "./MemberHomePage.css";
 import {
   getMyMemberOrders,
   getMemberOrderById,
-  getMemberOrderPaymentInstruction,
   type MemberOrder,
-  type MemberPaymentInstruction,
 } from "../../services/api/member-checkout.api";
 
 import MemberReturnsPage from "./MemberReturnsPage";
@@ -162,16 +160,6 @@ function MemberHomePage() {
   const [loadingOrderDetailId, setLoadingOrderDetailId] = useState<string | null>(null);
   const [buyingAgainOrderId, setBuyingAgainOrderId] = useState<string | null>(null);
   const [orderActionMessage, setOrderActionMessage] = useState("");
-
-  const [paymentInstruction, setPaymentInstruction] =
-    useState<MemberPaymentInstruction | null>(null);
-  const [paymentInstructionLoading, setPaymentInstructionLoading] =
-    useState(false);
-  const [paymentInstructionError, setPaymentInstructionError] =
-    useState("");
-
-  const [paymentInstructionOrderId, setPaymentInstructionOrderId] =
-    useState<string | null>(null);
 
   const memberAccount = profile?.accounts.find(
     (account) => account.platform === "MEMBER",
@@ -512,26 +500,8 @@ function MemberHomePage() {
     }
   }
 
-  async function handleContinueBankTransfer(order: MemberOrder) {
-    setPaymentInstruction(null);
-    setPaymentInstructionError("");
-    setPaymentInstructionOrderId(String(order.id));
-    setPaymentInstructionLoading(true);
-
-    try {
-      const instruction =
-        await getMemberOrderPaymentInstruction(order.id);
-
-      setPaymentInstruction(instruction);
-    } catch (error) {
-      setPaymentInstructionError(
-        error instanceof Error
-          ? error.message
-          : "Không thể tải hướng dẫn chuyển khoản.",
-      );
-    } finally {
-      setPaymentInstructionLoading(false);
-    }
+  function handleContinueBankTransfer(order: MemberOrder) {
+    navigate(`/member/checkout?orderId=${encodeURIComponent(String(order.id))}`);
   }
 
   const activeItem = memberMenu.find((item) => item.id === activeSection);
@@ -1545,113 +1515,15 @@ function MemberHomePage() {
                               <button
                                 type="button"
                                 className="member-order-payment-button"
-                                disabled={paymentInstructionLoading}
-                                onClick={() => {
-                                  void handleContinueBankTransfer(order);
-                                }}
+                                onClick={() => handleContinueBankTransfer(order)}
                               >
-                                {paymentInstructionLoading &&
-                                  isSelectedPaymentOrder
-                                  ? "Đang tải..."
-                                  : "Tiếp tục thanh toán"}
-
+                                Tiếp tục thanh toán
                                 <span aria-hidden="true"> ↗</span>
                               </button>
                             )}
                           </div>
 
-                          {isSelectedPaymentOrder &&
-                            paymentInstructionError && (
-                              <div
-                                className="member-order-payment-error"
-                                role="alert"
-                              >
-                                <p>
-                                  Không thể tải hướng dẫn chuyển khoản:{" "}
-                                  {paymentInstructionError}
-                                </p>
 
-                                <button
-                                  type="button"
-                                  className="member-text-button"
-                                  disabled={paymentInstructionLoading}
-                                  onClick={() => {
-                                    void handleContinueBankTransfer(order);
-                                  }}
-                                >
-                                  Thử lại
-                                </button>
-                              </div>
-                            )}
-
-                          {isCurrentInstruction && paymentInstruction && (
-                            <div className="member-payment-instruction">
-                              <div className="member-payment-instruction-heading">
-                                <div>
-                                  <p className="member-eyebrow">
-                                    PAYMENT DETAILS
-                                  </p>
-                                  <h4>Thông tin chuyển khoản</h4>
-                                </div>
-
-                                <span className="member-payment-waiting">
-                                  {paymentInstruction.status === "WAITING"
-                                    ? "Đang chờ thanh toán"
-                                    : paymentInstruction.status ===
-                                      "PARTIALLY_PAID"
-                                      ? "Đã nhận một phần tiền"
-                                      : paymentInstruction.status === "PAID"
-                                        ? "Đã thanh toán"
-                                        : paymentInstruction.status ===
-                                          "EXPIRED"
-                                          ? "Đã hết hạn"
-                                          : paymentInstruction.status ===
-                                            "CANCELLED"
-                                            ? "Đã hủy"
-                                            : "Trạng thái thanh toán chưa xác định"}
-                                </span>
-                              </div>
-
-                              <div className="member-payment-detail">
-                                <span>Số tài khoản</span>
-                                <strong>
-                                  {paymentInstruction.bankAccount
-                                    ?.accountNumber ||
-                                    "Chưa có thông tin tài khoản"}
-                                </strong>
-                              </div>
-
-                              <div className="member-payment-detail">
-                                <span>Số tiền cần chuyển</span>
-                                <strong className="member-payment-amount">
-                                  {formatVnd(
-                                    paymentInstruction.expectedAmount,
-                                  )}
-                                </strong>
-                              </div>
-
-                              <div className="member-payment-detail">
-                                <span>Nội dung chuyển khoản</span>
-                                <strong>
-                                  {paymentInstruction.transferContent}
-                                </strong>
-                              </div>
-
-                              <div className="member-payment-detail">
-                                <span>Hạn thanh toán</span>
-                                <strong>
-                                  {formatDateTime(
-                                    paymentInstruction.expiresAt,
-                                  )}
-                                </strong>
-                              </div>
-
-                              <p className="member-payment-note">
-                                Vui lòng chuyển đúng số tiền và nội dung để
-                                hệ thống đối chiếu giao dịch.
-                              </p>
-                            </div>
-                          )}
                         </article>
                       );
                     })}
