@@ -424,6 +424,17 @@ export class OrderService {
           metadata: { orderId: createdOrder.id.toString(), orderNumber: createdOrder.orderNumber },
         })),
       ]);
+      if (createdOrder.paymentMethod === PaymentMethod.WALLET) {
+        await publishAccountNotification({
+          recipientType: "MEMBER",
+          recipientId: account.id,
+          type: "PAYMENT_WALLET_SUCCESS",
+          title: "Thanh toán bằng ví thành công",
+          message: `Đơn hàng ${createdOrder.orderNumber} đã được thanh toán bằng số dư ví thành viên.`,
+          targetUrl: "/member/wallet",
+          metadata: { orderId: createdOrder.id.toString(), amount: String(createdOrder.totalAmount) },
+        });
+      }
     } catch (error) {
       console.error("[NOTIFICATION] Failed to publish order-created event", error);
     }
