@@ -1,5 +1,4 @@
 ﻿import { API_BASE_URL } from "./api-config";
-import { getAccessToken } from "../../utils/auth";
 
 export type MockBankOwnerType = "USER" | "SHOP";
 export type MockBankAccountStatus = "ACTIVE" | "LOCKED";
@@ -48,10 +47,8 @@ async function request<T>(
   path: string,
   init?: RequestInit,
 ): Promise<T> {
-  const accessToken = getAccessToken("ADMIN");
-  if (!accessToken) {
-    throw new Error("ADMIN_AUTHORIZATION_REQUIRED");
-  }
+  const accessToken = localStorage.getItem("mockbank_access_token");
+  if (!accessToken) throw new Error("MOCKBANK_AUTHORIZATION_REQUIRED");
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
@@ -82,14 +79,14 @@ async function request<T>(
 export async function getMockBankAccounts(): Promise<
   MockBankAccount[]
 > {
-  return request<MockBankAccount[]>("/admin/mockbank/accounts");
+  return request<MockBankAccount[]>("/mockbank/accounts");
 }
 
 export async function getMockBankAccount(
   id: string,
 ): Promise<MockBankAccount> {
   return request<MockBankAccount>(
-    `/admin/mockbank/accounts/${encodeURIComponent(id)}`,
+    `/mockbank/accounts/${encodeURIComponent(id)}`,
   );
 }
 
@@ -97,7 +94,7 @@ export async function getMockBankBalance(
   id: string,
 ): Promise<string> {
   const result = await request<{ balance: string | number }>(
-    `/admin/mockbank/accounts/${encodeURIComponent(id)}/balance`,
+    `/mockbank/accounts/${encodeURIComponent(id)}/balance`,
   );
 
   return String(result.balance);
@@ -107,7 +104,7 @@ export async function createMockBankAccount(input: {
   ownerType: MockBankOwnerType;
   ownerAccountId?: string;
 }): Promise<MockBankAccount> {
-  return request<MockBankAccount>("/admin/mockbank/accounts", {
+  return request<MockBankAccount>("/mockbank/accounts", {
     method: "POST",
     body: JSON.stringify(input),
   });
@@ -121,7 +118,7 @@ export async function depositMockBankAccount(
   },
 ): Promise<unknown> {
   return request<unknown>(
-    `/admin/mockbank/accounts/${encodeURIComponent(id)}/deposit`,
+    `/mockbank/accounts/${encodeURIComponent(id)}/deposit`,
     {
       method: "POST",
       body: JSON.stringify(input),
@@ -137,7 +134,7 @@ export async function transferMockBank(
     description?: string;
   },
 ): Promise<MockBankTransaction> {
-  return request<MockBankTransaction>("/admin/mockbank/transfers", {
+  return request<MockBankTransaction>("/mockbank/transfers", {
     method: "POST",
     body: JSON.stringify(input),
   });
@@ -149,7 +146,7 @@ export async function updateMockBankAccountStatus(
   status: MockBankAccountStatus,
 ): Promise<MockBankAccount> {
   return request<MockBankAccount>(
-    `/admin/mockbank/accounts/${encodeURIComponent(id)}/status`,
+    `/mockbank/accounts/${encodeURIComponent(id)}/status`,
     {
       method: "PATCH",
       body: JSON.stringify({ status }),
@@ -165,6 +162,23 @@ export async function getMockBankTransactions(
     : "";
 
   return request<MockBankTransaction[]>(
-    `/admin/mockbank/transactions${query}`,
+    `/mockbank/transactions${query}`,
   );
+}
+
+export async function loginMockBank(input: { username: string; password: string }): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/mockbank/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const result = await response.json() as MockBankApiResponse<{ accessToken: string }>;
+  if (!response.ok || !result.success || !result.data?.accessToken) {
+    throw new Error(result.error || "MOCKBANK_LOGIN_FAILED");
+  }
+  localStorage.setItem("mockbank_access_token", result.data.accessToken);
+}
+
+export function logoutMockBank(): void {
+  localStorage.removeItem("mockbank_access_token");
 }
