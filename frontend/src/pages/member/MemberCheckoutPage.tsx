@@ -181,21 +181,29 @@ export default function MemberCheckoutPage() {
   useEffect(() => {
     if (!successOrderId || successPaymentMethod !== "BANK_TRANSFER") return;
     let active = true;
+    let timer: number | undefined;
     const refreshPaymentStatus = async () => {
       try {
         const order = await getMemberOrderById(successOrderId);
-        if (active) setOrderPaymentStatus(order.paymentStatus);
+        if (!active) return;
+        setOrderPaymentStatus(order.paymentStatus);
+        const instructionExpired = paymentInstruction
+          ? Date.now() >= new Date(paymentInstruction.expiresAt).getTime()
+          : false;
+        if (order.paymentStatus === "PAID" || instructionExpired) {
+          if (timer !== undefined) window.clearInterval(timer);
+        }
       } catch {
         // Keep the payment instruction visible if status polling is temporarily unavailable.
       }
     };
     void refreshPaymentStatus();
-    const timer = window.setInterval(() => void refreshPaymentStatus(), 5000);
+    timer = window.setInterval(() => void refreshPaymentStatus(), 5000);
     return () => {
       active = false;
-      window.clearInterval(timer);
+      if (timer !== undefined) window.clearInterval(timer);
     };
-  }, [successOrderId, successPaymentMethod]);
+  }, [successOrderId, successPaymentMethod, paymentInstruction]);
 
   async function loadPaymentInstruction(orderId: string) {
     setInstructionLoading(true);
