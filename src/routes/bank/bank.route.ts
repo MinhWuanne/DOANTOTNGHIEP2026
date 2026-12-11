@@ -303,7 +303,7 @@ function handleBankError(reply: any, error: unknown) {
   });
 }
 function isPositiveBankId(value: string): boolean {
-  if (!/^[1-9]\\d*$/.test(value)) return false;
+  if (!/^[1-9]\d*$/.test(value)) return false;
   try {
     const id = BigInt(value);
     return id > 0n && id <= 9_223_372_036_854_775_807n;
