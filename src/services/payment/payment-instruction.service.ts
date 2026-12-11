@@ -13,6 +13,7 @@ import {
 import { prisma } from "../../lib/prisma.js";
 import { inventoryService } from "../inventory/inventory.service.js";
 import { demoClockService } from "../demo-clock/demo-clock.service.js";
+import { publishAccountNotification, publishAdminNotifications } from "../notification/notification-publisher.service.js";
 
 type PrismaTransactionClient = Parameters<
   Parameters<PrismaClient["$transaction"]>[0]
@@ -378,7 +379,7 @@ export class PaymentInstructionService {
       bankTransactionId,
     );
 
-    return prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       // ----------------------------------------------------------
       // 1. LOAD BANK TRANSACTION
       // ----------------------------------------------------------
@@ -847,6 +848,39 @@ export class PaymentInstructionService {
         "UNSUPPORTED_PAYMENT_INSTRUCTION_TYPE",
       );
     });
+
+    const completed = await prisma.paymentInstruction.findUnique({
+      where: { id: result.id },
+      include: {
+        account: { select: { id: true, platform: true } },
+        order: { select: { id: true, orderNumber: true } },
+      },
+    });
+    if (completed) {
+      const actor = completed.account.platform === "FRANCHISE" ? "FRANCHISE" : "MEMBER";
+      const isOrderPayment = completed.type === PaymentInstructionType.ORDER_PAYMENT;
+      await publishAccountNotification({
+        recipientType: actor,
+        recipientId: completed.account.id,
+        type: isOrderPayment ? "PAYMENT_ORDER_SUCCESS" : "WALLET_TOPUP_SUCCESS",
+        title: isOrderPayment ? "Thanh toán đơn hàng thành công" : "Nạp ví thành công",
+        message: isOrderPayment
+          ? `Đơn hàng ${completed.order?.orderNumber ?? ""} đã được MockBank đối soát chính xác và xác nhận thanh toán.`
+          : `Ví thành viên đã được cộng ${result.receivedAmount.toString()} VNĐ sau khi đối soát giao dịch.`,
+        targetUrl: actor === "FRANCHISE" ? "/franchise/wallet" : isOrderPayment ? "/member" : "/member/wallet",
+        metadata: { paymentInstructionId: result.id.toString(), orderId: completed.order?.id.toString() },
+      });
+      await publishAdminNotifications({
+        type: isOrderPayment ? "PAYMENT_ORDER_SUCCESS" : "WALLET_TOPUP_SUCCESS",
+        title: isOrderPayment ? "Đã đối soát thanh toán đơn hàng" : "Đã đối soát nạp ví",
+        message: isOrderPayment
+          ? `Đơn hàng ${completed.order?.orderNumber ?? ""} đã được thanh toán thành công qua MockBank.`
+          : `Lệnh nạp ví #${result.id.toString()} đã được đối soát thành công.`,
+        targetUrl: "/admin/payments",
+        metadata: { paymentInstructionId: result.id.toString() },
+      });
+    }
+    return result;
   }
 
   // ============================================================
