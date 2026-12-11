@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { getMemberProfile } from "../../services/api/auth.api";
 import {
@@ -91,6 +91,8 @@ function getErrorMessage(error: unknown): string {
 }
 
 export default function MemberCheckoutPage() {
+  const [searchParams] = useSearchParams();
+  const resumeOrderId = searchParams.get("orderId")?.trim() ?? "";
 
   const [accountId, setAccountId] = useState("");
   const [addresses, setAddresses] = useState<MemberAddress[]>([]);
@@ -114,6 +116,24 @@ export default function MemberCheckoutPage() {
   const [instructionLoading, setInstructionLoading] = useState(false);
   const [instructionError, setInstructionError] = useState("");
   const [orderPaymentStatus, setOrderPaymentStatus] = useState("UNPAID");
+  const [countdownNow, setCountdownNow] = useState(Date.now());
+
+  const paymentSecondsRemaining = paymentInstruction
+    ? Math.max(0, Math.ceil(
+        (new Date(paymentInstruction.expiresAt).getTime() - countdownNow) / 1000,
+      ))
+    : 0;
+  const paymentInstructionExpired = Boolean(
+    paymentInstruction &&
+    (paymentInstruction.status === "EXPIRED" || paymentSecondsRemaining === 0),
+  );
+
+  useEffect(() => {
+    if (!paymentInstruction?.expiresAt) return;
+    setCountdownNow(Date.now());
+    const interval = window.setInterval(() => setCountdownNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [paymentInstruction?.expiresAt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -135,10 +155,9 @@ export default function MemberCheckoutPage() {
 
         const currentAccountId = String(memberAccount.id);
 
-        const [memberAddresses, loyaltyData, memberCart] = await Promise.all([
+        const [memberAddresses, loyaltyData] = await Promise.all([
           getMemberAddresses(currentAccountId),
           getMemberLoyalty().catch(() => null),
-          getMemberCart(currentAccountId),
         ]);
 
         if (cancelled) {
@@ -148,7 +167,26 @@ export default function MemberCheckoutPage() {
         setAccountId(currentAccountId);
         setAddresses(memberAddresses);
         setLoyalty(loyaltyData);
-        setStockIssues(getCartStockIssues(memberCart));
+
+        if (resumeOrderId) {
+          const existingOrder = await getMemberOrderById(resumeOrderId);
+          if (cancelled) return;
+          if (
+            existingOrder.paymentMethod !== "BANK_TRANSFER" ||
+            ["CANCELLED", "RETURNED"].includes(existingOrder.status)
+          ) {
+            throw new Error("ORDER_NOT_PAYABLE");
+          }
+
+          setSuccessOrderId(String(existingOrder.id));
+          setSuccessPaymentMethod("BANK_TRANSFER");
+          setOrderPaymentStatus(existingOrder.paymentStatus);
+          await loadPaymentInstruction(String(existingOrder.id));
+        } else {
+          const memberCart = await getMemberCart(currentAccountId);
+          if (cancelled) return;
+          setStockIssues(getCartStockIssues(memberCart));
+        }
 
         const defaultAddress = memberAddresses.find(
           (address) => address.isDefault,
@@ -175,7 +213,7 @@ export default function MemberCheckoutPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [resumeOrderId]);
 
 
   useEffect(() => {
@@ -294,10 +332,12 @@ export default function MemberCheckoutPage() {
         <section className="member-checkout-success">
           <div className="member-checkout-success-icon">✓</div>
 
-          <h1>ĐẶT HÀNG THÀNH CÔNG</h1>
+          <h1>{resumeOrderId ? "TIẾP TỤC THANH TOÁN" : "ĐẶT HÀNG THÀNH CÔNG"}</h1>
 
           <p>
-            Đơn hàng của bạn đã được tạo thành công.
+            {resumeOrderId
+              ? "Bạn đang tiếp tục thanh toán cho đơn hàng đã được tạo trước đó."
+              : "Đơn hàng của bạn đã được tạo thành công."}
           </p>
 
           <p className="member-checkout-order-id">
@@ -313,6 +353,26 @@ export default function MemberCheckoutPage() {
                 Đơn hàng đang chờ thanh toán. Vui lòng chuyển khoản
                 đúng số tiền và nội dung bên dưới.
               </p>
+
+              {orderPaymentStatus !== "PAID" && paymentInstruction && (
+                <div
+                  className={`member-checkout-countdown ${paymentInstructionExpired ? "is-expired" : ""}`}
+                  role="timer"
+                  aria-live="polite"
+                  aria-label="Thời gian còn lại để thanh toán"
+                >
+                  <span>{paymentInstructionExpired ? "ĐÃ HẾT HẠN THANH TOÁN" : "THỜI GIAN CÒN LẠI"}</span>
+                  <strong>
+                    {String(Math.floor(paymentSecondsRemaining / 60)).padStart(2, "0")}:
+                    {String(paymentSecondsRemaining % 60).padStart(2, "0")}
+                  </strong>
+                  <small>
+                    {paymentInstructionExpired
+                      ? "Lệnh thanh toán này đã hết hiệu lực."
+                      : "Thời gian được tính theo hạn thanh toán của hệ thống."}
+                  </small>
+                </div>
+              )}
 
               {instructionLoading && (
                 <p>Đang tải thông tin chuyển khoản...</p>
@@ -335,12 +395,24 @@ export default function MemberCheckoutPage() {
                 </div>
               )}
 
+              {orderPaymentStatus === "PAID" && !paymentInstruction && (
+                <div className="member-checkout-payment-paid" role="status">
+                  <strong>Thanh toán đã được xác nhận</strong>
+                  <span>Đơn hàng đã ghi nhận thanh toán thành công.</span>
+                </div>
+              )}
+
               {paymentInstruction && (
                 <>
                   {orderPaymentStatus === "PAID" ? (
                     <div className="member-checkout-payment-paid" role="status">
                       <strong>Thanh toán đã được xác nhận</strong>
                       <span>MockBank đã chuyển giao dịch qua đối soát. Đơn hàng đã ghi nhận thanh toán thành công.</span>
+                    </div>
+                  ) : paymentInstructionExpired ? (
+                    <div className="member-checkout-payment-expired" role="status">
+                      <strong>Lệnh thanh toán đã hết hạn</strong>
+                      <span>QR này không còn hiệu lực. Vui lòng quay lại danh sách đơn hàng để kiểm tra trạng thái hoặc liên hệ bộ phận hỗ trợ.</span>
                     </div>
                   ) : (
                     <div className="member-checkout-mockbank-qr">
