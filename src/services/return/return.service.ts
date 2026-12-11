@@ -385,16 +385,22 @@ export class ReturnService {
     }
 
     // ----------------------------------------------------------
-    // 3. Load final state.
+    // 3. Load final state and notify the member after the update.
     // ----------------------------------------------------------
-    return prisma.returnRequest.findUniqueOrThrow({
-      where: {
-        id: returnId,
-      },
-      include: {
-        order: true,
-      },
+    const rejectedRequest = await prisma.returnRequest.findUniqueOrThrow({
+      where: { id: returnId },
+      include: { order: true },
     });
+    await publishAccountNotification({
+      recipientType: "MEMBER",
+      recipientId: rejectedRequest.order.accountId,
+      type: "RETURN_REQUEST_REJECTED",
+      title: "Yêu cầu đổi trả chưa được chấp thuận",
+      message: `Yêu cầu đổi trả của đơn ${rejectedRequest.order.orderNumber} đã bị từ chối.`,
+      targetUrl: "/member/returns",
+      metadata: { returnRequestId: returnId.toString(), orderId: rejectedRequest.orderId.toString() },
+    });
+    return rejectedRequest;
   }
 
   // ============================================================
@@ -437,7 +443,7 @@ export class ReturnService {
       throw new Error("INVALID_RETURN_STATUS_TRANSITION");
     }
 
-    return prisma.$transaction(async (tx) => {
+    const approvedRequest = await prisma.$transaction(async (tx) => {
       // --------------------------------------------------------
       // 1. Khóa đơn hàng để đồng bộ với luồng thanh toán hoa hồng.
       // --------------------------------------------------------
@@ -695,6 +701,17 @@ export class ReturnService {
         },
       });
     });
+
+    await publishAccountNotification({
+      recipientType: "MEMBER",
+      recipientId: approvedRequest.order.accountId,
+      type: "RETURN_REQUEST_REFUNDED",
+      title: "Đổi trả và hoàn tiền thành công",
+      message: `Đơn ${approvedRequest.order.orderNumber} đã được hoàn tiền vào ví thành viên sau khi duyệt đổi trả.`,
+      targetUrl: "/member/wallet",
+      metadata: { returnRequestId: returnId.toString(), orderId: approvedRequest.orderId.toString() },
+    });
+    return approvedRequest;
   }
 }
 
