@@ -26,6 +26,7 @@ export class AdminOrderService {
         paymentMethod: true,
         paymentStatus: true,
         status: true,
+        commissionReviewUntil: true,
 
         createdAt: true,
         updatedAt: true,
