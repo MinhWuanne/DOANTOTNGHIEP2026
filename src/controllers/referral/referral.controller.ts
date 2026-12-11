@@ -23,6 +23,10 @@ export class ReferralController {
     return referralService.createReferral(data);
   }
 
+  async getMemberReferralDashboard(accountId: string | number) {
+    return referralService.getMemberReferralDashboard(BigInt(accountId));
+  }
+
   async getReferralByTargetAccountId(
     targetAccountId: string | number,
   ) {
