@@ -156,10 +156,6 @@ function FranchiseSidebar() {
                         <span>Thông báo</span>
                     </NavLink>
 
-                    <span className="franchise-sidebar-section-title">
-                        TÀI KHOẢN
-                    </span>
-
                     <NavLink
                         to="/franchise/profile"
                         className={({ isActive }) =>
