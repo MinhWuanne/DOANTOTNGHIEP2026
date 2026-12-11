@@ -7,6 +7,8 @@ import {
   getMockBankTransactions,
   transferMockBank,
   updateMockBankAccountStatus,
+  loginMockBank,
+  logoutMockBank,
 } from "../../services/api/mockbank.api";
 import type {
   MockBankAccount,
@@ -50,6 +52,11 @@ function getErrorText(error: unknown) {
 }
 
 export default function MockBankPage() {
+  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(localStorage.getItem("mockbank_access_token")));
+  const [loginUsername, setLoginUsername] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
   const [accounts, setAccounts] = useState<MockBankAccount[]>([]);
   const [transactions, setTransactions] = useState<MockBankTransaction[]>([]);
   const [selectedAccountId, setSelectedAccountId] = useState("");
@@ -135,8 +142,53 @@ export default function MockBankPage() {
   }, []);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    if (isAuthenticated) void loadData();
+  }, [isAuthenticated, loadData]);
+
+  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoginLoading(true);
+    setLoginError("");
+    try {
+      await loginMockBank({ username: loginUsername.trim(), password: loginPassword });
+      setIsAuthenticated(true);
+      setLoginPassword("");
+    } catch (loginFailure) {
+      const code = loginFailure instanceof Error ? loginFailure.message : "MOCKBANK_LOGIN_FAILED";
+      setLoginError(code === "MOCKBANK_CREDENTIALS_NOT_CONFIGURED"
+        ? "MockBank chưa được cấu hình tài khoản vận hành trên máy chủ."
+        : "Tên đăng nhập hoặc mật khẩu MockBank không chính xác.");
+    } finally {
+      setLoginLoading(false);
+    }
+  }
+
+  function handleLogout() {
+    logoutMockBank();
+    setIsAuthenticated(false);
+    setAccounts([]);
+    setTransactions([]);
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <main className="mockbank-login-shell">
+        <section className="mockbank-login-card">
+          <div className="mockbank-brand-mark">MB</div>
+          <p className="mockbank-eyebrow">INDEPENDENT SIMULATION ENVIRONMENT</p>
+          <h1>MockBank 2.0</h1>
+          <p className="mockbank-login-description">Cổng vận hành riêng của ngân hàng mô phỏng. Phiên đăng nhập này độc lập với tài khoản Admin thương mại điện tử.</p>
+          <form onSubmit={handleLogin}>
+            <label>Tên đăng nhập<input value={loginUsername} onChange={(event) => setLoginUsername(event.target.value)} autoComplete="username" required disabled={loginLoading} /></label>
+            <label>Mật khẩu<input type="password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} autoComplete="current-password" required disabled={loginLoading} /></label>
+            {loginError && <p className="mockbank-login-error" role="alert">{loginError}</p>}
+            <button className="mockbank-button mockbank-button-primary" type="submit" disabled={loginLoading}>{loginLoading ? "ĐANG XÁC THỰC..." : "ĐĂNG NHẬP MOCKBANK"}</button>
+          </form>
+          <span className="mockbank-login-footnote">Chỉ phục vụ kiểm thử thanh toán · Không kết nối ngân hàng thật</span>
+        </section>
+      </main>
+    );
+  }
 
   const activeAccounts = useMemo(
     () => accounts.filter((account) => account.status === "ACTIVE"),
