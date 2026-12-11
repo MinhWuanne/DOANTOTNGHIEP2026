@@ -76,6 +76,12 @@ function isPotentiallyEligible(order: MemberOrder): boolean {
     );
 }
 
+function isCommissionReviewLocked(order: MemberOrder): boolean {
+    if (!order.commissionReviewUntil) return false;
+    const lockUntil = new Date(order.commissionReviewUntil).getTime();
+    return Number.isFinite(lockUntil) && lockUntil > Date.now();
+}
+
 export default function MemberReturnsPage() {
     const [returns, setReturns] = useState<MemberReturnRequest[]>([]);
     const [orders, setOrders] = useState<MemberOrder[]>([]);
@@ -121,6 +127,7 @@ export default function MemberReturnsPage() {
                 const availableOrder = memberOrders.find(
                     (order) =>
                         isPotentiallyEligible(order) &&
+                        !isCommissionReviewLocked(order) &&
                         !existingOrderIds.has(String(order.id)),
                 );
 
@@ -184,10 +191,15 @@ export default function MemberReturnsPage() {
         returns.map((item) => String(item.orderId)),
     );
 
-    const eligibleOrders = orders.filter(
+    // Keep locked orders visible so members understand why they cannot request a return.
+    const displayableOrders = orders.filter(
         (order) =>
             isPotentiallyEligible(order) &&
             !existingOrderIds.has(String(order.id)),
+    );
+    const lockedOrders = displayableOrders.filter(isCommissionReviewLocked);
+    const eligibleOrders = displayableOrders.filter(
+        (order) => !isCommissionReviewLocked(order),
     );
 
     return (
@@ -242,11 +254,11 @@ export default function MemberReturnsPage() {
 
                     {loading ? (
                         <p className="member-returns-muted">Đang tải đơn hàng...</p>
-                    ) : eligibleOrders.length === 0 ? (
+                    ) : displayableOrders.length === 0 ? (
                         <p className="member-returns-muted">
                             Hiện không có đơn hàng phù hợp để tạo yêu cầu trả hàng.
                             Chỉ đơn đã giao, đã thanh toán, chưa được thanh toán hoa hồng
-                            và chưa có yêu cầu trả hàng mới đủ điều kiện.
+                            và chưa có yêu cầu trả hàng mới được hiển thị tại đây.
                         </p>
                     ) : (
                         <div className="member-returns-form">
@@ -258,12 +270,50 @@ export default function MemberReturnsPage() {
                                 disabled={submitting}
                             >
                                 <option value="">-- Chọn đơn hàng --</option>
-                                {eligibleOrders.map((order) => (
-                                    <option key={order.id} value={String(order.id)}>
-                                        {order.orderNumber} — {formatMoney(order.totalAmount)}
-                                    </option>
-                                ))}
+                                {displayableOrders.map((order) => {
+                                    const locked = isCommissionReviewLocked(order);
+                                    return (
+                                        <option
+                                            key={order.id}
+                                            value={String(order.id)}
+                                            disabled={locked}
+                                        >
+                                            {locked ? "🔒 " : ""}
+                                            {order.orderNumber} — {formatMoney(order.totalAmount)}
+                                            {locked ? " · Đang khóa duyệt hoa hồng" : ""}
+                                        </option>
+                                    );
+                                })}
                             </select>
+
+                            {lockedOrders.length > 0 && (
+                                <div className="member-returns-lock-notice" role="status">
+                                    <div className="member-returns-lock-notice__heading">
+                                        <span className="member-returns-lock-icon" aria-hidden="true">🔒</span>
+                                        <div>
+                                            <strong>Đơn hàng tạm khóa trả hàng</strong>
+                                            <p>
+                                                Các đơn dưới đây vẫn được hiển thị nhưng chưa thể chọn
+                                                vì quản trị viên đang duyệt hoa hồng.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="member-returns-lock-list">
+                                        {lockedOrders.map((order) => (
+                                            <div className="member-returns-lock-item" key={order.id}>
+                                                <div>
+                                                    <strong>{order.orderNumber}</strong>
+                                                    <span>{formatMoney(order.totalAmount)}</span>
+                                                </div>
+                                                <span className="member-returns-lock-badge">
+                                                    <span aria-hidden="true">🔒</span>
+                                                    Khóa đến {formatDate(order.commissionReviewUntil!)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
 
                             <label htmlFor="member-return-note">
                                 Lý do trả hàng (không bắt buộc)
@@ -293,7 +343,7 @@ export default function MemberReturnsPage() {
                                 type="button"
                                 className="member-returns-submit"
                                 onClick={() => void handleCreateReturn()}
-                                disabled={submitting || !selectedOrderId}
+                                disabled={submitting || !selectedOrderId || !eligibleOrders.some((order) => String(order.id) === selectedOrderId)}
                             >
                                 {submitting ? "Đang gửi..." : "Gửi yêu cầu trả hàng"}
                             </button>
