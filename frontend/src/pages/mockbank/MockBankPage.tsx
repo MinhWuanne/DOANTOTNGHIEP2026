@@ -319,6 +319,8 @@ export default function MockBankPage() {
       });
 
       setNotice(`Chuyển khoản thành công. Mã giao dịch: ${transaction.id}`);
+      setScannedInstruction(null);
+      setScanError("");
       setTransferAmount("");
       await loadData(fromAccountId);
       setActiveTab("history");
@@ -506,6 +508,7 @@ export default function MockBankPage() {
             className={activeTab === tab ? "mockbank-tab active" : "mockbank-tab"}
             onClick={() => {
               setActiveTab(tab);
+              if (tab !== "scan") setScannedInstruction(null);
               setError("");
               setNotice("");
             }}
