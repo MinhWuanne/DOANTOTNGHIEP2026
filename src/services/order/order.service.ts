@@ -433,7 +433,7 @@ export class OrderService {
           type: "PAYMENT_WALLET_SUCCESS",
           title: "Thanh toán bằng ví thành công",
           message: `Đơn hàng ${createdOrder.orderNumber} đã được thanh toán bằng số dư ví.`,
-          targetUrl: accountActor === "FRANCHISE" ? "/franchise/wallet" : "/member/wallet",
+          targetUrl: `${accountHome}/wallet`,
           metadata: { orderId: createdOrder.id.toString(), amount: String(createdOrder.totalAmount) },
         });
       }
