@@ -52,7 +52,6 @@ function getPermissionForRequest(request: FastifyRequest): string | null {
     "order-processing": "ORDERS",
     payments: "PAYMENTS",
     "payment-instructions": "PAYMENTS",
-    mockbank: "PAYMENTS",
     commissions: "COMMISSIONS",
     wallets: "WALLETS",
     loyalty: "LOYALTY",
@@ -74,8 +73,7 @@ function getPermissionForRequest(request: FastifyRequest): string | null {
 
   let action = "VIEW";
   const approvalGroups = ["ORDERS", "PAYMENTS", "COMMISSIONS", "WITHDRAWALS", "RETURNS", "INVENTORY", "SUPPORT"];
-  if (resource === "mockbank" && method === "PATCH") action = "APPROVE";
-  else if (approvalAction && approvalGroups.includes(group)) action = "APPROVE";
+  if (approvalAction && approvalGroups.includes(group)) action = "APPROVE";
   else if (method === "POST" && ["ORDERS", "PAYMENTS", "COMMISSIONS", "WITHDRAWALS", "RETURNS"].includes(group)) action = "APPROVE";
   else if (method === "POST") action = ["WALLETS", "LOYALTY"].includes(group) ? "UPDATE" : "CREATE";
   else if (method === "PATCH" || method === "PUT") action = "UPDATE";
