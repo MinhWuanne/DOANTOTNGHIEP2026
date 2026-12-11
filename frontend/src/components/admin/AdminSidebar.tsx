@@ -469,8 +469,8 @@ function AdminSidebar() {
             </NavLink>
 
             <NavLink
-              to="/mockbank"
-              className={`admin-sidebar-link${location.pathname === "/mockbank" ? " active" : ""}`}
+              to="/admin/mockbank"
+              className={`admin-sidebar-link${location.pathname === "/admin/mockbank" ? " active" : ""}`}
             >
               <MenuIcon>
                 <PaymentIcon />
