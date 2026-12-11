@@ -401,6 +401,7 @@ function AdminPaymentsPage() {
       RECIPIENT_MISMATCH: "Sai tài khoản nhận",
       EXPIRED_INSTRUCTION: "Ngoài thời hạn",
       DUPLICATE: "Giao dịch trùng",
+      INELIGIBLE: "Không đủ điều kiện",
       UNMATCHED: "Chưa tìm thấy",
     };
     return labels[status];
@@ -677,9 +678,11 @@ function AdminPaymentsPage() {
                               ? "Mã tham chiếu khớp nhưng giao dịch vào tài khoản ngân hàng khác."
                               : transaction.reconciliationStatus === "EXPIRED_INSTRUCTION"
                                 ? "Hướng dẫn đã hết hạn hoặc giao dịch đến trễ."
-                                : transaction.reconciliationStatus === "DUPLICATE"
-                                  ? "Hướng dẫn này đã được thanh toán trước đó."
-                                  : transaction.reconciliationStatus === "UNMATCHED"
+                                  : transaction.reconciliationStatus === "DUPLICATE"
+                                    ? "Hướng dẫn này đã được thanh toán trước đó."
+                                    : transaction.reconciliationStatus === "INELIGIBLE"
+                                      ? "Đơn hàng không còn đủ điều kiện nhận thanh toán tự động."
+                                      : transaction.reconciliationStatus === "UNMATCHED"
                                     ? "Không tìm thấy hướng dẫn phù hợp."
                                     : "Đã tìm thấy hướng dẫn chính xác."}
                         </small>
