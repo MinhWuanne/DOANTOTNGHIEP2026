@@ -583,42 +583,63 @@
 
 .member-checkout-countdown {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 18px;
-  margin: 18px 0;
-  padding: 16px 18px;
-  border: 1px solid #d9e3dc;
-  border-left: 3px solid #526b5c;
-  background: #f6f8f5;
-  color: #263b30;
+  gap: 5px 18px;
+  margin: 18px 0 22px;
+  padding: 17px 20px;
+  border: 1px solid #e5e2d8;
+  border-radius: 3px;
+  background: linear-gradient(110deg, #f8f7f2 0%, #fff 72%);
+  color: #303b35;
 }
 .member-checkout-countdown > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #69756b;
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.1px;
+  font-weight: 750;
+  letter-spacing: .11em;
+}
+.member-checkout-countdown > span::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #78917d;
+  content: "";
 }
 .member-checkout-countdown > strong {
   grid-column: 2;
   grid-row: 1 / span 2;
-  font: 700 30px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  min-width: 104px;
+  padding: 9px 13px;
+  border: 1px solid #e7e5dc;
+  border-radius: 3px;
+  background: #fff;
+  color: #263b32;
+  font: 650 27px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: 1px;
+  text-align: center;
 }
 .member-checkout-countdown > small {
-  color: #68766c;
+  color: #858980;
   font-size: 11px;
   line-height: 1.5;
 }
 .member-checkout-countdown.is-expired {
-  border-color: #edc6c2;
-  border-left-color: #b84a40;
-  background: #fff7f6;
-  color: #963b34;
+  border-color: #ead6d2;
+  background: #fcf7f5;
+  color: #8d4840;
 }
-.member-checkout-countdown.is-expired > small {
-  color: #9b5a54;
+.member-checkout-countdown.is-expired > span { color: #9a5148; }
+.member-checkout-countdown.is-expired > span::before { background: #bd6257; }
+.member-checkout-countdown.is-expired > strong {
+  border-color: #ead6d2;
+  color: #a34f46;
 }
+.member-checkout-countdown.is-expired > small { color: #9a6c66; }
 .member-checkout-payment-expired {
   display: flex;
   flex-direction: column;
@@ -633,6 +654,6 @@
 .member-checkout-payment-expired strong { font-size: 15px; }
 .member-checkout-payment-expired span { font-size: 12px; line-height: 1.6; }
 @media (max-width: 600px) {
-  .member-checkout-countdown { padding: 14px; gap: 5px 10px; }
-  .member-checkout-countdown > strong { font-size: 26px; }
+  .member-checkout-countdown { padding: 14px; gap: 6px 10px; }
+  .member-checkout-countdown > strong { min-width: 88px; padding: 8px 10px; font-size: 24px; }
 }
