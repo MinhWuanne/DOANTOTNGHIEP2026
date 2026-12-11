@@ -63,6 +63,28 @@ export class BankService {
     return account;
   }
 
+
+  async updateAccountStatus(
+    id: bigint | number,
+    status: BankAccountStatus,
+  ) {
+    if (![BankAccountStatus.ACTIVE, BankAccountStatus.LOCKED].includes(status)) {
+      throw new Error("INVALID_BANK_ACCOUNT_STATUS");
+    }
+
+    const accountId = BigInt(id);
+    const updated = await prisma.bankAccount.updateMany({
+      where: { id: accountId },
+      data: { status },
+    });
+
+    if (updated.count !== 1) {
+      throw new Error("BANK_ACCOUNT_NOT_FOUND");
+    }
+
+    return this.getAccount(accountId);
+  }
+
   async getBalance(id: bigint | number) {
     const account = await this.getAccount(id);
 
@@ -147,7 +169,7 @@ export class BankService {
   ) {
     const accountId = BigInt(id);
 
-    if (!Number.isFinite(amount) || amount <= 0) {
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
       throw new Error("INVALID_AMOUNT");
     }
 
@@ -166,15 +188,24 @@ export class BankService {
     }
 
     return prisma.$transaction(async (tx) => {
-      const updatedAccount = await tx.bankAccount.update({
+      const credited = await tx.bankAccount.updateMany({
         where: {
           id: accountId,
+          status: BankAccountStatus.ACTIVE,
         },
         data: {
           balance: {
             increment: amount,
           },
         },
+      });
+
+      if (credited.count !== 1) {
+        throw new Error("BANK_ACCOUNT_NOT_ACTIVE");
+      }
+
+      const updatedAccount = await tx.bankAccount.findUniqueOrThrow({
+        where: { id: accountId },
       });
 
       await tx.bankTransaction.create({
@@ -272,9 +303,10 @@ export class BankService {
       throw new Error("INSUFFICIENT_BANK_BALANCE");
     }
 
-    await tx.bankAccount.update({
+    const credited = await tx.bankAccount.updateMany({
       where: {
         id: toBankAccountId,
+        status: BankAccountStatus.ACTIVE,
       },
       data: {
         balance: {
@@ -282,6 +314,10 @@ export class BankService {
         },
       },
     });
+
+    if (credited.count !== 1) {
+      throw new Error("BANK_ACCOUNT_NOT_ACTIVE");
+    }
 
     const transaction = await tx.bankTransaction.create({
       data: {
