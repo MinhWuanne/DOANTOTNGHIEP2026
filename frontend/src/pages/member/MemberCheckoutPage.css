@@ -566,3 +566,16 @@
 .member-checkout-stock-alert strong{display:block;font-size:13px}
 .member-checkout-stock-alert ul{margin:10px 0 14px;padding-left:18px;font-size:12px;line-height:1.6}
 .member-checkout-stock-alert a{display:inline-block;color:#171717;font-size:11px;font-weight:800;letter-spacing:.4px;text-decoration:underline;text-underline-offset:3px}
+
+
+.member-checkout-mockbank-qr{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:18px 0;padding:20px;border:1px solid #dce6f2;border-radius:16px;background:linear-gradient(135deg,#f5f9ff,#fff);color:#172b45}
+.member-checkout-mockbank-qr-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:8px}
+.member-checkout-mockbank-kicker{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#52769b}
+.member-checkout-mockbank-qr-copy strong{font-size:18px}
+.member-checkout-mockbank-qr-copy p{max-width:430px;margin:0;color:#64748b;font-size:12px;line-height:1.6}
+.member-checkout-mockbank-qr-copy button{margin-top:5px;padding:9px 13px;border:1px solid #cbd8e7;border-radius:9px;background:#fff;color:#24486e;font-size:12px;font-weight:700;cursor:pointer}
+.member-checkout-mockbank-qr img{display:block;width:220px;height:220px;object-fit:contain;padding:8px;border:1px solid #e6ebf2;border-radius:12px;background:#fff}
+.member-checkout-payment-paid{display:flex;flex-direction:column;gap:7px;margin:14px 0;padding:16px;border:1px solid #a7f3d0;border-radius:12px;background:#ecfdf5;color:#047857}
+.member-checkout-payment-paid strong{font-size:15px}
+.member-checkout-payment-paid span{font-size:12px;line-height:1.5}
+@media(max-width:640px){.member-checkout-mockbank-qr{flex-direction:column;align-items:center;text-align:center}.member-checkout-mockbank-qr-copy{align-items:center}.member-checkout-mockbank-qr img{width:200px;height:200px}}
