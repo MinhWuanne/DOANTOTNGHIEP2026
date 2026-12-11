@@ -11,6 +11,7 @@ import { getMemberCart, type MemberCart } from "../../services/api/member-cart.a
 import {
   checkoutMemberCart,
   getMemberOrderPaymentInstruction,
+  getMemberOrderById,
   type MemberPaymentInstruction,
   type MemberPaymentMethod,
 } from "../../services/api/member-checkout.api";
@@ -112,6 +113,7 @@ export default function MemberCheckoutPage() {
     useState<MemberPaymentInstruction | null>(null);
   const [instructionLoading, setInstructionLoading] = useState(false);
   const [instructionError, setInstructionError] = useState("");
+  const [orderPaymentStatus, setOrderPaymentStatus] = useState("UNPAID");
 
   useEffect(() => {
     let cancelled = false;
@@ -175,6 +177,25 @@ export default function MemberCheckoutPage() {
     };
   }, []);
 
+
+  useEffect(() => {
+    if (!successOrderId || successPaymentMethod !== "BANK_TRANSFER") return;
+    let active = true;
+    const refreshPaymentStatus = async () => {
+      try {
+        const order = await getMemberOrderById(successOrderId);
+        if (active) setOrderPaymentStatus(order.paymentStatus);
+      } catch {
+        // Keep the payment instruction visible if status polling is temporarily unavailable.
+      }
+    };
+    void refreshPaymentStatus();
+    const timer = window.setInterval(() => void refreshPaymentStatus(), 5000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [successOrderId, successPaymentMethod]);
 
   async function loadPaymentInstruction(orderId: string) {
     setInstructionLoading(true);
@@ -308,6 +329,27 @@ export default function MemberCheckoutPage() {
 
               {paymentInstruction && (
                 <>
+                  {orderPaymentStatus === "PAID" ? (
+                    <div className="member-checkout-payment-paid" role="status">
+                      <strong>Thanh toán đã được xác nhận</strong>
+                      <span>MockBank đã chuyển giao dịch qua đối soát. Đơn hàng đã ghi nhận thanh toán thành công.</span>
+                    </div>
+                  ) : (
+                    <div className="member-checkout-mockbank-qr">
+                      <div className="member-checkout-mockbank-qr-copy">
+                        <span className="member-checkout-mockbank-kicker">MOCKBANK INTERNAL QR</span>
+                        <strong>Quét mã bằng MockBank</strong>
+                        <p>Mở MockBank → Quét QR thanh toán → dán ảnh hoặc tải ảnh QR này lên. QR chỉ chứa mã lệnh thanh toán nội bộ.</p>
+                        <button type="button" onClick={() => void navigator.clipboard.writeText(paymentInstruction.transferContent)}>Sao chép nội dung chuyển khoản</button>
+                      </div>
+                      <img
+                        src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data=${encodeURIComponent(`DENIM-MOCKBANK:PAYMENT:${paymentInstruction.id}`)}`}
+                        alt="QR thanh toán nội bộ MockBank"
+                        width={220}
+                        height={220}
+                      />
+                    </div>
+                  )}
                   <div>
                     <span>Ngân hàng</span>
                     <strong>Tài khoản ngân hàng cửa hàng</strong>
