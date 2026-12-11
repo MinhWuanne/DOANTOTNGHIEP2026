@@ -356,7 +356,7 @@ function AdminPaymentsPage() {
     }
 
     const confirmed = window.confirm(
-      `Ghép giao dịch #${transaction.id} với ${candidate.orderNumber || "yêu cầu nạp ví"}?\\nSố tiền: ${formatMoney(transaction.amount)}\\nLý do: ${note}`,
+      `Ghép giao dịch #${transaction.id} với ${candidate.orderNumber || "yêu cầu nạp ví"}?\nSố tiền: ${formatMoney(transaction.amount)}\nLý do: ${note}`,
     );
     if (!confirmed) return;
 
@@ -673,11 +673,15 @@ function AdminPaymentsPage() {
                             ? "Số tiền và người nhận khớp; cần Admin xác nhận nội dung."
                             : transaction.reconciliationStatus === "AMOUNT_MISMATCH"
                               ? "Mã tham chiếu khớp nhưng số tiền không khớp."
+                              : transaction.reconciliationStatus === "RECIPIENT_MISMATCH"
+                              ? "Mã tham chiếu khớp nhưng giao dịch vào tài khoản ngân hàng khác."
                               : transaction.reconciliationStatus === "EXPIRED_INSTRUCTION"
                                 ? "Hướng dẫn đã hết hạn hoặc giao dịch đến trễ."
-                                : transaction.reconciliationStatus === "UNMATCHED"
-                                  ? "Không tìm thấy hướng dẫn phù hợp."
-                                  : "Đã tìm thấy hướng dẫn chính xác."}
+                                : transaction.reconciliationStatus === "DUPLICATE"
+                                  ? "Hướng dẫn này đã được thanh toán trước đó."
+                                  : transaction.reconciliationStatus === "UNMATCHED"
+                                    ? "Không tìm thấy hướng dẫn phù hợp."
+                                    : "Đã tìm thấy hướng dẫn chính xác."}
                         </small>
                       </td>
 
