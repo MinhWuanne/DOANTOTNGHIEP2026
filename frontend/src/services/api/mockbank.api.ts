@@ -1,4 +1,5 @@
 ﻿import { API_BASE_URL } from "./api-config";
+import { getAccessToken } from "../../utils/auth";
 
 export type MockBankOwnerType = "USER" | "SHOP";
 export type MockBankAccountStatus = "ACTIVE" | "LOCKED";
@@ -47,10 +48,16 @@ async function request<T>(
   path: string,
   init?: RequestInit,
 ): Promise<T> {
+  const accessToken = getAccessToken("ADMIN");
+  if (!accessToken) {
+    throw new Error("ADMIN_AUTHORIZATION_REQUIRED");
+  }
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
       ...init?.headers,
     },
   });
@@ -75,14 +82,14 @@ async function request<T>(
 export async function getMockBankAccounts(): Promise<
   MockBankAccount[]
 > {
-  return request<MockBankAccount[]>("/bank/accounts");
+  return request<MockBankAccount[]>("/admin/mockbank/accounts");
 }
 
 export async function getMockBankAccount(
   id: string,
 ): Promise<MockBankAccount> {
   return request<MockBankAccount>(
-    `/bank/accounts/${encodeURIComponent(id)}`,
+    `/admin/mockbank/accounts/${encodeURIComponent(id)}`,
   );
 }
 
@@ -90,7 +97,7 @@ export async function getMockBankBalance(
   id: string,
 ): Promise<string> {
   const result = await request<{ balance: string | number }>(
-    `/bank/accounts/${encodeURIComponent(id)}/balance`,
+    `/admin/mockbank/accounts/${encodeURIComponent(id)}/balance`,
   );
 
   return String(result.balance);
@@ -100,7 +107,7 @@ export async function createMockBankAccount(input: {
   ownerType: MockBankOwnerType;
   ownerAccountId?: string;
 }): Promise<MockBankAccount> {
-  return request<MockBankAccount>("/bank/accounts", {
+  return request<MockBankAccount>("/admin/mockbank/accounts", {
     method: "POST",
     body: JSON.stringify(input),
   });
@@ -114,7 +121,7 @@ export async function depositMockBankAccount(
   },
 ): Promise<unknown> {
   return request<unknown>(
-    `/bank/accounts/${encodeURIComponent(id)}/deposit`,
+    `/admin/mockbank/accounts/${encodeURIComponent(id)}/deposit`,
     {
       method: "POST",
       body: JSON.stringify(input),
@@ -130,10 +137,24 @@ export async function transferMockBank(
     description?: string;
   },
 ): Promise<MockBankTransaction> {
-  return request<MockBankTransaction>("/bank/transfers", {
+  return request<MockBankTransaction>("/admin/mockbank/transfers", {
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+
+export async function updateMockBankAccountStatus(
+  id: string,
+  status: MockBankAccountStatus,
+): Promise<MockBankAccount> {
+  return request<MockBankAccount>(
+    `/admin/mockbank/accounts/${encodeURIComponent(id)}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    },
+  );
 }
 
 export async function getMockBankTransactions(
@@ -144,6 +165,6 @@ export async function getMockBankTransactions(
     : "";
 
   return request<MockBankTransaction[]>(
-    `/bank/transactions${query}`,
+    `/admin/mockbank/transactions${query}`,
   );
 }
