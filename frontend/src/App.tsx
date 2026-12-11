@@ -84,17 +84,8 @@ function App() {
             }
           />
 
-          {/* MockBank - ngân hàng mô phỏng độc lập */}
-          <Route
-            path="/admin/mockbank"
-            element={
-              <ProtectedRoute allowedRoles={["ADMIN"]}>
-                <AdminLayout>
-                  <MockBankPage />
-                </AdminLayout>
-              </ProtectedRoute>
-            }
-          />
+          {/* MockBank - chủ thể mô phỏng thanh toán độc lập */}
+          <Route path="/mockbank" element={<MockBankPage />} />
 
 
           {/* Cổng đăng nhập MEMBER */}
