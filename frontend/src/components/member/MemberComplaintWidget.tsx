@@ -865,11 +865,13 @@ export default function MemberComplaintWidget() {
                                                     <span className={`member-complaint-order-status ${option.statusCode === "DELIVERED" ? "is-delivered" : ""}`}>
                                                         {option.status ?? "Đang cập nhật"}
                                                     </span>
+                                                    {option.commissionReviewUntil && new Date(option.commissionReviewUntil).getTime() > Date.now() && <span className="member-complaint-review-lock-badge">🔒 Đang khóa</span>}
                                                     <small>{option.totalAmount ? `${Number(option.totalAmount).toLocaleString("vi-VN")} VNĐ` : ""}</small>
                                                 </button>
                                             ))}
                                         </div>
                                     )}
+                                    {selectedReference?.commissionReviewUntil && new Date(selectedReference.commissionReviewUntil).getTime() > Date.now() && <div className="member-complaint-review-lock-notice" role="status"><strong>🔒 Đơn hàng đang khóa duyệt hoa hồng</strong><span>Dự kiến mở khóa: {formatDate(selectedReference.commissionReviewUntil)}</span></div>}
                                     {selectedReference && selectedReference.statusCode !== "DELIVERED" && (
                                         <section className="member-complaint-order-current">
                                             <div className="member-complaint-order-current-heading">
@@ -981,7 +983,7 @@ export default function MemberComplaintWidget() {
                                             <label htmlFor="member-order-issue-reference">Đơn hàng cần hỗ trợ</label>
                                             <select id="member-order-issue-reference" value={reference} onChange={(event) => setReference(event.target.value)} disabled={isSubmitting || referencesLoading} required>
                                                 <option value="">{referencesLoading ? "Đang tải đơn hàng..." : "Chọn đơn hàng"}</option>
-                                                {referenceOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                                                {referenceOptions.map((option) => <option key={option.value} value={option.value}>{option.commissionReviewUntil && new Date(option.commissionReviewUntil).getTime() > Date.now() ? "🔒 " : ""}{option.label}{option.commissionReviewUntil && new Date(option.commissionReviewUntil).getTime() > Date.now() ? " · Đang khóa duyệt hoa hồng" : ""}</option>)}
                                             </select>
                                             <span className="member-complaint-field-hint">
                                                 {isOrderReceivingIssue ? "Chỉ hiển thị đơn hàng có trạng thái Đã giao." : "Chọn đơn hàng có thông tin cần kiểm tra hoặc điều chỉnh."}
