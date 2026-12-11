@@ -1396,9 +1396,6 @@ function MemberHomePage() {
                           order.paymentStatus,
                         );
 
-                      const isSelectedPaymentOrder =
-                        paymentInstructionOrderId === String(order.id);
-
                       const orderStatusClass = [
                         "member-order-status-badge",
                         `member-order-status-${order.status.toLowerCase()}`,
@@ -1408,11 +1405,6 @@ function MemberHomePage() {
                         "member-order-payment-badge",
                         `member-order-payment-${order.paymentStatus.toLowerCase()}`,
                       ].join(" ");
-
-                      const isCurrentInstruction =
-                        isSelectedPaymentOrder &&
-                        String(paymentInstruction?.order?.id) ===
-                        String(order.id);
 
                       return (
                         <article
