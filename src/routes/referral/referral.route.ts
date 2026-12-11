@@ -6,6 +6,31 @@ import { referralSourceOwnershipMiddleware } from "../../middlewares/auth/referr
 import { referralAccessOwnershipMiddleware } from "../../middlewares/auth/referral-access-ownership.middleware.js";
 
 export async function referralRoutes(app: FastifyInstance) {
+  // GET /referrals/me/dashboard — authenticated MEMBER only.
+  app.get(
+    "/referrals/me/dashboard",
+    { preHandler: [authMiddleware] },
+    async (request, reply) => {
+      try {
+        if (request.auth.platform !== "MEMBER") {
+          return reply.code(403).send({
+            success: false,
+            error: "MEMBER_ACCOUNT_REQUIRED",
+          });
+        }
+
+        const data = await referralController.getMemberReferralDashboard(
+          request.auth.accountId,
+        );
+
+        return reply.send({ success: true, data });
+      } catch (error) {
+        return handleReferralError(reply, error);
+      }
+    },
+  );
+
+
 // POST /referrals
 app.post(
 "/referrals",
