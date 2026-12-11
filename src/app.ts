@@ -357,6 +357,7 @@ app.register(addressRoutes);
 app.register(bankRoutes);
 
 app.register(complaintRoutes);
+app.register(notificationRoutes);
 
 app.register(returnRoutes);
 
