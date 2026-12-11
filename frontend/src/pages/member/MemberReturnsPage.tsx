@@ -34,6 +34,8 @@ const ERROR_MESSAGES: Record<string, string> = {
     RETURN_REQUEST_ALREADY_EXISTS: "Đơn hàng này đã có yêu cầu trả hàng.",
     RETURN_WINDOW_EXPIRED: "Đã quá thời hạn 72 giờ để yêu cầu trả hàng.",
     RETURN_REQUEST_NOT_FOUND: "Không tìm thấy yêu cầu trả hàng.",
+    ORDER_COMMISSION_REVIEW_LOCKED:
+        "Đơn hàng đang được quản trị viên duyệt hoa hồng. Vui lòng thử lại sau khi quá trình duyệt hoàn tất.",
 };
 
 function getErrorMessage(error: unknown): string {
