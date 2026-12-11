@@ -1582,3 +1582,10 @@
     padding: 13px;
   }
 }
+
+/* COMMISSION REVIEW LOCK — admin order management */
+.admin-order-review-lock-badge{display:inline-flex;margin-top:6px;padding:4px 7px;color:#806a42;background:#f5f0e5;border:1px solid #e6dcc7;border-radius:3px;font-size:9px;font-weight:700}
+.admin-order-review-lock-notice{margin:0 0 18px;padding:14px 16px;color:#665436;background:#f7f4ec;border:1px solid #e8dfcc;border-left:3px solid #9a8355}
+.admin-order-review-lock-notice strong{display:block;font-size:12px}
+.admin-order-review-lock-notice p{margin:5px 0;color:#746d5d;font-size:11px;line-height:1.7}
+.admin-order-review-lock-notice span{color:#806a42;font-size:10px;font-weight:700}
