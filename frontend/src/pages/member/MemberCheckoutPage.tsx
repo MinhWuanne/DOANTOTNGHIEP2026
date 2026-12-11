@@ -82,6 +82,7 @@ function getErrorMessage(error: unknown): string {
     UNSUPPORTED_PAYMENT_METHOD: "Phương thức thanh toán không được hỗ trợ.",
     ADDRESS_REQUIRED: "Vui lòng chọn địa chỉ nhận hàng.",
     CHECKOUT_FAILED: "Không thể tạo đơn hàng. Vui lòng thử lại.",
+    ORDER_NOT_PAYABLE: "Đơn hàng này không còn đủ điều kiện tiếp tục thanh toán.",
     INVALID_POINTS_REDEMPTION: "Số điểm đổi không hợp lệ. Tối thiểu 500 điểm.",
     POINTS_REDEMPTION_LIMIT_EXCEEDED: "Số điểm đổi vượt quá giới hạn 20% giá trị hàng hóa.",
     INSUFFICIENT_LOYALTY_POINTS: "Số dư điểm thưởng không đủ để đổi.",
@@ -173,7 +174,8 @@ export default function MemberCheckoutPage() {
           if (cancelled) return;
           if (
             existingOrder.paymentMethod !== "BANK_TRANSFER" ||
-            ["CANCELLED", "RETURNED"].includes(existingOrder.status)
+            ["CANCELLED", "RETURNED"].includes(existingOrder.status) ||
+            existingOrder.paymentStatus === "REFUNDED"
           ) {
             throw new Error("ORDER_NOT_PAYABLE");
           }
