@@ -53,7 +53,7 @@ export async function bankRoutes(app: FastifyInstance) {
     if (!instruction || instruction.type !== PaymentInstructionType.ORDER_PAYMENT) {
       return reply.code(404).send({ success: false, error: "PAYMENT_INSTRUCTION_NOT_FOUND" });
     }
-    if (![PaymentInstructionStatus.WAITING].includes(instruction.status)) {
+    if (instruction.status !== PaymentInstructionStatus.WAITING) {
       return reply.code(409).send({ success: false, error: "PAYMENT_INSTRUCTION_NOT_ACTIVE" });
     }
     if (instruction.expiresAt.getTime() <= Date.now()) {
