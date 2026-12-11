@@ -90,22 +90,42 @@ export default function MockBankPage() {
           : accountData[0]?.id || "",
       );
 
+      const activeAccountData = accountData.filter(
+        (account) => account.status === "ACTIVE",
+      );
+      const defaultFromAccount =
+        activeAccountData.find((account) => account.ownerType === "USER") ??
+        activeAccountData[0];
+      const defaultShopAccount =
+        activeAccountData.find(
+          (account) =>
+            account.ownerType === "SHOP" &&
+            account.id !== defaultFromAccount?.id,
+        ) ??
+        activeAccountData.find(
+          (account) => account.id !== defaultFromAccount?.id,
+        );
+
       setDepositAccountId((current) =>
-        current && accountData.some((account) => account.id === current)
+        current && activeAccountData.some((account) => account.id === current)
           ? current
-          : accountData[0]?.id || "",
+          : activeAccountData[0]?.id || "",
       );
 
       setFromAccountId((current) =>
-        current && accountData.some((account) => account.id === current)
+        current && activeAccountData.some((account) => account.id === current)
           ? current
-          : accountData[0]?.id || "",
+          : defaultFromAccount?.id || "",
       );
 
       setToAccountId((current) =>
-        current && accountData.some((account) => account.id === current)
+        current &&
+        activeAccountData.some(
+          (account) =>
+            account.id === current && account.id !== defaultFromAccount?.id,
+        )
           ? current
-          : accountData.find((account) => account.id !== accountData[0]?.id)?.id || "",
+          : defaultShopAccount?.id || "",
       );
     } catch (loadError) {
       setError(getErrorText(loadError));
@@ -541,6 +561,9 @@ export default function MockBankPage() {
               <p className="mockbank-eyebrow">BANK TRANSFER</p>
               <h2>Chuyển khoản nội bộ</h2>
               <p>Hệ thống sẽ ghi nhận giao dịch và cập nhật số dư hai tài khoản.</p>
+              <p className="mockbank-inline-note">
+                Khi tạo Payment Instruction, hệ thống nhận tiền vào tài khoản SHOP ACTIVE có ID nhỏ nhất. Hãy chọn đúng tài khoản SHOP này để kiểm thử đối soát đơn hàng.
+              </p>
             </div>
           </div>
           <form className="mockbank-form" onSubmit={handleTransfer}>
