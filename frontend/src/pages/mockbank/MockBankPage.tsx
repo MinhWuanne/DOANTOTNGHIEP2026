@@ -851,7 +851,6 @@ export default function MockBankPage() {
           <div
             className="mockbank-qr-dropzone"
             tabIndex={0}
-            onPaste={handleQrPaste}
             onDragOver={event => event.preventDefault()}
             onDrop={event => {
               event.preventDefault();
