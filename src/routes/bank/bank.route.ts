@@ -47,7 +47,7 @@ export async function bankRoutes(app: FastifyInstance) {
       where: { id: BigInt(id) },
       include: {
         bankAccount: { select: { id: true, accountNumber: true, ownerType: true, status: true } },
-        order: { select: { id: true, orderNumber: true, status: true, paymentStatus: true, paymentMethod: true, platform: true } },
+        order: { select: { id: true, accountId: true, orderNumber: true, status: true, paymentStatus: true, paymentMethod: true, platform: true } },
       },
     });
     if (!instruction || instruction.type !== PaymentInstructionType.ORDER_PAYMENT) {
@@ -59,7 +59,7 @@ export async function bankRoutes(app: FastifyInstance) {
     if (instruction.expiresAt.getTime() <= Date.now()) {
       return reply.code(410).send({ success: false, error: "PAYMENT_INSTRUCTION_EXPIRED" });
     }
-    if (!instruction.order || instruction.order.platform !== "MEMBER" || instruction.order.paymentMethod !== "BANK_TRANSFER" ||
+    if (!instruction.order || instruction.order.accountId !== instruction.accountId || instruction.order.platform !== "MEMBER" || instruction.order.paymentMethod !== "BANK_TRANSFER" ||
         instruction.order.paymentStatus === "PAID" ||
         (instruction.order.status !== "PENDING" && instruction.order.status !== "CONFIRMED")) {
       return reply.code(409).send({ success: false, error: "ORDER_NOT_PAYABLE" });
