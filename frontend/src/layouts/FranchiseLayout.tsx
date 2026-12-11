@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import FranchiseSidebar from "../components/franchise/FranchiseSidebar";
+import NotificationBell from "../components/shared/NotificationBell";
 
 import "./FranchiseLayout.css";
 
@@ -19,6 +20,7 @@ function FranchiseLayout({ children }: FranchiseLayoutProps) {
             <strong>Kênh đại lý</strong>
           </div>
 
+          <NotificationBell actor="FRANCHISE" />
           <div className="franchise-layout-header-badge">
             <span className="franchise-layout-status-dot" />
             FRANCHISE
