@@ -1,4 +1,4 @@
-﻿import { getAccessToken } from "../../utils/auth";
+import { getAccessToken } from "../../utils/auth";
 
 import { API_BASE_URL } from "./api-config";
 
@@ -156,6 +156,8 @@ export interface MemberOrder {
   commissionTransactions?: {
     status: string;
   } | null;
+  /** Active manual commission-review lock, if any. */
+  commissionReviewUntil?: string | null;
 }
 
 export async function getMyMemberOrders(): Promise<MemberOrder[]> {
