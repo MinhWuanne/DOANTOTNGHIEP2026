@@ -7,7 +7,7 @@ This phase upgrades the existing MockBank-to-PaymentInstruction reconciliation f
 ## Automatic reconciliation
 
 1. Create an order with BANK_TRANSFER and generate its payment instruction.
-2. Transfer the exact amount to the instruction's receiving SHOP bank account using the exact transfer content.
+2. Transfer the exact amount to the instruction's receiving SHOP bank account using the transfer reference. Automatic matching normalizes Unicode form, letter case and repeated whitespace.
 3. Expected:
    - BankTransaction.paymentInstructionId is populated.
    - PaymentInstruction becomes COMPLETED.
