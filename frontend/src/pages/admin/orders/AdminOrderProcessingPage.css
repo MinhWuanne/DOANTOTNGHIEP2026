@@ -1984,3 +1984,10 @@
     max-width: none;
   }
 }
+
+/* COMMISSION REVIEW LOCK — admin fulfillment queue */
+.admin-order-processing-review-lock{display:block;width:max-content;max-width:100%;margin-top:5px;padding:4px 7px;color:#806a42;background:#f5f0e5;border:1px solid #e6dcc7;border-radius:3px;font-size:9px;font-weight:700}
+.admin-order-processing-review-lock-notice{display:flex;flex-direction:column;gap:5px;margin-top:13px;padding:13px 15px;color:#665436;background:#f7f4ec;border:1px solid #e8dfcc;border-left:3px solid #9a8355}
+.admin-order-processing-review-lock-notice strong{font-size:12px}
+.admin-order-processing-review-lock-notice p{margin:0;color:#746d5d;font-size:11px;line-height:1.7}
+.admin-order-processing-review-lock-notice span{color:#806a42;font-size:10px;font-weight:700}
