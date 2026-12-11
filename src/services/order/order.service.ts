@@ -404,8 +404,8 @@ export class OrderService {
         where: { status: "ACTIVE" },
         select: { id: true },
       });
-      const accountActor = account.platform === AccountPlatform.FRANCHISE ? "FRANCHISE" : "MEMBER";
-      const accountHome = accountActor === "FRANCHISE" ? "/franchise" : "/member";
+      const accountActor = "MEMBER" as const;
+      const accountHome = "/member";
       await Promise.all([
         createNotification({
           recipientType: accountActor,
