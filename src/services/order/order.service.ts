@@ -18,6 +18,7 @@ import { CommissionSourceType } from "../../generated/prisma/enums.js";
 import { commissionService } from "../commission/commission.service.js";
 import { demoClockService } from "../demo-clock/demo-clock.service.js";
 import { loyaltyService } from "../member/loyalty.service.js";
+import { createNotification } from "../notification/notification.service.js";
 
 type PrismaTransactionClient = Parameters<
   Parameters<PrismaClient["$transaction"]>[0]
@@ -339,7 +340,7 @@ export class OrderService {
         ? OrderStatus.CONFIRMED
         : OrderStatus.PENDING;
 
-    return prisma.$transaction(
+    const createdOrder = await prisma.$transaction(
       async (tx) => {
         for (const item of input.items) {
           await inventoryService.reserveStockInTransaction(
@@ -395,6 +396,38 @@ export class OrderService {
         });
       },
     );
+
+    // Notify only after the order transaction has committed.
+    try {
+      const admins = await prisma.adminAccount.findMany({
+        where: { status: "ACTIVE" },
+        select: { id: true },
+      });
+      await Promise.all([
+        createNotification({
+          recipientType: "MEMBER",
+          recipientId: account.id,
+          type: "ORDER_CREATED",
+          title: "Đơn hàng đã được tạo",
+          message: `Đơn hàng ${createdOrder.orderNumber} đã được ghi nhận. Bạn có thể theo dõi tiến trình trong mục Đơn hàng của tôi.`,
+          targetUrl: "/member",
+          metadata: { orderId: createdOrder.id.toString(), orderNumber: createdOrder.orderNumber },
+        }),
+        ...admins.map((admin) => createNotification({
+          recipientType: "ADMIN" as const,
+          recipientId: admin.id,
+          type: "ORDER_CREATED",
+          title: "Có đơn hàng mới",
+          message: `Đơn hàng ${createdOrder.orderNumber} vừa được tạo với tổng giá trị ${createdOrder.totalAmount.toString()}.`,
+          targetUrl: "/admin/orders",
+          metadata: { orderId: createdOrder.id.toString(), orderNumber: createdOrder.orderNumber },
+        })),
+      ]);
+    } catch (error) {
+      console.error("[NOTIFICATION] Failed to publish order-created event", error);
+    }
+
+    return createdOrder;
   }
 
   async autoProcessPendingCodOrderIfDue(
