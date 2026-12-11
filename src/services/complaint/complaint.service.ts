@@ -111,6 +111,7 @@ export class ComplaintService {
                     shippedAt: true,
                     deliveredAt: true,
                     estimatedDeliveryAt: true,
+                    commissionReviewUntil: true,
                     items: {
                         select: {
                             productName: true,
@@ -146,6 +147,7 @@ export class ComplaintService {
                 shippedAt: row.shippedAt?.toISOString() ?? "",
                 deliveredAt: row.deliveredAt?.toISOString() ?? "",
                 estimatedDeliveryAt: row.estimatedDeliveryAt?.toISOString() ?? "",
+                commissionReviewUntil: row.commissionReviewUntil?.toISOString() ?? null,
                 itemsSummary: row.items.map((item) => `${item.productName} × ${item.quantity}`).join(" · "),
             }));
         }
@@ -318,6 +320,7 @@ export class ComplaintService {
                         orderNumber: true, status: true, paymentStatus: true, paymentMethod: true,
                         createdAt: true, processingAt: true, shippingAt: true, shippedAt: true,
                         deliveredAt: true, estimatedDeliveryAt: true,
+                        commissionReviewUntil: true,
                         items: { select: { productName: true, quantity: true } },
                     },
                 });
@@ -332,6 +335,7 @@ export class ComplaintService {
                     details.orderShippedAt = order.shippedAt?.toISOString() ?? "";
                     details.orderDeliveredAt = order.deliveredAt?.toISOString() ?? "";
                     details.orderEstimatedDeliveryAt = order.estimatedDeliveryAt?.toISOString() ?? "";
+                    details.commissionReviewUntil = order.commissionReviewUntil?.toISOString() ?? "";
                     details.orderItemsSummary = order.items.map((item) => `${item.productName} × ${item.quantity}`).join(" · ");
                 }
             }
@@ -834,6 +838,7 @@ export class ComplaintService {
                     shippedAt: true,
                     deliveredAt: true,
                     estimatedDeliveryAt: true,
+                    commissionReviewUntil: true,
                 },
             });
             if (order) {
@@ -850,6 +855,7 @@ export class ComplaintService {
                         orderShippedAt: order.shippedAt?.toISOString() ?? "",
                         orderDeliveredAt: order.deliveredAt?.toISOString() ?? "",
                         orderEstimatedDeliveryAt: order.estimatedDeliveryAt?.toISOString() ?? "",
+                        commissionReviewUntil: order.commissionReviewUntil?.toISOString() ?? "",
                     },
                 };
             }
