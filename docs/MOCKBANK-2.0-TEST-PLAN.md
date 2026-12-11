@@ -55,7 +55,7 @@ No database migration is required for this phase.
    - Expected: rejected.
 5. Run two concurrent transfers that together exceed the sender's balance.
    - Expected: database-side balance guard prevents overspending.
-6. Transfer to the configured SHOP bank account using the exact payment instruction reference and amount.
+6. Transfer to the configured SHOP bank account using the exact payment instruction reference and amount. The Payment service currently selects the lowest-ID ACTIVE SHOP account; ensure the selected MockBank receiver is that account.
    - Expected: the Payment service can automatically reconcile it and the transaction row shows the linked instruction.
 7. Repeat with an incorrect transfer reference or incorrect amount.
    - Expected: the bank transfer remains visible in the MockBank ledger, but it is not falsely marked as reconciled. Admin can inspect it in the Payment reconciliation workspace.
