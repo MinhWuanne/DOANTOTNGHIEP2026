@@ -829,6 +829,179 @@ export class PaymentInstructionService {
   // EXPIRED only
   // ============================================================
 
+
+  // ============================================================
+  // ADMIN MANUAL RECONCILIATION
+  // Allows an Admin to correct a wrong/missing transfer reference,
+  // but never bypasses amount, recipient, expiry or order checks.
+  // ============================================================
+
+  async manualReconcileBankTransaction(
+    bankTransactionId: bigint | number,
+    paymentInstructionId: bigint | number,
+    input: { adminId: bigint | number; note: string },
+  ) {
+    const transactionId = BigInt(bankTransactionId);
+    const instructionId = BigInt(paymentInstructionId);
+    const adminId = BigInt(input.adminId);
+    const note = input.note.trim();
+
+    if (note.length < 8 || note.length > 500) {
+      throw new Error("RECONCILIATION_NOTE_REQUIRED");
+    }
+
+    return prisma.$transaction(async (tx) => {
+      const lockedTransaction = await tx.$queryRaw<Array<{ id: bigint }>>`
+        SELECT id FROM bank_transactions WHERE id = ${transactionId} FOR UPDATE
+      `;
+      if (lockedTransaction.length === 0) {
+        throw new Error("BANK_TRANSACTION_NOT_FOUND");
+      }
+
+      const lockedInstruction = await tx.$queryRaw<Array<{ id: bigint }>>`
+        SELECT id FROM payment_instructions WHERE id = ${instructionId} FOR UPDATE
+      `;
+      if (lockedInstruction.length === 0) {
+        throw new Error("PAYMENT_INSTRUCTION_NOT_FOUND");
+      }
+
+      const [bankTransaction, instruction, admin] = await Promise.all([
+        tx.bankTransaction.findUnique({ where: { id: transactionId } }),
+        tx.paymentInstruction.findUnique({
+          where: { id: instructionId },
+          include: { order: true },
+        }),
+        tx.adminAccount.findUnique({
+          where: { id: adminId },
+          select: { id: true, status: true },
+        }),
+      ]);
+
+      if (!bankTransaction) throw new Error("BANK_TRANSACTION_NOT_FOUND");
+      if (!instruction) throw new Error("PAYMENT_INSTRUCTION_NOT_FOUND");
+      if (!admin || admin.status !== "ACTIVE") throw new Error("ADMIN_NOT_FOUND");
+
+      if (bankTransaction.type !== "TRANSFER") {
+        throw new Error("BANK_TRANSACTION_NOT_TRANSFER");
+      }
+      if (bankTransaction.paymentInstructionId !== null) {
+        throw new Error("BANK_TRANSACTION_ALREADY_PROCESSED");
+      }
+      if (instruction.status !== PaymentInstructionStatus.WAITING) {
+        throw new Error("PAYMENT_INSTRUCTION_NOT_ACTIVE");
+      }
+      if (bankTransaction.toBankAccountId !== instruction.bankAccountId) {
+        throw new Error("BANK_TRANSACTION_RECIPIENT_MISMATCH");
+      }
+
+      const actualAmount = new Prisma.Decimal(bankTransaction.amount);
+      const expectedAmount = new Prisma.Decimal(instruction.expectedAmount);
+      if (!actualAmount.equals(expectedAmount)) {
+        throw new Error("BANK_TRANSACTION_AMOUNT_MISMATCH");
+      }
+      if (
+        bankTransaction.createdAt < instruction.createdAt ||
+        bankTransaction.createdAt > instruction.expiresAt
+      ) {
+        throw new Error("BANK_TRANSACTION_OUTSIDE_INSTRUCTION_WINDOW");
+      }
+
+      const claimed = await tx.bankTransaction.updateMany({
+        where: {
+          id: transactionId,
+          paymentInstructionId: null,
+          type: "TRANSFER",
+          toBankAccountId: instruction.bankAccountId,
+        },
+        data: { paymentInstructionId: instructionId },
+      });
+      if (claimed.count !== 1) {
+        throw new Error("BANK_TRANSACTION_ALREADY_PROCESSED");
+      }
+
+      if (instruction.type === PaymentInstructionType.ORDER_PAYMENT) {
+        const order = instruction.order;
+        if (!order) throw new Error("ORDER_NOT_FOUND");
+        if (
+          order.status === OrderStatus.CANCELLED ||
+          order.status === OrderStatus.RETURNED
+        ) {
+          throw new Error("ORDER_NOT_PAYABLE");
+        }
+        if (order.paymentStatus === PaymentStatus.PAID) {
+          throw new Error("ORDER_ALREADY_PAID");
+        }
+        if (order.paymentMethod !== PaymentMethod.BANK_TRANSFER) {
+          throw new Error("ORDER_PAYMENT_METHOD_MISMATCH");
+        }
+        if (
+          order.status !== OrderStatus.PENDING &&
+          order.status !== OrderStatus.CONFIRMED
+        ) {
+          throw new Error("ORDER_NOT_PAYABLE");
+        }
+
+        const processingAt = await demoClockService.getNow();
+        const updatedOrder = await tx.order.updateMany({
+          where: {
+            id: order.id,
+            status: order.status,
+            paymentStatus: { in: [PaymentStatus.UNPAID, PaymentStatus.PENDING] },
+            paymentMethod: PaymentMethod.BANK_TRANSFER,
+          },
+          data: {
+            paymentStatus: PaymentStatus.PAID,
+            status: OrderStatus.PROCESSING,
+            processingAt,
+          },
+        });
+        if (updatedOrder.count !== 1) {
+          throw new Error("ORDER_STATE_CHANGED");
+        }
+      } else if (instruction.type === PaymentInstructionType.WALLET_TOP_UP) {
+        const wallet = await tx.wallet.findUnique({
+          where: { accountId: instruction.accountId },
+        });
+        if (!wallet) throw new Error("WALLET_NOT_FOUND");
+
+        const balanceBefore = new Prisma.Decimal(wallet.balance);
+        const balanceAfter = balanceBefore.add(actualAmount);
+        await tx.wallet.update({
+          where: { id: wallet.id },
+          data: { balance: balanceAfter },
+        });
+        await tx.walletTransaction.create({
+          data: {
+            walletId: wallet.id,
+            type: WalletTransactionType.TOP_UP,
+            amount: actualAmount,
+            balanceBefore,
+            balanceAfter,
+            description: `Admin reconciliation #${transactionId}: ${note}`,
+          },
+        });
+      } else {
+        throw new Error("PAYMENT_INSTRUCTION_TYPE_UNSUPPORTED");
+      }
+
+      return tx.paymentInstruction.update({
+        where: { id: instructionId },
+        data: {
+          receivedAmount: actualAmount,
+          status: PaymentInstructionStatus.MANUAL_APPROVED,
+          completedAt: new Date(),
+          processedByAdminId: admin.id,
+          adminNote: note,
+        },
+        include: {
+          order: {
+            select: { id: true, orderNumber: true, paymentStatus: true, status: true },
+          },
+        },
+      });
+    });
+  }
+
   async expireInstruction(
     paymentInstructionId: bigint | number,
   ) {
