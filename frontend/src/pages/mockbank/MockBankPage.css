@@ -675,3 +675,33 @@
     gap: 6px;
   }
 }
+
+
+/* MockBank 2.0 */
+.mockbank-button-danger {
+  background: #fff1f0;
+  border-color: #ffd5d1;
+  color: #b42318;
+}
+.mockbank-button-danger:not(:disabled):hover {
+  background: #ffe3df;
+}
+.mockbank-reconciliation-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.mockbank-reconciliation-pill.is-matched {
+  background: #e7f7ee;
+  color: #167347;
+}
+.mockbank-reconciliation-pill.is-pending {
+  background: #fff4df;
+  color: #9a5b00;
+}
+.mockbank-selected-account .mockbank-button {
+  align-self: flex-start;
+}
