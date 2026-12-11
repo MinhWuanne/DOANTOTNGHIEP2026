@@ -70,7 +70,7 @@ export default function NotificationCenterPage({ actor }: Props) {
     setBusyId(item.id);
     try {
       await markNotificationRead(actor, item.id);
-      setItems(current => current.map(row => row.id === item.id ? { ...row, readAt: new Date().toISOString() } : row));
+      setItems(current => filter === "UNREAD" ? current.filter(row => row.id !== item.id) : current.map(row => row.id === item.id ? { ...row, readAt: new Date().toISOString() } : row));
       setUnreadCount(value => Math.max(0, value - 1));
       if (item.targetUrl) navigate(item.targetUrl);
     } catch (err) {
@@ -84,7 +84,8 @@ export default function NotificationCenterPage({ actor }: Props) {
     setBusyId("all");
     try {
       await markAllNotificationsRead(actor);
-      setItems(current => current.map(item => ({ ...item, readAt: item.readAt ?? new Date().toISOString() })));
+      setItems(current => filter === "UNREAD" ? [] : current.map(item => ({ ...item, readAt: item.readAt ?? new Date().toISOString() })));
+      if (filter === "UNREAD") setNextCursor(null);
       setUnreadCount(0);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không thể cập nhật thông báo.");
