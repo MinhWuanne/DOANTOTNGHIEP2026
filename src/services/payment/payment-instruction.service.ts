@@ -853,18 +853,20 @@ export class PaymentInstructionService {
     }
 
     return prisma.$transaction(async (tx) => {
-      const lockedTransaction = await tx.$queryRaw<Array<{ id: bigint }>>`
-        SELECT id FROM bank_transactions WHERE id = ${transactionId} FOR UPDATE
-      `;
-      if (lockedTransaction.length === 0) {
-        throw new Error("BANK_TRANSACTION_NOT_FOUND");
-      }
-
+      // Lock the instruction first, matching the automatic reconciliation
+      // lock order and reducing the chance of cross-path deadlocks.
       const lockedInstruction = await tx.$queryRaw<Array<{ id: bigint }>>`
         SELECT id FROM payment_instructions WHERE id = ${instructionId} FOR UPDATE
       `;
       if (lockedInstruction.length === 0) {
         throw new Error("PAYMENT_INSTRUCTION_NOT_FOUND");
+      }
+
+      const lockedTransaction = await tx.$queryRaw<Array<{ id: bigint }>>`
+        SELECT id FROM bank_transactions WHERE id = ${transactionId} FOR UPDATE
+      `;
+      if (lockedTransaction.length === 0) {
+        throw new Error("BANK_TRANSACTION_NOT_FOUND");
       }
 
       const [bankTransaction, instruction, admin] = await Promise.all([
