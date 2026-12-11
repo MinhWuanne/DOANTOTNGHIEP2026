@@ -579,3 +579,60 @@
 .member-checkout-payment-paid strong{font-size:15px}
 .member-checkout-payment-paid span{font-size:12px;line-height:1.5}
 @media(max-width:640px){.member-checkout-mockbank-qr{flex-direction:column;align-items:center;text-align:center}.member-checkout-mockbank-qr-copy{align-items:center}.member-checkout-mockbank-qr img{width:200px;height:200px}}
+
+
+.member-checkout-countdown {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 18px;
+  margin: 18px 0;
+  padding: 16px 18px;
+  border: 1px solid #d9e3dc;
+  border-left: 3px solid #526b5c;
+  background: #f6f8f5;
+  color: #263b30;
+}
+.member-checkout-countdown > span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+.member-checkout-countdown > strong {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font: 700 30px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+.member-checkout-countdown > small {
+  color: #68766c;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.member-checkout-countdown.is-expired {
+  border-color: #edc6c2;
+  border-left-color: #b84a40;
+  background: #fff7f6;
+  color: #963b34;
+}
+.member-checkout-countdown.is-expired > small {
+  color: #9b5a54;
+}
+.member-checkout-payment-expired {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid #edc6c2;
+  border-radius: 12px;
+  background: #fff7f6;
+  color: #963b34;
+}
+.member-checkout-payment-expired strong { font-size: 15px; }
+.member-checkout-payment-expired span { font-size: 12px; line-height: 1.6; }
+@media (max-width: 600px) {
+  .member-checkout-countdown { padding: 14px; gap: 5px 10px; }
+  .member-checkout-countdown > strong { font-size: 26px; }
+}
