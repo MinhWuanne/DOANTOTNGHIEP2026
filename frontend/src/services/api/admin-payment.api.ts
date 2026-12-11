@@ -72,6 +72,7 @@ export interface AdminBankTransaction {
     | "RECIPIENT_MISMATCH"
     | "EXPIRED_INSTRUCTION"
     | "DUPLICATE"
+    | "INELIGIBLE"
     | "UNMATCHED";
   candidateInstructions: AdminBankTransactionCandidate[];
   fromBankAccount: {
