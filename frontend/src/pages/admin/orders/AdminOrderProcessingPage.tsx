@@ -437,7 +437,7 @@ function AdminOrderProcessingPage() {
                   <tbody>
                     {paginatedOrders.map((order) => (
                       <tr key={order.id}>
-                        <td><strong>{order.orderNumber}</strong></td>
+                        <td><strong>{order.orderNumber}</strong>{order.commissionReviewUntil && new Date(order.commissionReviewUntil).getTime() > Date.now() && <span className="admin-order-processing-review-lock">🔒 Đang khóa duyệt hoa hồng</span>}</td>
                         <td>
                           <div className="admin-order-processing-customer">
                             <strong>{order.account.person.fullName}</strong>
@@ -683,7 +683,8 @@ function ProcessingOrderDetail({
   onRequestStatus,
 }: ProcessingOrderDetailProps) {
   const nextStatuses = getNextStatuses(order.status);
-  const canProcess = nextStatuses.length > 0;
+  const isCommissionReviewLocked = Boolean(order.commissionReviewUntil && new Date(order.commissionReviewUntil).getTime() > Date.now());
+  const canProcess = nextStatuses.length > 0 && !isCommissionReviewLocked;
 
   return (
     <div className="admin-order-processing-detail">
@@ -696,6 +697,7 @@ function ProcessingOrderDetail({
             {getOrderStatusLabel(order.status)}
           </span>
 
+          {isCommissionReviewLocked && <div className="admin-order-processing-review-lock-notice" role="status"><strong>🔒 Đơn hàng đang khóa duyệt hoa hồng</strong><p>Không thể cập nhật trạng thái đơn hàng trong thời gian Admin duyệt hoa hồng.</p><span>Dự kiến mở khóa: {formatDate(order.commissionReviewUntil!)}</span></div>}
           {canProcess && (
             <div className="admin-order-processing-next-actions">
               {nextStatuses.map((nextStatus) => (
@@ -724,7 +726,7 @@ function ProcessingOrderDetail({
             Không thể cập nhật trạng thái: {statusError}
           </div>
         )}
-        {!canProcess && (
+        {!canProcess && !isCommissionReviewLocked && (
           <p className="admin-muted">
             Đơn hàng không còn transition xử lý tiếp theo.
           </p>
