@@ -23,6 +23,8 @@ export default function NotificationCenterPage({ actor }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -31,6 +33,7 @@ export default function NotificationCenterPage({ actor }: Props) {
       const data = await getNotificationInbox(actor, { unreadOnly: filter === "UNREAD", limit: 50 });
       setItems(data.items);
       setUnreadCount(data.unreadCount);
+      setNextCursor(data.nextCursor);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không thể tải thông báo.");
     } finally {
@@ -39,6 +42,25 @@ export default function NotificationCenterPage({ actor }: Props) {
   }, [actor, filter]);
 
   useEffect(() => { void load(); }, [load]);
+
+  async function loadMore() {
+    if (!nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const data = await getNotificationInbox(actor, {
+        unreadOnly: filter === "UNREAD",
+        limit: 50,
+        cursor: nextCursor,
+      });
+      setItems(current => [...current, ...data.items]);
+      setNextCursor(data.nextCursor);
+      setUnreadCount(data.unreadCount);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không thể tải thêm thông báo.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   async function markRead(item: NotificationItem) {
     if (item.readAt) {
@@ -111,6 +133,7 @@ export default function NotificationCenterPage({ actor }: Props) {
             </button>
           ))}
         </div>}
+      {nextCursor && !loading && <button className="notification-load-more" onClick={() => void loadMore()} disabled={loadingMore}>{loadingMore ? "Đang tải..." : "Tải thêm thông báo"}</button>}
       <button className="notification-refresh" onClick={() => void load()}>Làm mới danh sách</button>
     </section>
   );
