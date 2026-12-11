@@ -87,7 +87,11 @@ function App() {
           {/* MockBank - ngân hàng mô phỏng độc lập */}
           <Route
             path="/mockbank"
-            element={<MockBankPage />}
+            element={
+              <ProtectedRoute allowedRoles={["ADMIN"]}>
+                <MockBankPage />
+              </ProtectedRoute>
+            }
           />
 
 
