@@ -5,6 +5,7 @@ import {
 } from "../../utils/auth";
 
 import DemoClock from "./DemoClock";
+import NotificationBell from "../shared/NotificationBell";
 
 function LogoutIcon() {
   return (
@@ -62,6 +63,7 @@ function AdminHeader() {
 
       <div className="admin-header-right">
         <DemoClock />
+        <NotificationBell actor="ADMIN" />
         <div
           className={`admin-role-badge admin-role-${role === "SUPER_ADMIN" ? "super-admin" : "admin"}`}
         >
