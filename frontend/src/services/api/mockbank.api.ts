@@ -182,3 +182,18 @@ export async function loginMockBank(input: { username: string; password: string 
 export function logoutMockBank(): void {
   localStorage.removeItem("mockbank_access_token");
 }
+
+export interface MockBankScannedInstruction {
+  id: string;
+  status: string;
+  expectedAmount: string;
+  receivedAmount: string;
+  transferContent: string;
+  expiresAt: string;
+  destination: { id: string; accountNumber: string };
+  order: { id: string; orderNumber: string };
+}
+
+export async function getMockBankPaymentInstruction(id: string): Promise<MockBankScannedInstruction> {
+  return request<MockBankScannedInstruction>(`/mockbank/payment-instructions/${encodeURIComponent(id)}`);
+}
