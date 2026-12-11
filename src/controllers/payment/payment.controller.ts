@@ -180,7 +180,7 @@ export class PaymentController {
     ]);
 
     const normalizeReference = (value: string | null | undefined) =>
-      (value ?? "").normalize("NFKC").trim().toLocaleUpperCase("en-US").replace(/\\s+/g, " ");
+      (value ?? "").normalize("NFKC").trim().toLocaleUpperCase("en-US").replace(/\s+/g, " ");
 
     return transactions.map((transaction) => {
       const reference = normalizeReference(transaction.description);
