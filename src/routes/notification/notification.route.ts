@@ -21,7 +21,7 @@ export async function notificationRoutes(app: FastifyInstance) {
       return reply.code(403).send({ success: false, error: "UNSUPPORTED_NOTIFICATION_RECIPIENT" });
     }
     const query = request.query as { unreadOnly?: string; cursor?: string; limit?: string };
-    if (query.cursor && !/^[1-9]\\d*$/.test(query.cursor)) {
+    if (query.cursor && !/^[1-9]\d*$/.test(query.cursor)) {
       return reply.code(400).send({ success: false, error: "INVALID_NOTIFICATION_CURSOR" });
     }
     const data = await listNotifications(platform as NotificationRecipientType, request.auth.accountId, {
@@ -54,7 +54,7 @@ export async function notificationRoutes(app: FastifyInstance) {
 
   app.get("/notifications/admin", { preHandler: [adminAuthMiddleware] }, async (request, reply) => {
     const query = request.query as { unreadOnly?: string; cursor?: string; limit?: string };
-    if (query.cursor && !/^[1-9]\\d*$/.test(query.cursor)) {
+    if (query.cursor && !/^[1-9]\d*$/.test(query.cursor)) {
       return reply.code(400).send({ success: false, error: "INVALID_NOTIFICATION_CURSOR" });
     }
     const data = await listNotifications("ADMIN", request.adminAuth.adminId, {
