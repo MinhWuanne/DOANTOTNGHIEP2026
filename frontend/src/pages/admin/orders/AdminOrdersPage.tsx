@@ -827,6 +827,7 @@ function AdminOrdersPage() {
                       <tr key={order.id}>
                         <td>
                           <strong>{order.orderNumber}</strong>
+                          {order.commissionReviewUntil && new Date(order.commissionReviewUntil).getTime() > Date.now() && <span className="admin-order-review-lock-badge">🔒 Đang khóa duyệt hoa hồng</span>}
                         </td>
                         <td>
                           <div className="admin-order-customer">
@@ -993,6 +994,7 @@ function OrderDetail({ order }: OrderDetailProps) {
           <div className="admin-card-header">
             <h3>Thông tin đơn hàng</h3>
           </div>
+          {order.commissionReviewUntil && new Date(order.commissionReviewUntil).getTime() > Date.now() && <div className="admin-order-review-lock-notice" role="status"><strong>🔒 Đơn hàng đang khóa duyệt hoa hồng</strong><p>Trong thời gian này, các thao tác thay đổi trạng thái đơn hàng và xử lý trả hàng sẽ bị hệ thống từ chối.</p><span>Dự kiến mở khóa: {formatDate(order.commissionReviewUntil)}</span></div>}
           <div className="admin-order-meta">
             <div>
               <span>Mã đơn hàng</span>
