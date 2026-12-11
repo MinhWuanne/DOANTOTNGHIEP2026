@@ -154,7 +154,15 @@ export class PaymentController {
           },
         },
         include: {
-          order: { select: { id: true, orderNumber: true } },
+          order: {
+            select: {
+              id: true,
+              orderNumber: true,
+              status: true,
+              paymentStatus: true,
+              paymentMethod: true,
+            },
+          },
           account: {
             select: {
               id: true,
@@ -217,6 +225,9 @@ export class PaymentController {
             bankAccountNumber: instruction.bankAccount.accountNumber,
             orderId: instruction.order?.id.toString() ?? null,
             orderNumber: instruction.order?.orderNumber ?? null,
+            orderStatus: instruction.order?.status ?? null,
+            orderPaymentStatus: instruction.order?.paymentStatus ?? null,
+            orderPaymentMethod: instruction.order?.paymentMethod ?? null,
             accountId: instruction.account.id.toString(),
             customerName: instruction.account.person.fullName,
             isExactReference,
@@ -225,7 +236,14 @@ export class PaymentController {
             canManualMatch:
               instruction.status === PaymentInstructionStatus.WAITING &&
               isExactAmount &&
-              isWithinWindow,
+              isWithinWindow &&
+              (instruction.type === "WALLET_TOP_UP" ||
+                (instruction.order !== null &&
+                  instruction.order.status !== "CANCELLED" &&
+                  instruction.order.status !== "RETURNED" &&
+                  instruction.order.paymentStatus !== "PAID" &&
+                  instruction.order.paymentMethod === "BANK_TRANSFER" &&
+                  ["PENDING", "CONFIRMED"].includes(instruction.order.status))),
           };
         });
 
