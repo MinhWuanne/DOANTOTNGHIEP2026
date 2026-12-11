@@ -195,7 +195,78 @@ export class ReferralService {
   }
 
   // ==============================================================
-  // GET REFERRAL BY TARGET ACCOUNT
+  
+  // Member dashboard: aggregate only referrals owned by the authenticated account.
+  async getMemberReferralDashboard(sourceAccountId: bigint | number) {
+    const referrals = await prisma.referralRelationship.findMany({
+      where: {
+        sourceAccountId: BigInt(sourceAccountId),
+        sourceType: ReferralSourceType.MEMBER,
+        targetAccount: { platform: AccountPlatform.MEMBER },
+      },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        createdAt: true,
+        targetAccount: {
+          select: {
+            id: true,
+            status: true,
+            createdAt: true,
+            person: { select: { fullName: true } },
+            orders: {
+              select: {
+                id: true,
+                status: true,
+                paymentStatus: true,
+                totalAmount: true,
+                createdAt: true,
+              },
+              orderBy: { createdAt: "desc" },
+            },
+          },
+        },
+      },
+    });
+
+    const members = referrals.map((referral) => {
+      const orders = referral.targetAccount.orders;
+      const eligiblePaidOrders = orders.filter(
+        (order) =>
+          order.paymentStatus === "PAID" &&
+          !["CANCELLED", "RETURNED"].includes(order.status),
+      );
+      const paidRevenue = eligiblePaidOrders.reduce(
+        (sum, order) => sum + Number(order.totalAmount),
+        0,
+      );
+
+      return {
+        accountId: referral.targetAccount.id.toString(),
+        fullName: referral.targetAccount.person.fullName,
+        status: referral.targetAccount.status,
+        joinedAt: referral.targetAccount.createdAt,
+        referredAt: referral.createdAt,
+        orderCount: orders.length,
+        paidOrderCount: eligiblePaidOrders.length,
+        paidRevenue,
+        latestOrderAt: orders[0]?.createdAt ?? null,
+      };
+    });
+
+    return {
+      summary: {
+        totalMembers: members.length,
+        activeMembers: members.filter((member) => member.status === "ACTIVE").length,
+        totalOrders: members.reduce((sum, member) => sum + member.orderCount, 0),
+        paidOrders: members.reduce((sum, member) => sum + member.paidOrderCount, 0),
+        paidRevenue: members.reduce((sum, member) => sum + member.paidRevenue, 0),
+      },
+      members,
+    };
+  }
+
+// GET REFERRAL BY TARGET ACCOUNT
   // ==============================================================
 
   async getReferralByTargetAccountId(
