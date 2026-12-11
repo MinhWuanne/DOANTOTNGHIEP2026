@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { BrowserQRCodeReader } from "@zxing/browser";
 import {
   createMockBankAccount,
   depositMockBankAccount,
@@ -331,25 +332,46 @@ export default function MockBankPage() {
     }
   }
 
-  async function handleQrImage(file: File) {
-    setScanError("");
-    setScannedInstruction(null);
+  async function decodeQrImage(file: File): Promise<string> {
     const Detector = (window as unknown as {
       BarcodeDetector?: new (options?: { formats?: string[] }) => {
         detect(source: ImageBitmap): Promise<Array<{ rawValue: string }>>;
       };
     }).BarcodeDetector;
-    if (!Detector) {
-      setScanError("Trình duyệt hiện tại chưa hỗ trợ đọc QR. Hãy dùng Chrome hoặc Edge phiên bản mới.");
-      return;
+
+    // Ưu tiên API native khi có; nếu API không tồn tại hoặc không đọc được,
+    // tự động chuyển sang ZXing để không phụ thuộc trình duyệt.
+    if (Detector) {
+      let bitmap: ImageBitmap | null = null;
+      try {
+        bitmap = await createImageBitmap(file);
+        const detector = new Detector({ formats: ["qr_code"] });
+        const codes = await detector.detect(bitmap);
+        const raw = codes[0]?.rawValue?.trim();
+        if (raw) return raw;
+      } catch {
+        // Native detector không đọc được ảnh: tiếp tục bằng ZXing.
+      } finally {
+        bitmap?.close();
+      }
     }
-    setScanLoading(true);
-    let bitmap: ImageBitmap | null = null;
+
+    const imageUrl = URL.createObjectURL(file);
     try {
-      bitmap = await createImageBitmap(file);
-      const detector = new Detector({ formats: ["qr_code"] });
-      const codes = await detector.detect(bitmap);
-      const raw = codes[0]?.rawValue?.trim() ?? "";
+      const reader = new BrowserQRCodeReader();
+      const result = await reader.decodeFromImageUrl(imageUrl);
+      return result.getText().trim();
+    } finally {
+      URL.revokeObjectURL(imageUrl);
+    }
+  }
+
+  async function handleQrImage(file: File) {
+    setScanError("");
+    setScannedInstruction(null);
+    setScanLoading(true);
+    try {
+      const raw = await decodeQrImage(file);
       const match = raw.match(/^DENIM-MOCKBANK:PAYMENT:([1-9]\d*)$/i);
       if (!match) throw new Error("QR không đúng định dạng QR thanh toán nội bộ MockBank.");
       const instruction = await getMockBankPaymentInstruction(match[1]);
@@ -372,9 +394,15 @@ export default function MockBankPage() {
         ORDER_NOT_PAYABLE: "Đơn hàng không còn đủ điều kiện thanh toán.",
         BANK_ACCOUNT_NOT_ACTIVE: "Tài khoản nhận tiền MockBank hiện không hoạt động.",
       };
-      setScanError(messages[code] ?? code);
+      const isDecodeFailure =
+        /notfoundexception|checksum|format|decode|no multi format readers/i.test(code);
+      setScanError(
+        messages[code] ??
+        (isDecodeFailure
+          ? "Không đọc được mã QR trong ảnh. Hãy dùng ảnh QR rõ nét, không bị cắt hoặc mờ."
+          : code),
+      );
     } finally {
-      bitmap?.close();
       setScanLoading(false);
     }
   }
