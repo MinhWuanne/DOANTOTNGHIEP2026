@@ -651,7 +651,9 @@ export class PaymentInstructionService {
             where: {
               id: order.id,
               status: order.status,
-              paymentStatus: PaymentStatus.UNPAID,
+              paymentStatus: {
+                in: [PaymentStatus.UNPAID, PaymentStatus.PENDING],
+              },
               paymentMethod: "BANK_TRANSFER",
             },
             data: {
