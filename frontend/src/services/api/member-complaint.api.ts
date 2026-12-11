@@ -1,4 +1,4 @@
-﻿
+
 import { API_BASE_URL } from "./api-config";
 
 export type ComplaintCategory =
@@ -85,6 +85,7 @@ export interface MemberComplaintReferenceOption {
   shippedAt?: string;
   deliveredAt?: string;
   estimatedDeliveryAt?: string;
+  commissionReviewUntil?: string | null;
   itemsSummary?: string;
 }
 
