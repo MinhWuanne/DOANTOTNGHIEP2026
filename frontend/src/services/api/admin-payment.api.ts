@@ -35,6 +35,28 @@ export interface AdminPaymentResult {
   commissionEligibleAt: string | null;
 }
 
+export interface AdminBankTransactionCandidate {
+  id: string;
+  type: "ORDER_PAYMENT" | "WALLET_TOP_UP";
+  status: string;
+  transferContent: string;
+  expectedAmount: string;
+  receivedAmount: string;
+  expiresAt: string;
+  bankAccountNumber: string;
+  orderId: string | null;
+  orderNumber: string | null;
+  orderStatus: string | null;
+  orderPaymentStatus: string | null;
+  orderPaymentMethod: string | null;
+  accountId: string;
+  customerName: string;
+  isExactReference: boolean;
+  isExactAmount: boolean;
+  isWithinWindow: boolean;
+  canManualMatch: boolean;
+}
+
 export interface AdminBankTransaction {
   id: string;
   type: "TRANSFER";
@@ -42,6 +64,13 @@ export interface AdminBankTransaction {
   description: string | null;
   createdAt: string;
   paymentInstructionId: string | null;
+  reconciliationStatus:
+    | "READY"
+    | "REFERENCE_MISMATCH"
+    | "AMOUNT_MISMATCH"
+    | "EXPIRED_INSTRUCTION"
+    | "UNMATCHED";
+  candidateInstructions: AdminBankTransactionCandidate[];
   fromBankAccount: {
     id: string;
     accountNumber: string;
@@ -136,6 +165,33 @@ export async function getPendingAdminBankTransactions(
     await response.json();
 
   return result.data;
+}
+
+
+export async function reconcileAdminBankTransaction(
+  accessToken: string,
+  id: string,
+  input: { paymentInstructionId: string; note: string },
+): Promise<ProcessAdminBankTransactionResult> {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/payments/bank-transactions/${encodeURIComponent(id)}/reconcile`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(input),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await getErrorMessage(response, "BANK_TRANSACTION_RECONCILIATION_FAILED"),
+    );
+  }
+
+  return response.json();
 }
 
 export async function processAdminBankTransaction(
