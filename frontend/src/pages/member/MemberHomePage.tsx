@@ -1457,6 +1457,7 @@ function MemberHomePage() {
                             </div>
 
                             <div className="member-order-badges">
+                              {order.commissionReviewUntil && new Date(order.commissionReviewUntil).getTime() > Date.now() && <span className="member-order-review-lock-badge">🔒 Đang khóa duyệt hoa hồng</span>}
                               <span className={orderStatusClass}>
                                 {getOrderStatusLabel(order.status)}
                               </span>
@@ -1502,6 +1503,7 @@ function MemberHomePage() {
                             <button type="button" className="member-order-detail-button" disabled={buyingAgainOrderId !== null} onClick={() => void handleBuyAgain(order)}>{buyingAgainOrderId === String(order.id) ? "Đang thêm vào giỏ..." : "Mua lại"}</button>
                           </div>
                           {expandedOrderId === String(order.id) && <div className="member-order-detail-panel">
+                            {order.commissionReviewUntil && new Date(order.commissionReviewUntil).getTime() > Date.now() && <div className="member-order-review-lock-notice" role="status"><strong>🔒 Đơn hàng đang tạm khóa</strong><p>Quản trị viên đang duyệt hoa hồng cho đơn hàng này. Trong thời gian khóa, một số thao tác như cập nhật trạng thái hoặc gửi yêu cầu trả hàng sẽ tạm thời bị giới hạn.</p><span>Dự kiến mở khóa: {formatDateTime(order.commissionReviewUntil)}</span></div>}
                             <div className="member-order-detail-grid">
                               <div><span>Tạm tính</span><strong>{formatVnd(order.subtotal)}</strong></div><div><span>Phí vận chuyển</span><strong>{formatVnd(order.shippingFee)}</strong></div><div><span>Giảm giá</span><strong>-{formatVnd(order.discount)}</strong></div><div><span>Phương thức thanh toán</span><strong>{order.paymentMethod === "BANK_TRANSFER" ? "Chuyển khoản ngân hàng" : order.paymentMethod === "COD" ? "Thanh toán khi nhận hàng" : "Ví thành viên"}</strong></div>
                             </div>
