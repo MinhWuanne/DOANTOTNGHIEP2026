@@ -61,6 +61,7 @@ import { bankRoutes } from "./routes/bank/bank.route.js";
 import {
   complaintRoutes,
 } from "./routes/complaint/complaint.route.js";
+import { notificationRoutes } from "./routes/notification/notification.route.js";
 
 
 
