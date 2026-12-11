@@ -21,7 +21,8 @@ Branch: `release/v1.3.0`
 - [ ] Log in as another actor and confirm notifications do not cross accounts.
 
 ## 3. Notification event checks
-- [ ] New order sends notification to its Member and active Admin accounts.
+- [ ] New Member order sends notification to its Member and active Admin accounts.
+- [ ] New Franchise order (if the platform flow creates one) is routed to the Franchise account, not a Member account.
 - [ ] Order confirmed / processing / shipping updates notify the owning Member or Franchise.
 - [ ] Order cancelled notifies the owner and Admin accounts.
 - [ ] COD order delivered records payment and sends COD collection notification.
@@ -32,6 +33,8 @@ Branch: `release/v1.3.0`
 - [ ] Wallet top-up reconciliation sends wallet credit notification after commit.
 - [ ] New complaint notifies the customer and assigned Admin.
 - [ ] New return request notifies Member and Admin.
+- [ ] Rejected return request notifies Member.
+- [ ] Approved/refunded return request notifies Member and links to the wallet.
 
 ## 4. Member checkout — internal MockBank QR
 - [ ] Place an order using BANK_TRANSFER.
