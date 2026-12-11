@@ -150,6 +150,9 @@ export class PaymentController {
             in: [
               PaymentInstructionStatus.WAITING,
               PaymentInstructionStatus.EXPIRED,
+              PaymentInstructionStatus.COMPLETED,
+              PaymentInstructionStatus.MANUAL_APPROVED,
+              PaymentInstructionStatus.CANCELLED,
             ],
           },
         },
@@ -184,7 +187,7 @@ export class PaymentController {
       const sameRecipient = instructions.filter(
         (instruction) => instruction.bankAccountId === transaction.toBankAccountId,
       );
-      const exactReference = sameRecipient.filter(
+      const exactReference = instructions.filter(
         (instruction) => reference !== "" &&
           normalizeReference(instruction.transferContent) === reference,
       );
@@ -232,16 +235,18 @@ export class PaymentController {
             customerName: instruction.account.person.fullName,
             isExactReference,
             isExactAmount,
+            isRecipientMatch: instruction.bankAccountId === transaction.toBankAccountId,
             isWithinWindow,
             canManualMatch:
               instruction.status === PaymentInstructionStatus.WAITING &&
+              instruction.bankAccountId === transaction.toBankAccountId &&
               isExactAmount &&
               isWithinWindow &&
               (instruction.type === "WALLET_TOP_UP" ||
                 (instruction.order !== null &&
                   instruction.order.status !== "CANCELLED" &&
                   instruction.order.status !== "RETURNED" &&
-                  instruction.order.paymentStatus !== "PAID" &&
+                  ["UNPAID", "PENDING"].includes(instruction.order.paymentStatus) &&
                   instruction.order.paymentMethod === "BANK_TRANSFER" &&
                   ["PENDING", "CONFIRMED"].includes(instruction.order.status))),
           };
@@ -251,22 +256,38 @@ export class PaymentController {
         | "READY"
         | "REFERENCE_MISMATCH"
         | "AMOUNT_MISMATCH"
+        | "RECIPIENT_MISMATCH"
         | "EXPIRED_INSTRUCTION"
+        | "DUPLICATE"
         | "UNMATCHED" = "UNMATCHED";
 
       if (exactReference.length > 0) {
-        const validReference = exactReference.find((instruction) =>
+        const exactAmountReference = exactReference.find((instruction) =>
           new Prisma.Decimal(instruction.expectedAmount).equals(transaction.amount),
         );
-        if (validReference) {
-          reconciliationStatus =
-            validReference.status === PaymentInstructionStatus.WAITING &&
-            transaction.createdAt <= validReference.expiresAt &&
-            transaction.createdAt >= validReference.createdAt
-              ? "READY"
-              : "EXPIRED_INSTRUCTION";
+        if (exactAmountReference) {
+          if (exactAmountReference.bankAccountId !== transaction.toBankAccountId) {
+            reconciliationStatus = "RECIPIENT_MISMATCH";
+          } else if (
+            exactAmountReference.status === PaymentInstructionStatus.COMPLETED ||
+            exactAmountReference.status === PaymentInstructionStatus.MANUAL_APPROVED
+          ) {
+            reconciliationStatus = "DUPLICATE";
+          } else if (
+            exactAmountReference.status === PaymentInstructionStatus.WAITING &&
+            transaction.createdAt <= exactAmountReference.expiresAt &&
+            transaction.createdAt >= exactAmountReference.createdAt
+          ) {
+            reconciliationStatus = "READY";
+          } else {
+            reconciliationStatus = "EXPIRED_INSTRUCTION";
+          }
         } else {
-          reconciliationStatus = "AMOUNT_MISMATCH";
+          reconciliationStatus = exactReference.some(
+            (instruction) => instruction.bankAccountId !== transaction.toBankAccountId,
+          )
+            ? "RECIPIENT_MISMATCH"
+            : "AMOUNT_MISMATCH";
         }
       } else if (exactAmount.length > 0) {
         reconciliationStatus = "REFERENCE_MISMATCH";
