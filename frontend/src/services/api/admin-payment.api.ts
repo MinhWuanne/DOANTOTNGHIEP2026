@@ -53,6 +53,7 @@ export interface AdminBankTransactionCandidate {
   customerName: string;
   isExactReference: boolean;
   isExactAmount: boolean;
+  isRecipientMatch: boolean;
   isWithinWindow: boolean;
   canManualMatch: boolean;
 }
@@ -68,7 +69,9 @@ export interface AdminBankTransaction {
     | "READY"
     | "REFERENCE_MISMATCH"
     | "AMOUNT_MISMATCH"
+    | "RECIPIENT_MISMATCH"
     | "EXPIRED_INSTRUCTION"
+    | "DUPLICATE"
     | "UNMATCHED";
   candidateInstructions: AdminBankTransactionCandidate[];
   fromBankAccount: {
