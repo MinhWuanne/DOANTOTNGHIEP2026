@@ -13,6 +13,7 @@ import {
   BankAccountOwnerType,
   BankAccountStatus,
   BankTransactionType,
+  PaymentInstructionStatus,
 } from "../../generated/prisma/enums.js";
 
 function parsePaymentId(id: string | number): bigint {
@@ -116,81 +117,181 @@ export class PaymentController {
     };
   }
 
-  async listPendingBankTransactions() {
-    const shopBankAccount =
-      await prisma.bankAccount.findFirst({
-        where: {
-          ownerType: BankAccountOwnerType.SHOP,
-          status: BankAccountStatus.ACTIVE,
-        },
-        orderBy: {
-          id: "asc",
-        },
-        select: {
-          id: true,
-          accountNumber: true,
-        },
-      });
 
-    if (!shopBankAccount) {
-      throw new Error("SHOP_BANK_ACCOUNT_NOT_FOUND");
+  async listPendingBankTransactions() {
+    const shopAccounts = await prisma.bankAccount.findMany({
+      where: { ownerType: BankAccountOwnerType.SHOP },
+      select: { id: true, accountNumber: true },
+    });
+    const shopAccountIds = shopAccounts.map((account) => account.id);
+    if (shopAccountIds.length === 0) {
+      return [];
     }
 
-    const transactions =
-      await prisma.bankTransaction.findMany({
+    const [transactions, instructions] = await Promise.all([
+      prisma.bankTransaction.findMany({
         where: {
           type: BankTransactionType.TRANSFER,
-          toBankAccountId: shopBankAccount.id,
+          toBankAccountId: { in: shopAccountIds },
           paymentInstructionId: null,
         },
         include: {
-          fromBankAccount: {
-            select: {
-              id: true,
-              accountNumber: true,
-            },
-          },
-          toBankAccount: {
-            select: {
-              id: true,
-              accountNumber: true,
-            },
+          fromBankAccount: { select: { id: true, accountNumber: true } },
+          toBankAccount: { select: { id: true, accountNumber: true } },
+        },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: 150,
+      }),
+      prisma.paymentInstruction.findMany({
+        where: {
+          bankAccountId: { in: shopAccountIds },
+          status: {
+            in: [
+              PaymentInstructionStatus.WAITING,
+              PaymentInstructionStatus.EXPIRED,
+            ],
           },
         },
-        orderBy: [
-          {
-            createdAt: "desc",
+        include: {
+          order: { select: { id: true, orderNumber: true } },
+          account: {
+            select: {
+              id: true,
+              person: { select: { fullName: true } },
+            },
           },
-          {
-            id: "desc",
-          },
-        ],
-        take: 100,
+          bankAccount: { select: { accountNumber: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+      }),
+    ]);
+
+    const normalizeReference = (value: string | null | undefined) =>
+      (value ?? "").normalize("NFKC").trim().toLocaleUpperCase("en-US").replace(/\\s+/g, " ");
+
+    return transactions.map((transaction) => {
+      const reference = normalizeReference(transaction.description);
+      const sameRecipient = instructions.filter(
+        (instruction) => instruction.bankAccountId === transaction.toBankAccountId,
+      );
+      const exactReference = sameRecipient.filter(
+        (instruction) => reference !== "" &&
+          normalizeReference(instruction.transferContent) === reference,
+      );
+      const exactAmount = sameRecipient.filter(
+        (instruction) =>
+          new Prisma.Decimal(instruction.expectedAmount).equals(transaction.amount),
+      );
+
+      const candidateMap = new Map<string, typeof instructions[number]>();
+      [...exactReference, ...exactAmount].forEach((instruction) => {
+        candidateMap.set(instruction.id.toString(), instruction);
       });
 
-    return transactions.map((transaction) => ({
-      id: transaction.id.toString(),
-      type: transaction.type,
-      amount: transaction.amount.toString(),
-      description: transaction.description,
-      createdAt: transaction.createdAt,
-      paymentInstructionId:
-        transaction.paymentInstructionId?.toString() ?? null,
-      fromBankAccount: transaction.fromBankAccount
-        ? {
-          id: transaction.fromBankAccount.id.toString(),
-          accountNumber:
-            transaction.fromBankAccount.accountNumber,
+      const candidates = [...candidateMap.values()]
+        .sort((a, b) => {
+          const aExact = normalizeReference(a.transferContent) === reference ? 1 : 0;
+          const bExact = normalizeReference(b.transferContent) === reference ? 1 : 0;
+          return bExact - aExact || b.createdAt.getTime() - a.createdAt.getTime();
+        })
+        .slice(0, 5)
+        .map((instruction) => {
+          const isExactReference =
+            reference !== "" &&
+            normalizeReference(instruction.transferContent) === reference;
+          const isExactAmount =
+            new Prisma.Decimal(instruction.expectedAmount).equals(transaction.amount);
+          const isWithinWindow =
+            transaction.createdAt >= instruction.createdAt &&
+            transaction.createdAt <= instruction.expiresAt;
+          return {
+            id: instruction.id.toString(),
+            type: instruction.type,
+            status: instruction.status,
+            transferContent: instruction.transferContent,
+            expectedAmount: instruction.expectedAmount.toString(),
+            receivedAmount: instruction.receivedAmount.toString(),
+            expiresAt: instruction.expiresAt,
+            bankAccountNumber: instruction.bankAccount.accountNumber,
+            orderId: instruction.order?.id.toString() ?? null,
+            orderNumber: instruction.order?.orderNumber ?? null,
+            accountId: instruction.account.id.toString(),
+            customerName: instruction.account.person.fullName,
+            isExactReference,
+            isExactAmount,
+            isWithinWindow,
+            canManualMatch:
+              instruction.status === PaymentInstructionStatus.WAITING &&
+              isExactAmount &&
+              isWithinWindow,
+          };
+        });
+
+      let reconciliationStatus:
+        | "READY"
+        | "REFERENCE_MISMATCH"
+        | "AMOUNT_MISMATCH"
+        | "EXPIRED_INSTRUCTION"
+        | "UNMATCHED" = "UNMATCHED";
+
+      if (exactReference.length > 0) {
+        const validReference = exactReference.find((instruction) =>
+          new Prisma.Decimal(instruction.expectedAmount).equals(transaction.amount),
+        );
+        if (validReference) {
+          reconciliationStatus =
+            validReference.status === PaymentInstructionStatus.WAITING &&
+            transaction.createdAt <= validReference.expiresAt &&
+            transaction.createdAt >= validReference.createdAt
+              ? "READY"
+              : "EXPIRED_INSTRUCTION";
+        } else {
+          reconciliationStatus = "AMOUNT_MISMATCH";
         }
-        : null,
-      toBankAccount: transaction.toBankAccount
-        ? {
-          id: transaction.toBankAccount.id.toString(),
-          accountNumber:
-            transaction.toBankAccount.accountNumber,
-        }
-        : null,
-    }));
+      } else if (exactAmount.length > 0) {
+        reconciliationStatus = "REFERENCE_MISMATCH";
+      }
+
+      return {
+        id: transaction.id.toString(),
+        type: transaction.type,
+        amount: transaction.amount.toString(),
+        description: transaction.description,
+        createdAt: transaction.createdAt,
+        paymentInstructionId: null,
+        reconciliationStatus,
+        candidateInstructions: candidates,
+        fromBankAccount: transaction.fromBankAccount
+          ? {
+            id: transaction.fromBankAccount.id.toString(),
+            accountNumber: transaction.fromBankAccount.accountNumber,
+          }
+          : null,
+        toBankAccount: transaction.toBankAccount
+          ? {
+            id: transaction.toBankAccount.id.toString(),
+            accountNumber: transaction.toBankAccount.accountNumber,
+          }
+          : null,
+      };
+    });
+  }
+
+  async manualReconcileBankTransaction(
+    transactionId: string | number,
+    instructionId: string | number,
+    adminId: string | number,
+    note: string,
+  ) {
+    return paymentInstructionService.manualReconcileBankTransaction(
+      parsePaymentId(transactionId),
+      parsePaymentId(instructionId),
+      {
+        adminId: parsePaymentId(adminId),
+        note,
+      },
+    );
   }
 
   async processBankTransaction(id: string | number) {
