@@ -5,6 +5,7 @@ import {
   depositMockBankAccount,
   getMockBankAccounts,
   getMockBankTransactions,
+  getMockBankPaymentInstruction,
   transferMockBank,
   updateMockBankAccountStatus,
   loginMockBank,
@@ -14,10 +15,11 @@ import type {
   MockBankAccount,
   MockBankOwnerType,
   MockBankTransaction,
+  MockBankScannedInstruction,
 } from "../../services/api/mockbank.api";
 import "./MockBankPage.css";
 
-type ActiveTab = "overview" | "deposit" | "transfer" | "history";
+type ActiveTab = "overview" | "deposit" | "transfer" | "scan" | "history";
 
 const formatMoney = (value: string | number) =>
   new Intl.NumberFormat("vi-VN", {
@@ -78,6 +80,9 @@ export default function MockBankPage() {
   const [toAccountId, setToAccountId] = useState("");
   const [transferAmount, setTransferAmount] = useState("");
   const [transferDescription, setTransferDescription] = useState("");
+  const [scannedInstruction, setScannedInstruction] = useState<MockBankScannedInstruction | null>(null);
+  const [scanLoading, setScanLoading] = useState(false);
+  const [scanError, setScanError] = useState("");
 
   const loadData = useCallback(async (accountId?: string) => {
     setLoading(true);
@@ -309,6 +314,57 @@ export default function MockBankPage() {
     }
   }
 
+  async function handleQrImage(file: File) {
+    setScanError("");
+    setScannedInstruction(null);
+    const Detector = (window as unknown as {
+      BarcodeDetector?: new (options?: { formats?: string[] }) => {
+        detect(source: ImageBitmap): Promise<Array<{ rawValue: string }>>;
+      };
+    }).BarcodeDetector;
+    if (!Detector) {
+      setScanError("Trình duyệt hiện tại chưa hỗ trợ đọc QR. Hãy dùng Chrome hoặc Edge phiên bản mới.");
+      return;
+    }
+    setScanLoading(true);
+    let bitmap: ImageBitmap | null = null;
+    try {
+      bitmap = await createImageBitmap(file);
+      const detector = new Detector({ formats: ["qr_code"] });
+      const codes = await detector.detect(bitmap);
+      const raw = codes[0]?.rawValue?.trim() ?? "";
+      const match = raw.match(/^DENIM-MOCKBANK:PAYMENT:([1-9]\\d*)$/i);
+      if (!match) throw new Error("QR không đúng định dạng QR thanh toán nội bộ MockBank.");
+      const instruction = await getMockBankPaymentInstruction(match[1]);
+      const defaultSource = activeAccounts.find(account => account.ownerType === "USER" && account.id !== instruction.destination.id)
+        ?? activeAccounts.find(account => account.id !== instruction.destination.id);
+      if (!defaultSource) throw new Error("Cần có một tài khoản USER đang hoạt động để chuyển tiền.");
+      if (!activeAccounts.some(account => account.id === instruction.destination.id)) {
+        throw new Error("Tài khoản nhận trong QR không nằm trong danh sách tài khoản MockBank đang hoạt động.");
+      }
+      setScannedInstruction(instruction);
+      setFromAccountId(defaultSource.id);
+      setToAccountId(instruction.destination.id);
+      setTransferAmount(String(Math.max(0, Number(instruction.expectedAmount) - Number(instruction.receivedAmount))));
+      setTransferDescription(instruction.transferContent);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Không thể đọc QR.";
+      setScanError(message);
+    } finally {
+      bitmap?.close();
+      setScanLoading(false);
+    }
+  }
+
+  function handleQrPaste(event: React.ClipboardEvent<HTMLDivElement>) {
+    const image = Array.from(event.clipboardData.items)
+      .find(item => item.type.startsWith("image/"))?.getAsFile();
+    if (image) {
+      event.preventDefault();
+      void handleQrImage(image);
+    }
+  }
+
   async function handleHistoryFilter(value: string) {
     setSelectedAccountId(value);
     setError("");
@@ -420,6 +476,7 @@ export default function MockBankPage() {
           ["overview", "Tài khoản"],
           ["deposit", "Nạp tiền mô phỏng"],
           ["transfer", "Chuyển khoản"],
+          ["scan", "Quét QR thanh toán"],
           ["history", "Lịch sử giao dịch"],
         ] as [ActiveTab, string][]).map(([tab, label]) => (
           <button
@@ -689,6 +746,76 @@ export default function MockBankPage() {
               </p>
             )}
           </form>
+        </section>
+      )}
+
+      {!loading && activeTab === "scan" && (
+        <section className="mockbank-panel mockbank-form-panel">
+          <div className="mockbank-panel-heading">
+            <div>
+              <p className="mockbank-eyebrow">INTERNAL PAYMENT QR</p>
+              <h2>Quét QR thanh toán</h2>
+              <p>Dán ảnh bằng Ctrl + V hoặc chọn ảnh QR từ thiết bị. Quét QR chỉ tải thông tin lệnh thanh toán, không tự động chuyển tiền.</p>
+            </div>
+          </div>
+          <div
+            className="mockbank-qr-dropzone"
+            tabIndex={0}
+            onPaste={handleQrPaste}
+            onDragOver={event => event.preventDefault()}
+            onDrop={event => {
+              event.preventDefault();
+              const file = event.dataTransfer.files[0];
+              if (file?.type.startsWith("image/")) void handleQrImage(file);
+              else setScanError("Vui lòng thả tệp ảnh PNG, JPG hoặc WEBP.");
+            }}
+          >
+            <strong>Dán ảnh QR tại đây</strong>
+            <span>Nhấn vào khu vực này rồi dùng Ctrl + V, hoặc kéo thả ảnh QR.</span>
+            <label className="mockbank-button mockbank-button-secondary mockbank-qr-upload">
+              Chọn ảnh từ thiết bị
+              <input type="file" accept="image/*" onChange={event => {
+                const file = event.target.files?.[0];
+                if (file) void handleQrImage(file);
+                event.currentTarget.value = "";
+              }} />
+            </label>
+          </div>
+          {scanLoading && <div className="mockbank-loading">Đang đọc QR và kiểm tra lệnh thanh toán...</div>}
+          {scanError && <div className="mockbank-alert mockbank-alert-error" role="alert">{scanError}</div>}
+          {scannedInstruction && (
+            <div className="mockbank-qr-confirm">
+              <div className="mockbank-qr-confirm-heading">
+                <span>ĐÃ ĐỌC QR THÀNH CÔNG</span>
+                <strong>Đơn hàng {scannedInstruction.order.orderNumber}</strong>
+              </div>
+              <div className="mockbank-qr-details">
+                <div><span>Tài khoản nhận</span><strong>{scannedInstruction.destination.accountNumber}</strong></div>
+                <div><span>Số tiền còn phải chuyển</span><strong>{formatMoney(Math.max(0, Number(scannedInstruction.expectedAmount) - Number(scannedInstruction.receivedAmount)))}</strong></div>
+                <div><span>Nội dung chuyển khoản</span><strong>{scannedInstruction.transferContent}</strong></div>
+                <div><span>Hạn thanh toán</span><strong>{formatDate(scannedInstruction.expiresAt)}</strong></div>
+              </div>
+              <form className="mockbank-form" onSubmit={handleTransfer}>
+                <label>
+                  Tài khoản USER dùng để chuyển
+                  <select required value={fromAccountId} onChange={event => setFromAccountId(event.target.value)}>
+                    {activeAccounts.filter(account => account.id !== scannedInstruction.destination.id).map(account => (
+                      <option key={account.id} value={account.id}>{account.accountNumber} — {account.ownerType} — {formatMoney(account.balance)}</option>
+                    ))}
+                  </select>
+                </label>
+                <div className="mockbank-qr-confirm-warning">
+                  Kiểm tra kỹ tài khoản gửi, tài khoản nhận, số tiền và nội dung. Giao dịch chỉ thực hiện khi bạn nhấn xác nhận bên dưới.
+                </div>
+                <button className="mockbank-button mockbank-button-primary" type="submit" disabled={submitting || scanLoading}>
+                  {submitting ? "ĐANG XỬ LÝ..." : "XÁC NHẬN CHUYỂN TIỀN"}
+                </button>
+                <button className="mockbank-button mockbank-button-secondary" type="button" disabled={submitting} onClick={() => { setScannedInstruction(null); setScanError(""); }}>
+                  Hủy thông tin QR
+                </button>
+              </form>
+            </div>
+          )}
         </section>
       )}
 
