@@ -1,3 +1,4 @@
+import { Prisma } from "../../generated/prisma/client.js";
 import { PaymentStatus } from "../../generated/prisma/enums.js";
 import { paymentService } from "../../services/payment/payment.service.js";
 
