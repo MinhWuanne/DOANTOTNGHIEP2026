@@ -1,8 +1,10 @@
-import { apiRequest } from "./api-config";
+import { getAccessToken } from "../../utils/auth";
+import { API_BASE_URL } from "./api-config";
 
+export type NotificationActor = "MEMBER" | "FRANCHISE" | "ADMIN";
 export type NotificationItem = {
   id: string;
-  recipientType: "MEMBER" | "FRANCHISE" | "ADMIN";
+  recipientType: NotificationActor;
   recipientId: string;
   type: string;
   title: string;
@@ -12,7 +14,6 @@ export type NotificationItem = {
   readAt: string | null;
   createdAt: string;
 };
-
 export type NotificationInbox = {
   items: NotificationItem[];
   unreadCount: number;
@@ -20,28 +21,33 @@ export type NotificationInbox = {
   nextCursor: string | null;
 };
 
-export async function getNotificationInbox(
-  actor: "MEMBER" | "FRANCHISE" | "ADMIN",
-  options: { unreadOnly?: boolean; cursor?: string; limit?: number } = {},
-): Promise<NotificationInbox> {
+async function request<T>(actor: NotificationActor, path: string, init: RequestInit = {}): Promise<T> {
+  const token = getAccessToken(actor);
+  if (!token) throw new Error("AUTHORIZATION_REQUIRED");
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const result = await response.json();
+  if (!response.ok || !result.success) throw new Error(result.error ?? "NOTIFICATION_REQUEST_FAILED");
+  return result.data as T;
+}
+
+export function getNotificationInbox(actor: NotificationActor, options: { unreadOnly?: boolean; cursor?: string; limit?: number } = {}) {
   const params = new URLSearchParams();
   if (options.unreadOnly) params.set("unreadOnly", "true");
   if (options.cursor) params.set("cursor", options.cursor);
   if (options.limit) params.set("limit", String(options.limit));
-  const path = actor === "ADMIN" ? "/notifications/admin" : "/notifications/me";
-  const response = await apiRequest<{ success: boolean; data: NotificationInbox }>(
-    `${path}${params.size ? `?${params.toString()}` : ""}`,
-    { method: "GET", actor },
-  );
-  return response.data;
+  const base = actor === "ADMIN" ? "/notifications/admin" : "/notifications/me";
+  return request<NotificationInbox>(actor, `${base}${params.size ? `?${params.toString()}` : ""}`);
 }
 
-export async function markNotificationRead(actor: "MEMBER" | "FRANCHISE" | "ADMIN", id: string) {
-  const path = actor === "ADMIN" ? `/notifications/admin/${id}/read` : `/notifications/me/${id}/read`;
-  return apiRequest(path, { method: "PATCH", actor });
+export function markNotificationRead(actor: NotificationActor, id: string) {
+  const base = actor === "ADMIN" ? "/notifications/admin" : "/notifications/me";
+  return request<{ updated: boolean }>(actor, `${base}/${id}/read`, { method: "PATCH" });
 }
 
-export async function markAllNotificationsRead(actor: "MEMBER" | "FRANCHISE" | "ADMIN") {
-  const path = actor === "ADMIN" ? "/notifications/admin/read-all" : "/notifications/me/read-all";
-  return apiRequest(path, { method: "POST", actor });
+export function markAllNotificationsRead(actor: NotificationActor) {
+  const base = actor === "ADMIN" ? "/notifications/admin" : "/notifications/me";
+  return request<{ count: number }>(actor, `${base}/read-all`, { method: "POST" });
 }
