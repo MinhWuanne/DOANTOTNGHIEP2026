@@ -1,4 +1,7 @@
-import { BankAccountOwnerType } from "../../generated/prisma/enums.js";
+import {
+  BankAccountOwnerType,
+  BankAccountStatus,
+} from "../../generated/prisma/enums.js";
 import { bankService } from "../../services/bank/bank.service.js";
 
 export class BankController {
@@ -16,6 +19,13 @@ export class BankController {
 
   async getAccount(id: string | number) {
     return bankService.getAccount(BigInt(id));
+  }
+
+  async updateAccountStatus(
+    id: string | number,
+    status: BankAccountStatus,
+  ) {
+    return bankService.updateAccountStatus(BigInt(id), status);
   }
 
   async getBalance(id: string | number) {
