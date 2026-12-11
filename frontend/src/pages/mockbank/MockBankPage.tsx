@@ -336,8 +336,7 @@ export default function MockBankPage() {
       const match = raw.match(/^DENIM-MOCKBANK:PAYMENT:([1-9]\\d*)$/i);
       if (!match) throw new Error("QR không đúng định dạng QR thanh toán nội bộ MockBank.");
       const instruction = await getMockBankPaymentInstruction(match[1]);
-      const defaultSource = activeAccounts.find(account => account.ownerType === "USER" && account.id !== instruction.destination.id)
-        ?? activeAccounts.find(account => account.id !== instruction.destination.id);
+      const defaultSource = activeAccounts.find(account => account.ownerType === "USER" && account.id !== instruction.destination.id);
       if (!defaultSource) throw new Error("Cần có một tài khoản USER đang hoạt động để chuyển tiền.");
       if (!activeAccounts.some(account => account.id === instruction.destination.id)) {
         throw new Error("Tài khoản nhận trong QR không nằm trong danh sách tài khoản MockBank đang hoạt động.");
@@ -799,7 +798,7 @@ export default function MockBankPage() {
                 <label>
                   Tài khoản USER dùng để chuyển
                   <select required value={fromAccountId} onChange={event => setFromAccountId(event.target.value)}>
-                    {activeAccounts.filter(account => account.id !== scannedInstruction.destination.id).map(account => (
+                    {activeAccounts.filter(account => account.ownerType === "USER" && account.id !== scannedInstruction.destination.id).map(account => (
                       <option key={account.id} value={account.id}>{account.accountNumber} — {account.ownerType} — {formatMoney(account.balance)}</option>
                     ))}
                   </select>
