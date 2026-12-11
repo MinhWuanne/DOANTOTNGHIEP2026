@@ -32,6 +32,7 @@ import MemberReturnsPage from "./MemberReturnsPage";
 import MemberWalletPage from "./MemberWalletPage";
 import MemberMembershipPage from "./MemberMembershipPage";
 import MemberLoyaltyPage from "./MemberLoyaltyPage";
+import MemberReferralPage from "./MemberReferralPage";
 
 type MemberSection =
   | "overview"
@@ -179,12 +180,7 @@ function MemberHomePage() {
   const referralCode =
     memberAccount?.memberProfile?.referralCode ?? "";
 
-  const referralLink =
-    referralCode && typeof window !== "undefined"
-      ? `${window.location.origin}/register?affiliateCode=${encodeURIComponent(referralCode)}`
-      : "";
 
-  const [referralCopyMessage, setReferralCopyMessage] = useState("");
 
   useEffect(() => {
     if (profile !== null) {
@@ -1666,166 +1662,7 @@ function MemberHomePage() {
             ) : activeSection === "wallet" ? (
               <MemberWalletPage />
             ) : activeSection === "referral" ? (
-              <div className="member-referral-page">
-                <div className="member-referral-heading">
-                  <p className="member-eyebrow">MEMBER REFERRAL</p>
-                  <h2>Mã giới thiệu của tôi</h2>
-                  <p>
-                    Chia sẻ mã giới thiệu để bạn bè đăng ký tài khoản
-                    Member thông qua liên kết của bạn.
-                  </p>
-                </div>
-
-                <section className="member-referral-code-card">
-                  <div className="member-referral-card-top">
-                    <div>
-                      <p className="member-referral-label">
-                        MÃ GIỚI THIỆU
-                      </p>
-                      <h3>
-                        {referralCode || "Chưa có mã giới thiệu"}
-                      </h3>
-                    </div>
-
-                    <span
-                      className="member-referral-code-icon"
-                      aria-hidden="true"
-                    >
-                      ♧
-                    </span>
-                  </div>
-
-                  {referralCode && (
-                    <button
-                      type="button"
-                      className="member-referral-primary-button"
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(referralCode);
-                          setReferralCopyMessage(
-                            "Đã sao chép mã giới thiệu.",
-                          );
-                        } catch {
-                          setReferralCopyMessage(
-                            "Không thể sao chép tự động. Vui lòng sao chép mã thủ công.",
-                          );
-                        }
-                      }}
-                    >
-                      Sao chép mã
-                    </button>
-                  )}
-
-                  {referralCopyMessage && (
-                    <p
-                      className="member-referral-feedback"
-                      role="status"
-                    >
-                      {referralCopyMessage}
-                    </p>
-                  )}
-                </section>
-
-                <section className="member-referral-link-card">
-                  <div>
-                    <p className="member-referral-label">
-                      LIÊN KẾT ĐĂNG KÝ
-                    </p>
-                    <p className="member-referral-description">
-                      Gửi liên kết này cho người bạn muốn giới thiệu.
-                    </p>
-                  </div>
-
-                  <div className="member-referral-link-field">
-                    <input
-                      type="text"
-                      value={referralLink}
-                      readOnly
-                      aria-label="Liên kết đăng ký qua mã giới thiệu"
-                      placeholder="Liên kết sẽ hiển thị khi có mã giới thiệu"
-                    />
-
-                    <button
-                      type="button"
-                      className="member-referral-secondary-button"
-                      disabled={!referralLink}
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(referralLink);
-                          setReferralCopyMessage(
-                            "Đã sao chép liên kết đăng ký.",
-                          );
-                        } catch {
-                          setReferralCopyMessage(
-                            "Không thể sao chép tự động. Vui lòng sao chép liên kết thủ công.",
-                          );
-                        }
-                      }}
-                    >
-                      Sao chép liên kết
-                    </button>
-                  </div>
-                </section>
-
-                <section className="member-referral-stats">
-                  <div className="member-referral-section-heading">
-                    <div>
-                      <p className="member-eyebrow">
-                        REFERRAL OVERVIEW
-                      </p>
-                      <h3>Thống kê giới thiệu</h3>
-                    </div>
-                  </div>
-
-                  <div className="member-referral-stats-grid">
-                    <article className="member-referral-stat-card">
-                      <span
-                        className="member-referral-stat-icon"
-                        aria-hidden="true"
-                      >
-                        ♙
-                      </span>
-                      <p>Thành viên tuyến dưới</p>
-                      <strong>Chưa có dữ liệu</strong>
-                    </article>
-
-                    <article className="member-referral-stat-card">
-                      <span
-                        className="member-referral-stat-icon"
-                        aria-hidden="true"
-                      >
-                        ▤
-                      </span>
-                      <p>Tổng đơn hàng tuyến dưới</p>
-                      <strong>Chưa có dữ liệu</strong>
-                    </article>
-
-                    <article className="member-referral-stat-card">
-                      <span
-                        className="member-referral-stat-icon"
-                        aria-hidden="true"
-                      >
-                        ₫
-                      </span>
-                      <p>Doanh thu tuyến dưới</p>
-                      <strong>Chưa có dữ liệu</strong>
-                    </article>
-                  </div>
-
-                  <p className="member-referral-note">
-                    Thống kê sẽ được cập nhật khi hệ thống có API
-                    tổng hợp dữ liệu giới thiệu.
-                  </p>
-                </section>
-
-                <button
-                  type="button"
-                  className="member-secondary-button"
-                  onClick={() => setActiveSection("overview")}
-                >
-                  Quay lại tổng quan
-                </button>
-              </div>
+              <MemberReferralPage referralCode={referralCode} />
             ) : (
               <div className="member-empty-section">
                 <div
