@@ -12,7 +12,6 @@ export interface UpdatePaymentStatusRequest {
 import { prisma } from "../../lib/prisma.js";
 import {
   BankAccountOwnerType,
-  BankAccountStatus,
   BankTransactionType,
   PaymentInstructionStatus,
 } from "../../generated/prisma/enums.js";
@@ -259,6 +258,7 @@ export class PaymentController {
         | "RECIPIENT_MISMATCH"
         | "EXPIRED_INSTRUCTION"
         | "DUPLICATE"
+        | "INELIGIBLE"
         | "UNMATCHED" = "UNMATCHED";
 
       if (exactReference.length > 0) {
@@ -278,7 +278,15 @@ export class PaymentController {
             transaction.createdAt <= exactAmountReference.expiresAt &&
             transaction.createdAt >= exactAmountReference.createdAt
           ) {
-            reconciliationStatus = "READY";
+            const orderEligible =
+              exactAmountReference.type === "WALLET_TOP_UP" ||
+              (exactAmountReference.order !== null &&
+                exactAmountReference.order.status !== "CANCELLED" &&
+                exactAmountReference.order.status !== "RETURNED" &&
+                ["UNPAID", "PENDING"].includes(exactAmountReference.order.paymentStatus) &&
+                exactAmountReference.order.paymentMethod === "BANK_TRANSFER" &&
+                ["PENDING", "CONFIRMED"].includes(exactAmountReference.order.status));
+            reconciliationStatus = orderEligible ? "READY" : "INELIGIBLE";
           } else {
             reconciliationStatus = "EXPIRED_INSTRUCTION";
           }
