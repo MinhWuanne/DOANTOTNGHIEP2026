@@ -491,6 +491,9 @@ export class OrderService {
       where: { id: orderId },
       select: {
         id: true,
+        accountId: true,
+        orderNumber: true,
+        totalAmount: true,
         status: true,
         paymentMethod: true,
         platform: true,
