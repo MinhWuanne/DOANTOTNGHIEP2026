@@ -49,6 +49,9 @@ function getErrorText(error: unknown) {
     MOCKBANK_INVALID_RESPONSE: "Máy chủ trả về dữ liệu không hợp lệ.",
     MOCKBANK_AUTHORIZATION_REQUIRED: "Phiên MockBank không hợp lệ. Vui lòng đăng nhập lại.",
     MOCKBANK_SESSION_INVALID: "Phiên MockBank đã hết hạn. Vui lòng đăng nhập lại.",
+    PAYMENT_INSTRUCTION_EXPIRED: "Lệnh thanh toán đã hết hạn. Không thực hiện chuyển tiền.",
+    PAYMENT_INSTRUCTION_NOT_ACTIVE: "Lệnh thanh toán không còn hiệu lực. Không thực hiện chuyển tiền.",
+    PAYMENT_INSTRUCTION_CHANGED: "Thông tin thanh toán đã thay đổi. Hãy quét lại QR trước khi chuyển tiền.",
   };
 
   return messages[code] || `Giao dịch thất bại: ${code}`;
@@ -296,6 +299,18 @@ export default function MockBankPage() {
 
     setSubmitting(true);
     try {
+      if (scannedInstruction) {
+        const currentInstruction = await getMockBankPaymentInstruction(scannedInstruction.id);
+        const remainingAmount = Number(currentInstruction.expectedAmount) - Number(currentInstruction.receivedAmount);
+        if (
+          currentInstruction.destination.id !== toAccountId ||
+          currentInstruction.transferContent !== transferDescription.trim() ||
+          amount !== remainingAmount
+        ) {
+          throw new Error("PAYMENT_INSTRUCTION_CHANGED");
+        }
+      }
+
       const transaction = await transferMockBank({
         fromBankAccountId: fromAccountId,
         toBankAccountId: toAccountId,
