@@ -398,7 +398,9 @@ function AdminPaymentsPage() {
       READY: "Có thể đối soát",
       REFERENCE_MISMATCH: "Sai nội dung",
       AMOUNT_MISMATCH: "Sai số tiền",
+      RECIPIENT_MISMATCH: "Sai tài khoản nhận",
       EXPIRED_INSTRUCTION: "Ngoài thời hạn",
+      DUPLICATE: "Giao dịch trùng",
       UNMATCHED: "Chưa tìm thấy",
     };
     return labels[status];
