@@ -915,7 +915,7 @@ export class PaymentInstructionService {
       throw new Error("RECONCILIATION_NOTE_REQUIRED");
     }
 
-    return prisma.$transaction(async (tx) => {
+    const reconciled = await prisma.$transaction(async (tx) => {
       // Lock the instruction first, matching the automatic reconciliation
       // lock order and reducing the chance of cross-path deadlocks.
       const lockedInstruction = await tx.$queryRaw<Array<{ id: bigint }>>`
@@ -1067,6 +1067,30 @@ export class PaymentInstructionService {
         },
       });
     });
+
+    const completed = await prisma.paymentInstruction.findUnique({
+      where: { id: reconciled.id },
+      include: {
+        account: { select: { id: true, platform: true } },
+        order: { select: { id: true, orderNumber: true } },
+      },
+    });
+    if (completed) {
+      const actor = completed.account.platform === "FRANCHISE" ? "FRANCHISE" : "MEMBER";
+      const isOrderPayment = completed.type === PaymentInstructionType.ORDER_PAYMENT;
+      await publishAccountNotification({
+        recipientType: actor,
+        recipientId: completed.account.id,
+        type: isOrderPayment ? "PAYMENT_ORDER_SUCCESS" : "WALLET_TOPUP_SUCCESS",
+        title: isOrderPayment ? "Thanh toán đơn hàng đã được xác nhận" : "Nạp ví đã được xác nhận",
+        message: isOrderPayment
+          ? `Đơn hàng ${completed.order?.orderNumber ?? ""} đã được Admin xác nhận thanh toán sau đối soát.`
+          : `Ví thành viên đã được cộng ${reconciled.receivedAmount.toString()} VNĐ sau khi Admin xác nhận.`,
+        targetUrl: actor === "FRANCHISE" ? "/franchise/wallet" : isOrderPayment ? "/member" : "/member/wallet",
+        metadata: { paymentInstructionId: reconciled.id.toString(), orderId: completed.order?.id.toString() },
+      });
+    }
+    return reconciled;
   }
 
   async expireInstruction(
@@ -1892,4 +1916,4 @@ export class PaymentInstructionService {
 }
 
 export const paymentInstructionService =
-  new PaymentInstructionService();
+  new PaymentInstructionService()
