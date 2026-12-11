@@ -994,3 +994,64 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Bank reconciliation 2.0 */
+.admin-reconciliation-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: #eef2f7;
+  color: #475569;
+}
+.admin-reconciliation-status.status-ready {
+  background: #e8f7ef;
+  color: #167347;
+}
+.admin-reconciliation-status.status-reference_mismatch {
+  background: #fff4df;
+  color: #9a5b00;
+}
+.admin-reconciliation-status.status-amount_mismatch,
+.admin-reconciliation-status.status-expired_instruction {
+  background: #fff0ed;
+  color: #b33b2d;
+}
+.admin-reconciliation-status.status-unmatched {
+  background: #eef2f7;
+  color: #475569;
+}
+.admin-reconciliation-hint {
+  display: block;
+  margin-top: 6px;
+  max-width: 220px;
+  color: #778196;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.admin-reconciliation-match-cell {
+  min-width: 260px;
+}
+.admin-reconciliation-match-cell select,
+.admin-reconciliation-match-cell input {
+  display: block;
+  width: 100%;
+  min-width: 240px;
+  margin: 0 0 7px;
+  padding: 9px 10px;
+  border: 1px solid #dce2ea;
+  border-radius: 9px;
+  background: #fff;
+  color: #273449;
+  font: inherit;
+  font-size: 12px;
+}
+.admin-reconciliation-match-cell input:focus,
+.admin-reconciliation-match-cell select:focus {
+  outline: 2px solid rgba(35, 95, 170, .16);
+  border-color: #7296c4;
+}
