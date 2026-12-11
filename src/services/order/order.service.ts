@@ -19,6 +19,7 @@ import { commissionService } from "../commission/commission.service.js";
 import { demoClockService } from "../demo-clock/demo-clock.service.js";
 import { loyaltyService } from "../member/loyalty.service.js";
 import { createNotification } from "../notification/notification.service.js";
+import { publishAccountNotification, publishAdminNotifications } from "../notification/notification-publisher.service.js";
 
 type PrismaTransactionClient = Parameters<
   Parameters<PrismaClient["$transaction"]>[0]
@@ -841,7 +842,7 @@ export class OrderService {
       throw new Error("ORDER_COMMISSION_REVIEW_LOCKED");
     }
 
-    return prisma.order.findUniqueOrThrow({
+    const updatedOrder = await prisma.order.findUniqueOrThrow({
       where: { id: orderId },
       include: {
         account: {
@@ -868,6 +869,45 @@ export class OrderService {
         commissionTransactions: true,
       },
     });
+
+    const actor = order.platform === AccountPlatform.FRANCHISE ? "FRANCHISE" : "MEMBER";
+    const statusLabels: Record<string, string> = {
+      CONFIRMED: "đã được xác nhận",
+      PROCESSING: "đang được chuẩn bị",
+      SHIPPING: "đang được giao",
+      DELIVERED: "đã giao thành công",
+      CANCELLED: "đã bị hủy",
+    };
+    await publishAccountNotification({
+      recipientType: actor,
+      recipientId: order.accountId,
+      type: `ORDER_${newStatus}`,
+      title: `Cập nhật đơn hàng ${order.orderNumber}`,
+      message: `Đơn hàng ${order.orderNumber} ${statusLabels[newStatus] ?? "đã được cập nhật"}.`,
+      targetUrl: actor === "FRANCHISE" ? "/franchise" : "/member",
+      metadata: { orderId: order.id.toString(), orderNumber: order.orderNumber, status: newStatus },
+    });
+    if (newStatus === OrderStatus.DELIVERED && order.paymentMethod === PaymentMethod.COD) {
+      await publishAccountNotification({
+        recipientType: actor,
+        recipientId: order.accountId,
+        type: "PAYMENT_COD_COLLECTED",
+        title: "Đã ghi nhận thu tiền COD",
+        message: `Khoản thanh toán COD của đơn ${order.orderNumber} đã được ghi nhận khi giao hàng thành công.`,
+        targetUrl: actor === "FRANCHISE" ? "/franchise" : "/member",
+        metadata: { orderId: order.id.toString(), amount: String(order.totalAmount) },
+      });
+    }
+    if (newStatus === OrderStatus.CANCELLED) {
+      await publishAdminNotifications({
+        type: "ORDER_CANCELLED",
+        title: "Đơn hàng đã bị hủy",
+        message: `Đơn hàng ${order.orderNumber} đã chuyển sang trạng thái hủy.`,
+        targetUrl: "/admin/orders",
+        metadata: { orderId: order.id.toString() },
+      });
+    }
+    return updatedOrder;
   }
 
 
