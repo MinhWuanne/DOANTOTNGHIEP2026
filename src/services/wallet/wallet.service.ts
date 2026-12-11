@@ -170,7 +170,354 @@ export class WalletService {
       throw new Error("WALLET_NOT_FOUND");
     }
 
-    const avai  async createWithdrawalRequest(
+    const availableBalance =
+      new Prisma.Decimal(wallet.balance)
+        .minus(wallet.reservedBalance);
+
+    return {
+      balance: wallet.balance,
+      reservedBalance: wallet.reservedBalance,
+      availableBalance,
+    };
+  }
+
+  // ============================================================
+  // TOP UP
+  //
+  // Nạp tiền vào Platform Wallet.
+  // Chưa kết nối DuckBank ở giai đoạn này.
+  //
+  // WalletTransaction:
+  // TOP_UP
+  // ============================================================
+  async topUp(
+    accountId: bigint | number,
+    amount: Prisma.Decimal | number | string,
+    description?: string,
+  ) {
+    const accountIdBigInt = BigInt(accountId);
+    const decimalAmount = new Prisma.Decimal(amount);
+
+    if (!decimalAmount.isFinite() || decimalAmount.lte(0)) {
+      throw new Error("INVALID_AMOUNT");
+    }
+
+    return prisma.$transaction(async (tx) => {
+      const wallet = await tx.wallet.findUnique({
+        where: {
+          accountId: accountIdBigInt,
+        },
+      });
+
+      if (!wallet) {
+        throw new Error("WALLET_NOT_FOUND");
+      }
+
+      const balanceBefore = new Prisma.Decimal(wallet.balance);
+      const balanceAfter = balanceBefore.add(decimalAmount);
+
+      const updatedWallet = await tx.wallet.update({
+        where: {
+          id: wallet.id,
+        },
+        data: {
+          balance: balanceAfter,
+        },
+      });
+
+      await tx.walletTransaction.create({
+        data: {
+          walletId: wallet.id,
+          type: WalletTransactionType.TOP_UP,
+          amount: decimalAmount,
+          balanceBefore,
+          balanceAfter,
+          description: description ?? "Wallet top up",
+        },
+      });
+
+      return updatedWallet;
+    });
+  }
+
+  // ============================================================
+  // CREDIT IN TRANSACTION
+  //
+  // Dùng khi caller đã có transaction.
+  //
+  // Các loại transaction được phép CREDIT:
+  //
+  // COMMISSION
+  // TOP_UP
+  // REFUND
+  //
+  // REFUND được dùng cho Return/Refund Order.
+  // ============================================================
+  async creditInTransaction(
+    tx: PrismaTransactionClient,
+    accountId: bigint | number,
+    amount: Prisma.Decimal | number | string,
+    type: WalletTransactionType,
+    description?: string,
+  ) {
+    const accountIdBigInt = BigInt(accountId);
+    const decimalAmount = new Prisma.Decimal(amount);
+
+    if (!decimalAmount.isFinite() || decimalAmount.lte(0)) {
+      throw new Error("INVALID_AMOUNT");
+    }
+
+    if (
+      type !== WalletTransactionType.COMMISSION &&
+      type !== WalletTransactionType.TOP_UP &&
+      type !== WalletTransactionType.REFUND
+    ) {
+      throw new Error("INVALID_CREDIT_TRANSACTION_TYPE");
+    }
+
+    const wallet = await tx.wallet.findUnique({
+      where: {
+        accountId: accountIdBigInt,
+      },
+    });
+
+    if (!wallet) {
+      throw new Error("WALLET_NOT_FOUND");
+    }
+
+    const balanceBefore = new Prisma.Decimal(wallet.balance);
+    const balanceAfter = balanceBefore.add(decimalAmount);
+
+    const updatedWallet = await tx.wallet.update({
+      where: {
+        id: wallet.id,
+      },
+      data: {
+        balance: balanceAfter,
+      },
+    });
+
+    await tx.walletTransaction.create({
+      data: {
+        walletId: wallet.id,
+        type,
+        amount: decimalAmount,
+        balanceBefore,
+        balanceAfter,
+        description: description ?? "Wallet credit",
+      },
+    });
+
+    return updatedWallet;
+  }
+
+  // ============================================================
+  // CREDIT
+  //
+  // Public version của creditInTransaction().
+  //
+  // Các loại CREDIT hợp lệ:
+  // COMMISSION
+  // TOP_UP
+  // REFUND
+  // ============================================================
+  async credit(
+    accountId: bigint | number,
+    amount: Prisma.Decimal | number | string,
+    type: WalletTransactionType,
+    description?: string,
+  ) {
+    const accountIdBigInt = BigInt(accountId);
+    const decimalAmount = new Prisma.Decimal(amount);
+
+    if (!decimalAmount.isFinite() || decimalAmount.lte(0)) {
+      throw new Error("INVALID_AMOUNT");
+    }
+
+    if (
+      type !== WalletTransactionType.COMMISSION &&
+      type !== WalletTransactionType.TOP_UP &&
+      type !== WalletTransactionType.REFUND
+    ) {
+      throw new Error("INVALID_CREDIT_TRANSACTION_TYPE");
+    }
+
+    return prisma.$transaction(async (tx) => {
+      const wallet = await tx.wallet.findUnique({
+        where: {
+          accountId: accountIdBigInt,
+        },
+      });
+
+      if (!wallet) {
+        throw new Error("WALLET_NOT_FOUND");
+      }
+
+      const balanceBefore = new Prisma.Decimal(wallet.balance);
+      const balanceAfter = balanceBefore.add(decimalAmount);
+
+      const updatedWallet = await tx.wallet.update({
+        where: {
+          id: wallet.id,
+        },
+        data: {
+          balance: balanceAfter,
+        },
+      });
+
+      await tx.walletTransaction.create({
+        data: {
+          walletId: wallet.id,
+          type,
+          amount: decimalAmount,
+          balanceBefore,
+          balanceAfter,
+          description: description ?? "Wallet credit",
+        },
+      });
+
+      return updatedWallet;
+    });
+  }
+
+  // ============================================================
+  // DEBIT
+  //
+  // Các loại transaction được phép DEBIT:
+  //
+  // ORDER_PAYMENT
+  // WITHDRAWAL
+  //
+  // Không cho REFUND/COMMISSION/TOP_UP đi qua debit.
+  // ============================================================
+  async debit(
+    accountId: bigint | number,
+    amount: Prisma.Decimal | number | string,
+    type: WalletTransactionType,
+    description?: string,
+  ) {
+    const accountIdBigInt = BigInt(accountId);
+    const decimalAmount = new Prisma.Decimal(amount);
+
+    if (!decimalAmount.isFinite() || decimalAmount.lte(0)) {
+      throw new Error("INVALID_AMOUNT");
+    }
+
+    if (
+      type !== WalletTransactionType.ORDER_PAYMENT &&
+      type !== WalletTransactionType.WITHDRAWAL
+    ) {
+      throw new Error("INVALID_DEBIT_TRANSACTION_TYPE");
+    }
+
+    return prisma.$transaction(async (tx) => {
+      const wallet = await tx.wallet.findUnique({
+        where: {
+          accountId: accountIdBigInt,
+        },
+      });
+
+      if (!wallet) {
+        throw new Error("WALLET_NOT_FOUND");
+      }
+
+      const balanceBefore = new Prisma.Decimal(wallet.balance);
+
+      // Atomic conditional update:
+      // chỉ trừ tiền nếu Wallet vẫn còn đủ số dư.
+      const result = await tx.wallet.updateMany({
+        where: {
+          id: wallet.id,
+          balance: {
+            gte: decimalAmount,
+          },
+          reservedBalance: {
+            lte: wallet.balance.minus(decimalAmount),
+          },
+        },
+        data: {
+          balance: {
+            decrement: decimalAmount,
+          },
+        },
+      });
+
+      if (result.count !== 1) {
+        throw new Error("INSUFFICIENT_BALANCE");
+      }
+
+      // Đọc lại Wallet sau khi atomic update thành công
+      const updatedWallet = await tx.wallet.findUnique({
+        where: {
+          id: wallet.id,
+        },
+      });
+
+      if (!updatedWallet) {
+        throw new Error("WALLET_NOT_FOUND");
+      }
+
+      const balanceAfter = new Prisma.Decimal(updatedWallet.balance);
+
+      await tx.walletTransaction.create({
+        data: {
+          walletId: wallet.id,
+          type,
+          amount: decimalAmount.negated(),
+          balanceBefore,
+          balanceAfter,
+          description: description ?? "Wallet debit",
+        },
+      });
+
+      return updatedWallet;
+    });
+  }
+
+  // ============================================================
+  // GET TRANSACTIONS
+  // ============================================================
+  async getTransactions(accountId: bigint | number) {
+    const wallet = await prisma.wallet.findUnique({
+      where: {
+        accountId: BigInt(accountId),
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (!wallet) {
+      throw new Error("WALLET_NOT_FOUND");
+    }
+
+    return prisma.walletTransaction.findMany({
+      where: {
+        walletId: wallet.id,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+  }
+
+  // ============================================================
+  // CREATE WITHDRAWAL REQUEST
+  //
+  // Yêu cầu rút tiền phải chỉ rõ tài khoản DuckBank nhận tiền.
+  //
+  // Bước này:
+  // - Không trừ Wallet balance.
+  // - Không chuyển tiền sang DuckBank.
+  // - Chỉ tạo WithdrawalRequest PENDING.
+  //
+  // DuckBank Account:
+  // - phải thuộc USER
+  // - phải thuộc chính UserAccount đang rút tiền
+  //
+  // Không có Lock/Unlock Bank Account.
+  // ============================================================
+  async createWithdrawalRequest(
     accountId: bigint | number,
     bankAccountId: bigint | number,
     amount: Prisma.Decimal | number | string,
@@ -311,3 +658,6 @@ export class WalletService {
     });
     return request;
   }
+}
+
+export const walletService = new WalletService();
