@@ -93,6 +93,16 @@ export async function bankRoutes(app: FastifyInstance) {
           ownerAccountId?: string | number;
         };
 
+        if (!Object.values(BankAccountOwnerType).includes(body.ownerType)) {
+          return reply.code(400).send({ success: false, error: "INVALID_BANK_ACCOUNT_OWNER_TYPE" });
+        }
+        if (
+          body.ownerAccountId !== undefined &&
+          !isPositiveBankId(String(body.ownerAccountId))
+        ) {
+          return reply.code(400).send({ success: false, error: "INVALID_BANK_ACCOUNT_ID" });
+        }
+
         const account = await bankController.createAccount(
           body.ownerType,
           body.ownerAccountId,
@@ -117,6 +127,9 @@ export async function bankRoutes(app: FastifyInstance) {
           id: string;
         };
 
+        if (!isPositiveBankId(params.id)) {
+          return reply.code(400).send({ success: false, error: "INVALID_BANK_ACCOUNT_ID" });
+        }
         const account = await bankController.getAccount(params.id);
 
         return reply.send({
@@ -168,6 +181,9 @@ export async function bankRoutes(app: FastifyInstance) {
           id: string;
         };
 
+        if (!isPositiveBankId(params.id)) {
+          return reply.code(400).send({ success: false, error: "INVALID_BANK_ACCOUNT_ID" });
+        }
         const balance = await bankController.getBalance(params.id);
 
         return reply.send({
@@ -195,6 +211,12 @@ export async function bankRoutes(app: FastifyInstance) {
           amount: number;
           description?: string;
         };
+        if (!isPositiveBankId(params.id)) {
+          return reply.code(400).send({ success: false, error: "INVALID_BANK_ACCOUNT_ID" });
+        }
+        if (body.description !== undefined && (typeof body.description !== "string" || body.description.length > 255)) {
+          return reply.code(400).send({ success: false, error: "INVALID_BANK_TRANSACTION_DESCRIPTION" });
+        }
 
         const account = await bankController.deposit(
           params.id,
@@ -223,6 +245,15 @@ export async function bankRoutes(app: FastifyInstance) {
           amount: number;
           description?: string;
         };
+        if (
+          !isPositiveBankId(String(body.fromBankAccountId)) ||
+          !isPositiveBankId(String(body.toBankAccountId))
+        ) {
+          return reply.code(400).send({ success: false, error: "INVALID_BANK_ACCOUNT_ID" });
+        }
+        if (body.description !== undefined && (typeof body.description !== "string" || body.description.length > 255)) {
+          return reply.code(400).send({ success: false, error: "INVALID_BANK_TRANSACTION_DESCRIPTION" });
+        }
 
         const account = await bankController.transfer(
           body.fromBankAccountId,
@@ -260,6 +291,8 @@ function handleBankError(reply: any, error: unknown) {
     INSUFFICIENT_BANK_BALANCE: 400,
     INVALID_BANK_ACCOUNT_ID: 400,
     INVALID_BANK_ACCOUNT_STATUS: 400,
+    INVALID_BANK_ACCOUNT_OWNER_TYPE: 400,
+    INVALID_BANK_TRANSACTION_DESCRIPTION: 400,
   };
 
   const statusCode = statusMap[error.message] ?? 500;
@@ -268,4 +301,13 @@ function handleBankError(reply: any, error: unknown) {
     success: false,
     error: error.message,
   });
+}
+function isPositiveBankId(value: string): boolean {
+  if (!/^[1-9]\\d*$/.test(value)) return false;
+  try {
+    const id = BigInt(value);
+    return id > 0n && id <= 9_223_372_036_854_775_807n;
+  } catch {
+    return false;
+  }
 }
