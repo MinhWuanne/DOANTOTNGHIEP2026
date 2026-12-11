@@ -1007,3 +1007,22 @@ enum PointsTransactionType {
   REFUND_REVERSAL
   ADJUSTMENT
 }
+
+
+model Notification {
+  id            BigInt   @id @default(autoincrement())
+  recipientType String   @db.VarChar(20)
+  recipientId   BigInt
+  type          String   @db.VarChar(60)
+  title         String   @db.VarChar(180)
+  message       String   @db.Text
+  targetUrl     String?  @db.VarChar(500)
+  metadata      Json?
+  readAt        DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([recipientType, recipientId, createdAt])
+  @@index([recipientType, recipientId, readAt, createdAt])
+  @@map("notifications")
+}
