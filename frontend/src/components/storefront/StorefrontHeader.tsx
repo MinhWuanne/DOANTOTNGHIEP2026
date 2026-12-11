@@ -8,6 +8,7 @@ import { getMemberCart, type MemberCart } from "../../services/api/member-cart.a
 import { getApiAssetUrl } from "../../services/api/api-config";
 import "./StorefrontMiniCart.css";
 import StorefrontIcon from "./StorefrontIcon";
+import NotificationBell from "../shared/NotificationBell";
 import {
   getCategories,
   type ProductCategory,
@@ -452,11 +453,14 @@ export default function StorefrontHeader() {
             </button>
 
             {memberName ? (
-              <Link to="/member" className="home-icon-button home-account-button has-member-session"
+              <>
+                <NotificationBell actor="MEMBER" />
+                <Link to="/member" className="home-icon-button home-account-button has-member-session"
                 title={"Tài khoản: " + memberName} aria-label={"Tài khoản thành viên: " + memberName} onClick={closeMenus}>
                 <StorefrontIcon name="user" />
                 <span className="home-member-greeting">Chào, {memberName}</span>
-              </Link>
+                </Link>
+              </>
             ) : (
               <div className="home-auth-actions" aria-label="Tài khoản thành viên">
                 <Link to="/login" className="home-auth-login" onClick={closeMenus}>ĐĂNG NHẬP</Link>
