@@ -37,6 +37,7 @@ function getErrorText(error: unknown) {
     BANK_ACCOUNT_ALREADY_EXISTS: "Tài khoản ngân hàng của chủ sở hữu này đã tồn tại.",
     BANK_ACCOUNT_NOT_FOUND: "Không tìm thấy tài khoản ngân hàng.",
     BANK_ACCOUNT_NOT_ACTIVE: "Tài khoản đang không hoạt động.",
+    INVALID_BANK_ACCOUNT_STATUS: "Trạng thái tài khoản không hợp lệ.",
     INVALID_AMOUNT: "Số tiền phải lớn hơn 0 và là một giá trị hợp lệ.",
     BANK_SELF_TRANSFER_NOT_ALLOWED: "Không thể chuyển khoản cho chính tài khoản gửi.",
     INSUFFICIENT_BANK_BALANCE: "Số dư không đủ để thực hiện giao dịch.",
