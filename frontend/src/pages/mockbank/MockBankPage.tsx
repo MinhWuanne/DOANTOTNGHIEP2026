@@ -333,7 +333,7 @@ export default function MockBankPage() {
       const detector = new Detector({ formats: ["qr_code"] });
       const codes = await detector.detect(bitmap);
       const raw = codes[0]?.rawValue?.trim() ?? "";
-      const match = raw.match(/^DENIM-MOCKBANK:PAYMENT:([1-9]\\d*)$/i);
+      const match = raw.match(/^DENIM-MOCKBANK:PAYMENT:([1-9]\d*)$/i);
       if (!match) throw new Error("QR không đúng định dạng QR thanh toán nội bộ MockBank.");
       const instruction = await getMockBankPaymentInstruction(match[1]);
       const defaultSource = activeAccounts.find(account => account.ownerType === "USER" && account.id !== instruction.destination.id);
