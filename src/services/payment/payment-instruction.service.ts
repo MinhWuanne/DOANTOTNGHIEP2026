@@ -428,11 +428,18 @@ export class PaymentInstructionService {
       // 3. FIND PAYMENT INSTRUCTION BY TRANSFER CONTENT
       // ----------------------------------------------------------
 
-      const instruction =
-        await tx.paymentInstruction.findFirst({
+      const normalizeReference = (value: string | null | undefined) =>
+        (value ?? "")
+          .normalize("NFKC")
+          .trim()
+          .toLocaleUpperCase("en-US")
+          .replace(/\s+/g, " ");
+
+      const referenceCandidates = bankTransaction.toBankAccountId
+        ? await tx.paymentInstruction.findMany({
           where: {
-            transferContent:
-              bankTransaction.description,
+            bankAccountId: bankTransaction.toBankAccountId,
+            status: PaymentInstructionStatus.WAITING,
           },
           include: {
             order: {
@@ -446,15 +453,37 @@ export class PaymentInstructionService {
               },
             },
           },
-          orderBy: {
-            id: "desc",
-          },
-        });
+          orderBy: { id: "desc" },
+          take: 500,
+        })
+        : [];
 
-      if (!instruction) {
-        throw new Error(
-          "PAYMENT_INSTRUCTION_NOT_FOUND",
-        );
+      const matchingReferences = referenceCandidates.filter(
+        (candidate) =>
+          normalizeReference(candidate.transferContent) ===
+          normalizeReference(bankTransaction.description),
+      );
+
+      if (matchingReferences.length === 0) {
+        throw new Error("PAYMENT_INSTRUCTION_NOT_FOUND");
+      }
+
+      const exactEligibleMatches = matchingReferences.filter((candidate) => {
+        const exactAmount = new Prisma.Decimal(candidate.expectedAmount)
+          .equals(bankTransaction.amount);
+        const withinWindow =
+          bankTransaction.createdAt >= candidate.createdAt &&
+          bankTransaction.createdAt <= candidate.expiresAt;
+        return exactAmount && withinWindow;
+      });
+
+      let instruction;
+      if (exactEligibleMatches.length === 1) {
+        instruction = exactEligibleMatches[0];
+      } else if (exactEligibleMatches.length > 1 || matchingReferences.length > 1) {
+        throw new Error("PAYMENT_INSTRUCTION_AMBIGUOUS");
+      } else {
+        instruction = matchingReferences[0];
       }
 
       // Serialize automatic reconciliation with Admin approve/reject.
