@@ -404,14 +404,16 @@ export class OrderService {
         where: { status: "ACTIVE" },
         select: { id: true },
       });
+      const accountActor = account.platform === AccountPlatform.FRANCHISE ? "FRANCHISE" : "MEMBER";
+      const accountHome = accountActor === "FRANCHISE" ? "/franchise" : "/member";
       await Promise.all([
         createNotification({
-          recipientType: "MEMBER",
+          recipientType: accountActor,
           recipientId: account.id,
           type: "ORDER_CREATED",
           title: "Đơn hàng đã được tạo",
           message: `Đơn hàng ${createdOrder.orderNumber} đã được ghi nhận. Bạn có thể theo dõi tiến trình trong mục Đơn hàng của tôi.`,
-          targetUrl: "/member",
+          targetUrl: accountHome,
           metadata: { orderId: createdOrder.id.toString(), orderNumber: createdOrder.orderNumber },
         }),
         ...admins.map((admin) => createNotification({
@@ -426,12 +428,12 @@ export class OrderService {
       ]);
       if (createdOrder.paymentMethod === PaymentMethod.WALLET) {
         await publishAccountNotification({
-          recipientType: "MEMBER",
+          recipientType: accountActor,
           recipientId: account.id,
           type: "PAYMENT_WALLET_SUCCESS",
           title: "Thanh toán bằng ví thành công",
-          message: `Đơn hàng ${createdOrder.orderNumber} đã được thanh toán bằng số dư ví thành viên.`,
-          targetUrl: "/member/wallet",
+          message: `Đơn hàng ${createdOrder.orderNumber} đã được thanh toán bằng số dư ví.`,
+          targetUrl: accountActor === "FRANCHISE" ? "/franchise/wallet" : "/member/wallet",
           metadata: { orderId: createdOrder.id.toString(), amount: String(createdOrder.totalAmount) },
         });
       }
