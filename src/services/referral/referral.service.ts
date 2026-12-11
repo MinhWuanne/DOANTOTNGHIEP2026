@@ -234,7 +234,8 @@ export class ReferralService {
       const eligiblePaidOrders = orders.filter(
         (order) =>
           order.paymentStatus === "PAID" &&
-          !["CANCELLED", "RETURNED"].includes(order.status),
+          order.status !== "CANCELLED" &&
+          order.status !== "RETURNED",
       );
       const paidRevenue = eligiblePaidOrders.reduce(
         (sum, order) => sum + Number(order.totalAmount),
