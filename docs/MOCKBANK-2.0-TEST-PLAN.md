@@ -4,22 +4,22 @@
 
 MockBank 2.0 is an internal bank simulator only. It does not connect to a real bank, initiate real transfers, or represent real money.
 
-All MockBank API routes now live under `/admin/mockbank/*` and are protected by Admin authentication and the Payments permission group. The standalone `/admin/mockbank` page is restricted to Admin users. Admin write operations are also captured by the existing Admin audit-log hook.
+MockBank is a separate business actor inside the same repository and deployment. Its UI is available at `/mockbank`, outside the Admin layout and sidebar. It has its own operator login and JWT session, configured through `MOCKBANK_OPERATOR_USERNAME`, `MOCKBANK_OPERATOR_PASSWORD`, and `MOCKBANK_JWT_SECRET` (minimum 32 characters). Its API routes live under `/mockbank/*`; they do not use Admin authentication, Admin RBAC, or Admin audit-log ownership. The ecommerce system communicates with MockBank only through the payment/reconciliation boundary.
 
 No database migration is required for this phase.
 
-## 1. Access control
+## 1. Independent operator access\n\n1. Configure the three MockBank environment variables on the backend.\n2. Open `/mockbank`; verify it is not inside AdminLayout and does not appear in Admin Sidebar.\n3. Sign in using the configured MockBank operator credentials.\n4. Sign out and verify the MockBank session is cleared.\n5. Call `/mockbank/accounts` without a MockBank bearer token.\n   - Expected: HTTP 401.\n6. Call `/mockbank/auth/login` with invalid credentials.\n   - Expected: HTTP 401.\n7. Verify Admin credentials alone cannot access MockBank API.\n\n## 2. Access control
 
-1. Open `/admin/mockbank` while signed out or signed in as a Member/Franchise.
+1. Open `/mockbank` while signed out or signed in as a Member/Franchise.
    - Expected: access is denied or redirected to the Admin login.
-2. Sign in as an Admin and open `/admin/mockbank`.
+2. Sign in as an Admin and open `/mockbank`.
    - Expected: MockBank 2.0 dashboard loads.
-3. Call any `/admin/mockbank/*` endpoint without an Admin bearer token.
+3. Call any `/mockbank/*` endpoint without an Admin bearer token.
    - Expected: HTTP 401.
 4. Call a write endpoint with an Admin lacking Payments approval permission.
    - Expected: HTTP 403.
 
-## 2. Account management
+## 3. Account management
 
 1. Create a USER account with no owner ID.
 2. Create a SHOP account with no owner ID.
@@ -35,7 +35,7 @@ No database migration is required for this phase.
 8. Unlock the account and retry a valid transfer.
    - Expected: transfer succeeds.
 
-## 3. Simulated deposits
+## 4. Simulated deposits
 
 1. Deposit a positive whole-number VND amount into an ACTIVE account.
    - Expected: balance increases and a DEPOSIT ledger row is created.
@@ -43,7 +43,7 @@ No database migration is required for this phase.
    - Expected: rejected; balance unchanged.
 3. Verify the UI clearly identifies deposits as artificial test funding, not an incoming real-bank transfer.
 
-## 4. Simulated transfers
+## 5. Simulated transfers
 
 1. Transfer a valid amount between two ACTIVE accounts.
    - Expected: sender is debited, receiver is credited, and one TRANSFER row is created.
@@ -60,7 +60,7 @@ No database migration is required for this phase.
 7. Repeat with an incorrect transfer reference or incorrect amount.
    - Expected: the bank transfer remains visible in the MockBank ledger, but it is not falsely marked as reconciled. Admin can inspect it in the Payment reconciliation workspace.
 
-## 5. Ledger and refresh
+## 6. Ledger and refresh
 
 1. Filter transaction history by a specific bank account.
 2. Filter by all accounts.
@@ -68,7 +68,7 @@ No database migration is required for this phase.
    - Expected: current balances, statuses and transaction rows are reflected.
 4. Confirm transfer rows show either a linked payment instruction or "Chưa đối soát"; deposit rows show "Không áp dụng".
 
-## 6. Build verification
+## 7. Build verification
 
 From the project root:
 
@@ -82,3 +82,4 @@ cd ..
 ```
 
 Build and runtime acceptance must be completed locally before this phase is accepted.
+\n\n### Backend environment configuration\n\nAdd these values to the backend environment (do not commit real secrets):\n\n```env\nMOCKBANK_OPERATOR_USERNAME=mockbank_operator\nMOCKBANK_OPERATOR_PASSWORD=replace_with_a_strong_unique_password\nMOCKBANK_JWT_SECRET=replace_with_a_random_secret_at_least_32_characters\n```\n
