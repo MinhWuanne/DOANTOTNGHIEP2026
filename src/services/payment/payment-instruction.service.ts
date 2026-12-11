@@ -477,7 +477,7 @@ export class PaymentInstructionService {
         return exactAmount && withinWindow;
       });
 
-      let instruction;
+      let instruction: (typeof referenceCandidates)[number];
       if (exactEligibleMatches.length === 1) {
         instruction = exactEligibleMatches[0];
       } else if (exactEligibleMatches.length > 1 || matchingReferences.length > 1) {
