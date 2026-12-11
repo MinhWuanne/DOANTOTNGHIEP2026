@@ -457,6 +457,14 @@ function AdminSidebar() {
         <div className="admin-sidebar-section">
           <span className="admin-sidebar-section-title">TÀI CHÍNH</span>
 
+            <NavLink
+              to="/admin/notifications"
+              className={({ isActive }) => `admin-sidebar-link${isActive ? " active" : ""}`}
+            >
+              <MenuIcon><span aria-hidden="true">♧</span></MenuIcon>
+              <span>Thông báo</span>
+            </NavLink>
+
 
             <NavLink
               to="/admin/payments"
