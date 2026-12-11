@@ -89,7 +89,9 @@ function App() {
             path="/mockbank"
             element={
               <ProtectedRoute allowedRoles={["ADMIN"]}>
-                <MockBankPage />
+                <AdminLayout>
+                  <MockBankPage />
+                </AdminLayout>
               </ProtectedRoute>
             }
           />
