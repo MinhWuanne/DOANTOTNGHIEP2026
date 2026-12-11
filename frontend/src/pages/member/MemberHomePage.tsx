@@ -1,6 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { clearAuthSession } from "../../utils/auth";
 import {
   getMemberProfile,
@@ -500,9 +500,7 @@ function MemberHomePage() {
     }
   }
 
-  function handleContinueBankTransfer(order: MemberOrder) {
-    navigate(`/member/checkout?orderId=${encodeURIComponent(String(order.id))}`);
-  }
+  
 
   const activeItem = memberMenu.find((item) => item.id === activeSection);
 
@@ -1504,14 +1502,13 @@ function MemberHomePage() {
                             </div>
 
                             {canContinuePayment && (
-                              <button
-                                type="button"
+                              <Link
+                                to={`/member/checkout?orderId=${encodeURIComponent(String(order.id))}`}
                                 className="member-order-payment-button"
-                                onClick={() => handleContinueBankTransfer(order)}
                               >
                                 Tiếp tục thanh toán
                                 <span aria-hidden="true"> ↗</span>
-                              </button>
+                              </Link>
                             )}
                           </div>
 
