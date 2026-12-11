@@ -137,7 +137,7 @@ export async function bankRoutes(app: FastifyInstance) {
       try {
         const params = request.params as { id: string };
         const body = request.body as { status: BankAccountStatus };
-        if (!/^[1-9]\\d*$/.test(params.id)) {
+        if (!/^[1-9]\d*$/.test(params.id)) {
           return reply.code(400).send({ success: false, error: "INVALID_BANK_ACCOUNT_ID" });
         }
         if (!Object.values(BankAccountStatus).includes(body.status)) {
