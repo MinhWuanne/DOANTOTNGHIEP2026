@@ -45,7 +45,8 @@ function getErrorText(error: unknown) {
     INSUFFICIENT_BANK_BALANCE: "Số dư không đủ để thực hiện giao dịch.",
     INVALID_BANK_ACCOUNT_ID: "Mã tài khoản không hợp lệ.",
     MOCKBANK_INVALID_RESPONSE: "Máy chủ trả về dữ liệu không hợp lệ.",
-    ADMIN_AUTHORIZATION_REQUIRED: "Phiên Admin không hợp lệ. Vui lòng đăng nhập lại.",
+    MOCKBANK_AUTHORIZATION_REQUIRED: "Phiên MockBank không hợp lệ. Vui lòng đăng nhập lại.",
+    MOCKBANK_SESSION_INVALID: "Phiên MockBank đã hết hạn. Vui lòng đăng nhập lại.",
   };
 
   return messages[code] || `Giao dịch thất bại: ${code}`;
