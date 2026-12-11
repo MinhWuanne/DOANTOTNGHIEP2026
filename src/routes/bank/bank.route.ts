@@ -4,11 +4,39 @@ import {
   BankAccountStatus,
 } from "../../generated/prisma/enums.js";
 import { bankController } from "../../controllers/bank/bank.controller.js";
+import { createMockBankToken, verifyMockBankToken } from "../../middlewares/bank/mockbank-auth.middleware.js";
 
 export async function bankRoutes(app: FastifyInstance) {
-  // GET /admin/mockbank/accounts
+  app.addHook("onRequest", async (request, reply) => {
+    const pathname = request.url.split("?")[0];
+    if (request.method === "OPTIONS" || pathname === "/mockbank/auth/login") return;
+    if (!pathname.startsWith("/mockbank/")) return;
+
+    const authorization = request.headers.authorization;
+    if (!authorization?.startsWith("Bearer ")) {
+      return reply.code(401).send({ success: false, error: "MOCKBANK_AUTHORIZATION_REQUIRED" });
+    }
+    try {
+      verifyMockBankToken(authorization.slice(7).trim());
+    } catch {
+      return reply.code(401).send({ success: false, error: "MOCKBANK_SESSION_INVALID" });
+    }
+  });
+
+  app.post("/mockbank/auth/login", async (request, reply) => {
+    const body = request.body as { username?: string; password?: string };
+    try {
+      const accessToken = createMockBankToken(body?.username ?? "", body?.password ?? "");
+      return reply.send({ success: true, data: { accessToken, expiresIn: 28800, operator: "MOCKBANK_OPERATOR" } });
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "MOCKBANK_LOGIN_FAILED";
+      return reply.code(code === "MOCKBANK_CREDENTIALS_NOT_CONFIGURED" ? 503 : 401)
+        .send({ success: false, error: code });
+    }
+  });
+  // GET /mockbank/accounts
   app.get(
-    "/admin/mockbank/accounts",
+    "/mockbank/accounts",
     async (_request, reply) => {
       try {
         const accounts = await bankController.listAccounts();
@@ -28,9 +56,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // GET /admin/mockbank/transactions?accountId=123
+  // GET /mockbank/transactions?accountId=123
   app.get(
-    "/admin/mockbank/transactions",
+    "/mockbank/transactions",
     async (request, reply) => {
       try {
         const query = request.query as {
@@ -83,9 +111,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // POST /admin/mockbank/accounts
+  // POST /mockbank/accounts
   app.post(
-    "/admin/mockbank/accounts",
+    "/mockbank/accounts",
     async (request, reply) => {
       try {
         const body = request.body as {
@@ -118,9 +146,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // GET /admin/mockbank/accounts/:id
+  // GET /mockbank/accounts/:id
   app.get(
-    "/admin/mockbank/accounts/:id",
+    "/mockbank/accounts/:id",
     async (request, reply) => {
       try {
         const params = request.params as {
@@ -143,9 +171,9 @@ export async function bankRoutes(app: FastifyInstance) {
   );
 
 
-  // PATCH /admin/mockbank/accounts/:id/status
+  // PATCH /mockbank/accounts/:id/status
   app.patch(
-    "/admin/mockbank/accounts/:id/status",
+    "/mockbank/accounts/:id/status",
     async (request, reply) => {
       try {
         const params = request.params as { id: string };
@@ -172,9 +200,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // GET /admin/mockbank/accounts/:id/balance
+  // GET /mockbank/accounts/:id/balance
   app.get(
-    "/admin/mockbank/accounts/:id/balance",
+    "/mockbank/accounts/:id/balance",
     async (request, reply) => {
       try {
         const params = request.params as {
@@ -198,9 +226,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // POST /admin/mockbank/accounts/:id/deposit
+  // POST /mockbank/accounts/:id/deposit
   app.post(
-    "/admin/mockbank/accounts/:id/deposit",
+    "/mockbank/accounts/:id/deposit",
     async (request, reply) => {
       try {
         const params = request.params as {
@@ -234,9 +262,9 @@ export async function bankRoutes(app: FastifyInstance) {
     },
   );
 
-  // POST /admin/mockbank/transfers
+  // POST /mockbank/transfers
   app.post(
-    "/admin/mockbank/transfers",
+    "/mockbank/transfers",
     async (request, reply) => {
       try {
         const body = request.body as {
