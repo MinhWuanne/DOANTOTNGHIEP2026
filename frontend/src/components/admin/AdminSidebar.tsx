@@ -226,6 +226,13 @@ function AdminSidebar() {
               </MenuIcon>
               <span>Quản lý ADMIN</span>
             </NavLink>
+            <NavLink
+              to="/admin/notifications"
+              className={({ isActive }) => `admin-sidebar-link${isActive ? " active" : ""}`}
+            >
+              <MenuIcon><span aria-hidden="true">♧</span></MenuIcon>
+              <span>Thông báo</span>
+            </NavLink>
           </div>
         </nav>
 
