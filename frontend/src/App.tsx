@@ -126,6 +126,11 @@ function App() {
           />
 
           <Route
+            path="/member/notifications"
+            element={<ProtectedRoute allowedRoles={["MEMBER"]}><StorefrontLayout><NotificationCenterPage actor="MEMBER" /></StorefrontLayout></ProtectedRoute>}
+          />
+
+          <Route
             path="/member/cart"
             element={
               <ProtectedRoute allowedRoles={["MEMBER"]}>
@@ -206,6 +211,11 @@ function App() {
                 </FranchiseLayout>
               </ProtectedRoute>
             }
+          />
+
+          <Route
+            path="/franchise/notifications"
+            element={<ProtectedRoute allowedRoles={["FRANCHISE"]}><FranchiseLayout><NotificationCenterPage actor="FRANCHISE" /></FranchiseLayout></ProtectedRoute>}
           />
 
           <Route
