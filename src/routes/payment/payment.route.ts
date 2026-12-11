@@ -134,6 +134,53 @@ export async function paymentRoutes(app: FastifyInstance) {
   );
 
 
+
+  // POST /admin/payments/bank-transactions/:id/reconcile
+  // Admin may correct a transfer reference only when the recipient,
+  // exact amount, instruction window and payment eligibility all match.
+  app.post(
+    "/admin/payments/bank-transactions/:id/reconcile",
+    {
+      preHandler: [adminAuthMiddleware, adminOnlyMiddleware],
+    },
+    async (request, reply) => {
+      try {
+        const params = request.params as { id: string };
+        const body = request.body as {
+          paymentInstructionId?: string;
+          note?: string;
+        };
+
+        if (!/^[1-9]\\d*$/.test(params.id) ||
+          typeof body?.paymentInstructionId !== "string" ||
+          !/^[1-9]\\d*$/.test(body.paymentInstructionId)) {
+          return reply.code(400).send({
+            success: false,
+            error: "INVALID_PAYMENT_ID",
+          });
+        }
+        if (typeof body.note !== "string" ||
+          body.note.trim().length < 8 ||
+          body.note.trim().length > 500) {
+          return reply.code(400).send({
+            success: false,
+            error: "RECONCILIATION_NOTE_REQUIRED",
+          });
+        }
+
+        const result = await paymentController.manualReconcileBankTransaction(
+          params.id,
+          body.paymentInstructionId,
+          request.adminAuth!.adminId,
+          body.note,
+        );
+        return reply.send({ success: true, data: result });
+      } catch (error) {
+        return handlePaymentError(reply, error);
+      }
+    },
+  );
+
   // POST /admin/payment-instructions/:id/manual-approve
   app.post(
     "/admin/payment-instructions/:id/manual-approve",
@@ -259,6 +306,12 @@ function handlePaymentError(reply: any, error: unknown) {
     BANK_TRANSACTION_RECIPIENT_MISMATCH: 400,
     BANK_TRANSACTION_AMOUNT_MISMATCH: 400,
     BANK_TRANSACTION_AFTER_EXPIRY: 400,
+    BANK_TRANSACTION_OUTSIDE_INSTRUCTION_WINDOW: 400,
+    RECONCILIATION_NOTE_REQUIRED: 400,
+    BANK_TRANSACTION_NOT_TRANSFER: 400,
+    ORDER_NOT_PAYABLE: 400,
+    ORDER_ALREADY_PAID: 409,
+    ORDER_PAYMENT_METHOD_MISMATCH: 400,
     ORDER_CANCELLED: 400,
     ORDER_PAYMENT_METHOD_MISMATCH: 400,
     ORDER_STATE_CHANGED: 409,
