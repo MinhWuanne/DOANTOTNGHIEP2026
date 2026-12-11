@@ -1,6 +1,7 @@
 import { prisma } from "../../lib/prisma.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { walletService } from "../wallet/wallet.service.js";
+import { publishAccountNotification } from "../notification/notification-publisher.service.js";
 import {
   AccountPlatform,
   CommissionSourceType,
@@ -576,7 +577,7 @@ export class CommissionService {
     throw new Error("INVALID_COMMISSION_STATUS_TRANSITION");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const paidCommission = await prisma.$transaction(async (tx) => {
     // --------------------------------------------------------
     // Khóa đơn hàng để đồng bộ với luồng tạo và duyệt trả hàng.
     // --------------------------------------------------------
@@ -687,6 +688,17 @@ export class CommissionService {
       },
     });
   });
+
+  await publishAccountNotification({
+    recipientType: paidCommission.account.platform,
+    recipientId: paidCommission.account.id,
+    type: "COMMISSION_PAID",
+    title: "Hoa hồng đã được thanh toán",
+    message: `Hoa hồng ${paidCommission.amount.toString()} VNĐ từ đơn ${paidCommission.order.orderNumber} đã được cộng vào ví.`,
+    targetUrl: paidCommission.account.platform === AccountPlatform.FRANCHISE ? "/franchise/wallet" : "/member/wallet",
+    metadata: { commissionId: paidCommission.id.toString(), orderId: paidCommission.orderId.toString() },
+  });
+  return paidCommission;
 }
 
   // ============================================================
