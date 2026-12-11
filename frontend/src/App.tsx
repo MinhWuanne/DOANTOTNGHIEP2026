@@ -20,6 +20,7 @@ import FranchiseProfilePage from "./pages/franchise/FranchiseProfilePage";
 import AdminLoginPage from "./pages/auth/AdminLoginPage";
 
 import MemberHomePage from "./pages/member/MemberHomePage";
+import NotificationCenterPage from "./pages/shared/NotificationCenterPage";
 import MemberCartPage from "./pages/member/MemberCartPage";
 import MemberCheckoutPage from "./pages/member/MemberCheckoutPage";
 import StorefrontLayout from "./layouts/StorefrontLayout";
@@ -414,6 +415,11 @@ function App() {
                 </AdminLayout>
               </ProtectedRoute>
             }
+          />
+
+          <Route
+            path="/admin/notifications"
+            element={<ProtectedRoute allowedRoles={["ADMIN"]}><AdminLayout><NotificationCenterPage actor="ADMIN" /></AdminLayout></ProtectedRoute>}
           />
 
           {/* Payments */}
