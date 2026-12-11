@@ -235,7 +235,11 @@ export class BankService {
       throw new Error("BANK_SELF_TRANSFER_NOT_ALLOWED");
     }
 
-    if (!Number.isFinite(amount) || amount <= 0) {
+    if (
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      amount > 9_999_999_999_999
+    ) {
       throw new Error("INVALID_AMOUNT");
     }
 
