@@ -497,7 +497,6 @@ export class OrderService {
     newStatus: OrderStatus,
   ) {
     const orderId = BigInt(id);
-
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       select: {
@@ -509,58 +508,26 @@ export class OrderService {
         paymentMethod: true,
         platform: true,
         commissionReviewUntil: true,
-        items: {
-          select: {
-            variantId: true,
-            quantity: true,
-          },
-        },
+        items: { select: { variantId: true, quantity: true } },
       },
     });
 
-    if (!order) {
-      throw new Error("ORDER_NOT_FOUND");
-    }
-
-    if (
-      order.commissionReviewUntil &&
-      order.commissionReviewUntil.getTime() > Date.now()
-    ) {
+    if (!order) throw new Error("ORDER_NOT_FOUND");
+    if (order.commissionReviewUntil && order.commissionReviewUntil.getTime() > Date.now()) {
       throw new Error("ORDER_COMMISSION_REVIEW_LOCKED");
     }
 
-    const allowedTransitions: Record<
-      OrderStatus,
-      OrderStatus[]
-    > = {
-      [OrderStatus.PENDING]: [
-        OrderStatus.CONFIRMED,
-        OrderStatus.CANCELLED,
-      ],
-      [OrderStatus.CONFIRMED]: [
-        OrderStatus.PROCESSING,
-        OrderStatus.CANCELLED,
-      ],
-      [OrderStatus.PROCESSING]: [
-        OrderStatus.SHIPPING,
-        OrderStatus.CANCELLED,
-      ],
-      [OrderStatus.SHIPPING]: [
-        OrderStatus.DELIVERED,
-        OrderStatus.CANCELLED,
-      ],
+    const allowedTransitions: Record<OrderStatus, OrderStatus[]> = {
+      [OrderStatus.PENDING]: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
+      [OrderStatus.CONFIRMED]: [OrderStatus.PROCESSING, OrderStatus.CANCELLED],
+      [OrderStatus.PROCESSING]: [OrderStatus.SHIPPING, OrderStatus.CANCELLED],
+      [OrderStatus.SHIPPING]: [OrderStatus.DELIVERED, OrderStatus.CANCELLED],
       [OrderStatus.DELIVERED]: [],
       [OrderStatus.CANCELLED]: [],
       [OrderStatus.RETURNED]: [],
     };
-
-    const allowedStatuses =
-      allowedTransitions[order.status];
-
-    if (!allowedStatuses.includes(newStatus)) {
-      throw new Error(
-        "INVALID_ORDER_STATUS_TRANSITION",
-      );
+    if (!allowedTransitions[order.status].includes(newStatus)) {
+      throw new Error("INVALID_ORDER_STATUS_TRANSITION");
     }
 
     const data: {
@@ -572,153 +539,119 @@ export class OrderService {
       estimatedDeliveryAt?: Date;
       deliveredAt?: Date;
       commissionEligibleAt?: Date;
-    } = {
-      status: newStatus,
-    };
+    } = { status: newStatus };
 
-    // =====================================================
-    // CONFIRMED → PROCESSING
-    // =====================================================
-
-    if (
-      order.status === OrderStatus.CONFIRMED &&
-      newStatus === OrderStatus.PROCESSING
-    ) {
+    if (order.status === OrderStatus.CONFIRMED && newStatus === OrderStatus.PROCESSING) {
       data.processingAt = await demoClockService.getNow();
     }
 
-    // =====================================================
-    // PROCESSING → SHIPPING
-    // =====================================================
-
-    if (
-      order.status === OrderStatus.PROCESSING &&
-      newStatus === OrderStatus.SHIPPING
-    ) {
+    if (order.status === OrderStatus.PROCESSING && newStatus === OrderStatus.SHIPPING) {
       const shippingAt = await demoClockService.getNow();
-
-      const estimatedDeliveryAt = new Date(
-        shippingAt.getTime() +
-        2 * 24 * 60 * 60 * 1000,
-      );
-
       data.shippingAt = shippingAt;
-
-      // Giữ shippedAt để tương thích với code hiện tại.
       data.shippedAt = shippingAt;
-
-      data.estimatedDeliveryAt = estimatedDeliveryAt;
+      data.estimatedDeliveryAt = new Date(shippingAt.getTime() + 2 * 24 * 60 * 60 * 1000);
     }
 
-    // =====================================================
-    // SHIPPING → DELIVERED
-    // =====================================================
-
-    if (
-      order.status === OrderStatus.SHIPPING &&
-      newStatus === OrderStatus.DELIVERED
-    ) {
+    if (order.status === OrderStatus.SHIPPING && newStatus === OrderStatus.DELIVERED) {
       const deliveredAt = await demoClockService.getNow();
-
-
-      /*
-       * BANK_TRANSFER:
-       * Payment is confirmed by bank reconciliation.
-       * Commission hold = 72h after DELIVERED.
-       *
-       * WALLET:
-       * Payment is already PAID when the order is placed.
-       * Commission hold = 72h after DELIVERED,
-       * matching BANK_TRANSFER.
-       *
-       * COD:
-       * Payment becomes PAID at DELIVERED.
-       * Commission hold = 120h after DELIVERED.
-       */
-
-      if (
-        order.paymentMethod ===
-        PaymentMethod.BANK_TRANSFER
-      ) {
-        data.commissionEligibleAt =
-          new Date(
-            deliveredAt.getTime() +
-            72 * 60 * 60 * 1000,
-          );
-      } else if (
-        order.paymentMethod ===
-        PaymentMethod.WALLET
-      ) {
-        data.commissionEligibleAt =
-          new Date(
-            deliveredAt.getTime() +
-            72 * 60 * 60 * 1000,
-          );
-      } else if (
-        order.paymentMethod ===
-        PaymentMethod.COD
-      ) {
-        data.paymentStatus =
-          PaymentStatus.PAID;
-
-        data.commissionEligibleAt =
-          new Date(
-            deliveredAt.getTime() +
-            120 * 60 * 60 * 1000,
-          );
+      if (order.paymentMethod === PaymentMethod.BANK_TRANSFER || order.paymentMethod === PaymentMethod.WALLET) {
+        data.commissionEligibleAt = new Date(deliveredAt.getTime() + 72 * 60 * 60 * 1000);
+      } else if (order.paymentMethod === PaymentMethod.COD) {
+        data.paymentStatus = PaymentStatus.PAID;
+        data.commissionEligibleAt = new Date(deliveredAt.getTime() + 120 * 60 * 60 * 1000);
       } else {
-        throw new Error(
-          "ONLINE_PAYMENT_NOT_SUPPORTED",
-        );
+        throw new Error("ONLINE_PAYMENT_NOT_SUPPORTED");
       }
-
       data.deliveredAt = deliveredAt;
     }
 
-    // =====================================================
-    // CANCEL ORDER + RELEASE RESERVED STOCK
-    // =====================================================
+    const actor = order.platform === AccountPlatform.FRANCHISE ? "FRANCHISE" : "MEMBER";
+    const actorHome = actor === "FRANCHISE" ? "/franchise" : "/member";
 
     if (newStatus === OrderStatus.CANCELLED) {
-      return prisma.$transaction(async (tx) => {
+      const cancelledOrder = await prisma.$transaction(async (tx) => {
         const transition = await tx.order.updateMany({
           where: {
             id: orderId,
             status: order.status,
-            OR: [
-              { commissionReviewUntil: null },
-              { commissionReviewUntil: { lte: new Date() } },
-            ],
+            OR: [{ commissionReviewUntil: null }, { commissionReviewUntil: { lte: new Date() } }],
           },
           data,
         });
-
-        if (transition.count !== 1) {
-          throw new Error("ORDER_STATUS_CHANGED_CONCURRENTLY");
-        }
+        if (transition.count !== 1) throw new Error("ORDER_STATUS_CHANGED_CONCURRENTLY");
 
         await tx.paymentInstruction.updateMany({
           where: {
             orderId,
             type: PaymentInstructionType.ORDER_PAYMENT,
-            status: {
-              in: [
-                PaymentInstructionStatus.WAITING,
-                PaymentInstructionStatus.PARTIALLY_PAID,
-              ],
-            },
+            status: { in: [PaymentInstructionStatus.WAITING, PaymentInstructionStatus.PARTIALLY_PAID] },
           },
-          data: {
-            status: PaymentInstructionStatus.CANCELLED,
-          },
+          data: { status: PaymentInstructionStatus.CANCELLED },
         });
 
         for (const item of order.items) {
-          await inventoryService.releaseStockInTransaction(
-            tx,
-            item.variantId,
-            item.quantity,
-          );
+          await inventoryService.releaseStockInTransaction(tx, item.variantId, item.quantity);
+        }
+
+        return tx.order.findUniqueOrThrow({
+          where: { id: orderId },
+          include: {
+            account: {
+              select: {
+                id: true, personId: true, platform: true, email: true, phone: true,
+                status: true, createdAt: true, updatedAt: true, person: true,
+                memberProfile: true, franchiseProfile: true,
+              },
+            },
+            address: true,
+            items: { include: { variant: true } },
+            commissionTransactions: true,
+          },
+        });
+      });
+
+      await publishAccountNotification({
+        recipientType: actor,
+        recipientId: order.accountId,
+        type: "ORDER_CANCELLED",
+        title: "Đơn hàng đã bị hủy",
+        message: `Đơn hàng ${order.orderNumber} đã được hủy. Hàng đã được giải phóng khỏi tồn kho giữ chỗ.`,
+        targetUrl: actorHome,
+        metadata: { orderId: order.id.toString(), orderNumber: order.orderNumber },
+      });
+      await publishAdminNotifications({
+        type: "ORDER_CANCELLED",
+        title: "Đơn hàng đã bị hủy",
+        message: `Đơn hàng ${order.orderNumber} đã chuyển sang trạng thái hủy.`,
+        targetUrl: "/admin/orders",
+        metadata: { orderId: order.id.toString() },
+      });
+      return cancelledOrder;
+    }
+
+    if (newStatus === OrderStatus.DELIVERED) {
+      const deliveredResult = await prisma.$transaction(async (tx) => {
+        const transition = await tx.order.updateMany({
+          where: {
+            id: orderId,
+            status: OrderStatus.SHIPPING,
+            OR: [{ commissionReviewUntil: null }, { commissionReviewUntil: { lte: new Date() } }],
+          },
+          data,
+        });
+        if (transition.count !== 1) throw new Error("ORDER_STATUS_CHANGED_CONCURRENTLY");
+
+        for (const item of order.items) {
+          await inventoryService.deductReservedStockInTransaction(tx, item.variantId, item.quantity);
+        }
+        await inventoryIssueService.createForDeliveredOrder(tx, orderId);
+        const earnedPoints = await loyaltyService.awardForDeliveredOrder(tx, orderId);
+
+        if (data.commissionEligibleAt) {
+          const sourceType = order.platform === AccountPlatform.MEMBER
+            ? CommissionSourceType.MEMBER_ORDER
+            : CommissionSourceType.FRANCHISE_ORDER;
+          await commissionService.createCommissionInTransaction(tx, { orderId, sourceType }, true);
         }
 
         const deliveredOrder = await tx.order.findUniqueOrThrow({
@@ -726,42 +659,29 @@ export class OrderService {
           include: {
             account: {
               select: {
-                id: true,
-                personId: true,
-                platform: true,
-                email: true,
-                phone: true,
-                status: true,
-                createdAt: true,
-                updatedAt: true,
-                person: true,
-                memberProfile: true,
-                franchiseProfile: true,
+                id: true, personId: true, platform: true, email: true, phone: true,
+                status: true, createdAt: true, updatedAt: true, person: true,
+                memberProfile: true, franchiseProfile: true,
               },
             },
             address: true,
-            items: {
-              include: {
-                variant: true,
-              },
-            },
+            items: { include: { variant: true } },
             commissionTransactions: true,
           },
         });
         return { order: deliveredOrder, earnedPoints };
       });
 
-      const deliveredOrder = deliveredResult.order;
-      const actor = order.platform === AccountPlatform.FRANCHISE ? "FRANCHISE" : "MEMBER";
       await publishAccountNotification({
         recipientType: actor,
         recipientId: order.accountId,
         type: "ORDER_DELIVERED",
         title: "Đơn hàng đã giao thành công",
         message: `Đơn hàng ${order.orderNumber} đã được giao thành công.`,
-        targetUrl: actor === "FRANCHISE" ? "/franchise" : "/member",
+        targetUrl: actorHome,
         metadata: { orderId: order.id.toString(), orderNumber: order.orderNumber },
       });
+
       if (order.paymentMethod === PaymentMethod.COD) {
         await publishAccountNotification({
           recipientType: actor,
@@ -769,10 +689,11 @@ export class OrderService {
           type: "PAYMENT_COD_COLLECTED",
           title: "Đã ghi nhận thu tiền COD",
           message: `Khoản thanh toán COD của đơn ${order.orderNumber} đã được ghi nhận khi giao hàng thành công.`,
-          targetUrl: actor === "FRANCHISE" ? "/franchise" : "/member",
+          targetUrl: actorHome,
           metadata: { orderId: order.id.toString(), amount: String(order.totalAmount) },
         });
       }
+
       if (deliveredResult.earnedPoints > 0 && actor === "MEMBER") {
         await publishAccountNotification({
           recipientType: "MEMBER",
@@ -784,6 +705,7 @@ export class OrderService {
           metadata: { orderId: order.id.toString(), points: deliveredResult.earnedPoints },
         });
       }
+
       const newCommission = await prisma.commissionTransaction.findUnique({
         where: { orderId: order.id },
         select: { id: true, accountId: true, amount: true },
@@ -800,154 +722,44 @@ export class OrderService {
             type: "COMMISSION_CREATED",
             title: "Hoa hồng mới đang chờ xử lý",
             message: `Bạn có khoản hoa hồng ${newCommission.amount.toString()} VNĐ từ đơn hàng ${order.orderNumber}.`,
-            targetUrl: beneficiary.platform === "FRANCHISE" ? "/franchise/commission" : "/member",
+            targetUrl: beneficiary.platform === AccountPlatform.FRANCHISE ? "/franchise/commission" : "/member",
             metadata: { commissionId: newCommission.id.toString(), orderId: order.id.toString() },
           });
         }
       }
-      return deliveredOrder;
+      return deliveredResult.order;
     }
-
-    // =====================================================
-    // DELIVER ORDER + CONVERT RESERVED → SOLD
-    // =====================================================
-
-    if (newStatus === OrderStatus.DELIVERED) {
-      const deliveredResult = await prisma.$transaction(async (tx) => {
-        const transition = await tx.order.updateMany({
-          where: {
-            id: orderId,
-            status: OrderStatus.SHIPPING,
-            OR: [
-              { commissionReviewUntil: null },
-              { commissionReviewUntil: { lte: new Date() } },
-            ],
-          },
-          data,
-        });
-
-        if (transition.count !== 1) {
-          throw new Error("ORDER_STATUS_CHANGED_CONCURRENTLY");
-        }
-
-        for (const item of order.items) {
-          await inventoryService.deductReservedStockInTransaction(
-            tx,
-            item.variantId,
-            item.quantity,
-          );
-        }
-
-        await inventoryIssueService.createForDeliveredOrder(
-          tx,
-          orderId,
-        );
-
-        // Award member loyalty points only after a paid order is delivered.
-        const earnedPoints = await loyaltyService.awardForDeliveredOrder(tx, orderId);
-
-        // =====================================================
-        // AUTO CREATE COMMISSION
-        // =====================================================
-
-        if (data.commissionEligibleAt) {
-          const sourceType =
-            order.platform === AccountPlatform.MEMBER
-              ? CommissionSourceType.MEMBER_ORDER
-              : CommissionSourceType.FRANCHISE_ORDER;
-
-          await commissionService.createCommissionInTransaction(
-            tx,
-            {
-              orderId,
-              sourceType,
-            },
-            true,
-          );
-        }
-
-        return tx.order.findUniqueOrThrow({
-          where: { id: orderId },
-          include: {
-            account: {
-              select: {
-                id: true,
-                personId: true,
-                platform: true,
-                email: true,
-                phone: true,
-                status: true,
-                createdAt: true,
-                updatedAt: true,
-                person: true,
-                memberProfile: true,
-                franchiseProfile: true,
-              },
-            },
-            address: true,
-            items: {
-              include: {
-                variant: true,
-              },
-            },
-            commissionTransactions: true,
-          },
-        });
-      });
-    }
-
 
     const transition = await prisma.order.updateMany({
       where: {
         id: orderId,
         status: order.status,
-        OR: [
-          { commissionReviewUntil: null },
-          { commissionReviewUntil: { lte: new Date() } },
-        ],
+        OR: [{ commissionReviewUntil: null }, { commissionReviewUntil: { lte: new Date() } }],
       },
       data,
     });
-
-    if (transition.count !== 1) {
-      throw new Error("ORDER_COMMISSION_REVIEW_LOCKED");
-    }
+    if (transition.count !== 1) throw new Error("ORDER_COMMISSION_REVIEW_LOCKED");
 
     const updatedOrder = await prisma.order.findUniqueOrThrow({
       where: { id: orderId },
       include: {
         account: {
           select: {
-            id: true,
-            personId: true,
-            platform: true,
-            email: true,
-            phone: true,
-            status: true,
-            createdAt: true,
-            updatedAt: true,
-            person: true,
-            memberProfile: true,
-            franchiseProfile: true,
+            id: true, personId: true, platform: true, email: true, phone: true,
+            status: true, createdAt: true, updatedAt: true, person: true,
+            memberProfile: true, franchiseProfile: true,
           },
         },
         address: true,
-        items: {
-          include: {
-            variant: true,
-          },
-        },
+        items: { include: { variant: true } },
         commissionTransactions: true,
       },
     });
 
-    const actor = order.platform === AccountPlatform.FRANCHISE ? "FRANCHISE" : "MEMBER";
     const statusLabels: Record<string, string> = {
       CONFIRMED: "đã được xác nhận",
       PROCESSING: "đang được chuẩn bị",
       SHIPPING: "đang được giao",
-      DELIVERED: "đã giao thành công",
-      CANCELLED: "đã bị hủy",
     };
     await publishAccountNotification({
       recipientType: actor,
@@ -955,29 +767,9 @@ export class OrderService {
       type: `ORDER_${newStatus}`,
       title: `Cập nhật đơn hàng ${order.orderNumber}`,
       message: `Đơn hàng ${order.orderNumber} ${statusLabels[newStatus] ?? "đã được cập nhật"}.`,
-      targetUrl: actor === "FRANCHISE" ? "/franchise" : "/member",
+      targetUrl: actorHome,
       metadata: { orderId: order.id.toString(), orderNumber: order.orderNumber, status: newStatus },
     });
-    if (newStatus === OrderStatus.DELIVERED && order.paymentMethod === PaymentMethod.COD) {
-      await publishAccountNotification({
-        recipientType: actor,
-        recipientId: order.accountId,
-        type: "PAYMENT_COD_COLLECTED",
-        title: "Đã ghi nhận thu tiền COD",
-        message: `Khoản thanh toán COD của đơn ${order.orderNumber} đã được ghi nhận khi giao hàng thành công.`,
-        targetUrl: actor === "FRANCHISE" ? "/franchise" : "/member",
-        metadata: { orderId: order.id.toString(), amount: String(order.totalAmount) },
-      });
-    }
-    if (newStatus === OrderStatus.CANCELLED) {
-      await publishAdminNotifications({
-        type: "ORDER_CANCELLED",
-        title: "Đơn hàng đã bị hủy",
-        message: `Đơn hàng ${order.orderNumber} đã chuyển sang trạng thái hủy.`,
-        targetUrl: "/admin/orders",
-        metadata: { orderId: order.id.toString() },
-      });
-    }
     return updatedOrder;
   }
 
