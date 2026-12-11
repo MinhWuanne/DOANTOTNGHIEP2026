@@ -584,7 +584,7 @@
 .member-checkout-countdown {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 6px;
   margin: 18px 0 22px;
   padding: 0;
@@ -595,6 +595,7 @@
 }
 .member-checkout-countdown > span {
   color: #737a74;
+  text-align: center;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .09em;
@@ -611,7 +612,7 @@
   font: 700 34px/1.15 ui-monospace, SFMono-Regular, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: .02em;
-  text-align: left;
+  text-align: center;
 }
 .member-checkout-countdown > small {
   display: none;
