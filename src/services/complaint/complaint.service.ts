@@ -19,6 +19,7 @@ import { paymentInstructionService } from "../payment/payment-instruction.servic
 import { commissionService } from "../commission/commission.service.js";
 import { demoClockService } from "../demo-clock/demo-clock.service.js";
 import { withdrawalService } from "../wallet/withdrawal.service.js";
+import { publishNotification, publishAccountNotification } from "../notification/notification-publisher.service.js";
 
 import {
     complaintAttachmentService,
@@ -345,7 +346,7 @@ export class ComplaintService {
             now.getTime() + RESPONSE_SLA_HOURS * 60 * 60 * 1000,
         );
 
-        return prisma.$transaction(async (tx) => {
+        const createdComplaint = await prisma.$transaction(async (tx) => {
             const account = await tx.userAccount.findUnique({
                 where: { id: accountId },
                 select: {
@@ -481,6 +482,32 @@ export class ComplaintService {
 
             return complaint;
         });
+
+        await publishAccountNotification({
+            recipientType: input.platform,
+            recipientId: accountId,
+            type: "COMPLAINT_CREATED",
+            title: "Đã tiếp nhận yêu cầu hỗ trợ",
+            message: `Yêu cầu ${createdComplaint.ticketCode} đã được tạo và chuyển đến bộ phận hỗ trợ.`,
+            targetUrl: input.platform === AccountPlatform.FRANCHISE ? "/franchise" : "/member",
+            metadata: { complaintId: createdComplaint.id.toString(), ticketCode: createdComplaint.ticketCode },
+        });
+        const assignment = await prisma.complaintAssignment.findFirst({
+            where: { complaintId: createdComplaint.id },
+            select: { adminId: true },
+        });
+        if (assignment) {
+            await publishNotification({
+                recipientType: "ADMIN",
+                recipientId: assignment.adminId,
+                type: "COMPLAINT_NEW",
+                title: "Khiếu nại mới được phân công",
+                message: `Yêu cầu ${createdComplaint.ticketCode}: ${createdComplaint.subject}`,
+                targetUrl: "/admin/member-support",
+                metadata: { complaintId: createdComplaint.id.toString() },
+            });
+        }
+        return createdComplaint;
     }
 
     async listOwn(
