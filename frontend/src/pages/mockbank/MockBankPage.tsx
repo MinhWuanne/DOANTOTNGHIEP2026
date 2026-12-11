@@ -170,25 +170,7 @@ export default function MockBankPage() {
     setTransactions([]);
   }
 
-  if (!isAuthenticated) {
-    return (
-      <main className="mockbank-login-shell">
-        <section className="mockbank-login-card">
-          <div className="mockbank-brand-mark">MB</div>
-          <p className="mockbank-eyebrow">INDEPENDENT SIMULATION ENVIRONMENT</p>
-          <h1>MockBank 2.0</h1>
-          <p className="mockbank-login-description">Cổng vận hành riêng của ngân hàng mô phỏng. Phiên đăng nhập này độc lập với tài khoản Admin thương mại điện tử.</p>
-          <form onSubmit={handleLogin}>
-            <label>Tên đăng nhập<input value={loginUsername} onChange={(event) => setLoginUsername(event.target.value)} autoComplete="username" required disabled={loginLoading} /></label>
-            <label>Mật khẩu<input type="password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} autoComplete="current-password" required disabled={loginLoading} /></label>
-            {loginError && <p className="mockbank-login-error" role="alert">{loginError}</p>}
-            <button className="mockbank-button mockbank-button-primary" type="submit" disabled={loginLoading}>{loginLoading ? "ĐANG XÁC THỰC..." : "ĐĂNG NHẬP MOCKBANK"}</button>
-          </form>
-          <span className="mockbank-login-footnote">Chỉ phục vụ kiểm thử thanh toán · Không kết nối ngân hàng thật</span>
-        </section>
-      </main>
-    );
-  }
+
 
   const activeAccounts = useMemo(
     () => accounts.filter((account) => account.status === "ACTIVE"),
@@ -337,6 +319,26 @@ export default function MockBankPage() {
     }
   }
 
+  if (!isAuthenticated) {
+    return (
+      <main className="mockbank-login-shell">
+        <section className="mockbank-login-card">
+          <div className="mockbank-brand-mark">MB</div>
+          <p className="mockbank-eyebrow">INDEPENDENT SIMULATION ENVIRONMENT</p>
+          <h1>MockBank 2.0</h1>
+          <p className="mockbank-login-description">Cổng vận hành riêng của ngân hàng mô phỏng. Phiên đăng nhập này độc lập với tài khoản Admin thương mại điện tử.</p>
+          <form onSubmit={handleLogin}>
+            <label>Tên đăng nhập<input value={loginUsername} onChange={(event) => setLoginUsername(event.target.value)} autoComplete="username" required disabled={loginLoading} /></label>
+            <label>Mật khẩu<input type="password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} autoComplete="current-password" required disabled={loginLoading} /></label>
+            {loginError && <p className="mockbank-login-error" role="alert">{loginError}</p>}
+            <button className="mockbank-button mockbank-button-primary" type="submit" disabled={loginLoading}>{loginLoading ? "ĐANG XÁC THỰC..." : "ĐĂNG NHẬP MOCKBANK"}</button>
+          </form>
+          <span className="mockbank-login-footnote">Chỉ phục vụ kiểm thử thanh toán · Không kết nối ngân hàng thật</span>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <div className="mockbank-page">
       <header className="mockbank-header">
@@ -346,18 +348,21 @@ export default function MockBankPage() {
             <p className="mockbank-eyebrow">ENVIRONMENT / SIMULATION</p>
             <h1>MockBank 2.0</h1>
             <p className="mockbank-subtitle">
-              Bảng điều khiển ngân hàng giả lập dành cho quản trị viên IconDenim
+              Hệ thống ngân hàng mô phỏng độc lập · Chủ động xử lý giao dịch và đối soát
             </p>
           </div>
         </div>
-        <button
-          className="mockbank-button mockbank-button-secondary"
-          type="button"
-          onClick={() => void loadData(selectedAccountId || undefined)}
-          disabled={loading || submitting}
-        >
-          ↻ Làm mới dữ liệu
-        </button>
+        <div className="mockbank-header-actions">
+          <button className="mockbank-button mockbank-button-secondary" type="button" onClick={handleLogout}>Đăng xuất MockBank</button>
+          <button
+            className="mockbank-button mockbank-button-secondary"
+            type="button"
+            onClick={() => void loadData(selectedAccountId || undefined)}
+            disabled={loading || submitting}
+          >
+            ↻ Làm mới dữ liệu
+          </button>
+        </div>
       </header>
 
       <div className="mockbank-warning">
