@@ -347,8 +347,15 @@ export default function MockBankPage() {
       setTransferAmount(String(Math.max(0, Number(instruction.expectedAmount) - Number(instruction.receivedAmount))));
       setTransferDescription(instruction.transferContent);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Không thể đọc QR.";
-      setScanError(message);
+      const code = error instanceof Error ? error.message : "UNKNOWN_ERROR";
+      const messages: Record<string, string> = {
+        PAYMENT_INSTRUCTION_NOT_FOUND: "Không tìm thấy lệnh thanh toán tương ứng với QR.",
+        PAYMENT_INSTRUCTION_NOT_ACTIVE: "Lệnh thanh toán đã được xử lý hoặc không còn hiệu lực.",
+        PAYMENT_INSTRUCTION_EXPIRED: "QR đã hết hạn. Thành viên cần tạo lại hướng dẫn thanh toán.",
+        ORDER_NOT_PAYABLE: "Đơn hàng không còn đủ điều kiện thanh toán.",
+        BANK_ACCOUNT_NOT_ACTIVE: "Tài khoản nhận tiền MockBank hiện không hoạt động.",
+      };
+      setScanError(messages[code] ?? code);
     } finally {
       bitmap?.close();
       setScanLoading(false);
