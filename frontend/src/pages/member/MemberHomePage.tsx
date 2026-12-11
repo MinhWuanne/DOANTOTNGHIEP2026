@@ -676,6 +676,16 @@ function MemberHomePage() {
                 </button>
               ))}
 
+              <button
+                type="button"
+                className="member-menu-item"
+                onClick={() => navigate("/member/notifications")}
+              >
+                <span className="member-menu-icon" aria-hidden="true">♧</span>
+                <span>Notification Center</span>
+                <span className="member-menu-arrow" aria-hidden="true">›</span>
+              </button>
+
               <div className="member-menu-separator" />
 
               <button
