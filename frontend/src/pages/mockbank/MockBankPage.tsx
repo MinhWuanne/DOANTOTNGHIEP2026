@@ -272,9 +272,9 @@ export default function MockBankPage() {
           <div className="mockbank-brand-mark">MB</div>
           <div>
             <p className="mockbank-eyebrow">ENVIRONMENT / SIMULATION</p>
-            <h1>MockBank</h1>
+            <h1>MockBank 2.0</h1>
             <p className="mockbank-subtitle">
-              Ngân hàng mô phỏng phục vụ kiểm thử thanh toán IconDenim
+              Bảng điều khiển ngân hàng giả lập dành cho quản trị viên IconDenim
             </p>
           </div>
         </div>
@@ -666,9 +666,13 @@ export default function MockBankPage() {
                       <td className="mockbank-amount">{formatMoney(transaction.amount)}</td>
                       <td>{transaction.description || "—"}</td>
                       <td>
-                        <span className={`mockbank-reconciliation-pill ${transaction.paymentInstructionId ? "is-matched" : "is-pending"}`}>
-                          {transaction.paymentInstructionId ? `Đã ghép #${transaction.paymentInstructionId}` : "Chưa ghép"}
-                        </span>
+                        {transaction.type !== "TRANSFER" ? (
+                          <span className="mockbank-reconciliation-pill is-neutral">Không áp dụng</span>
+                        ) : (
+                          <span className={`mockbank-reconciliation-pill ${transaction.paymentInstructionId ? "is-matched" : "is-pending"}`}>
+                            {transaction.paymentInstructionId ? `Đã đối soát #${transaction.paymentInstructionId}` : "Chưa đối soát"}
+                          </span>
+                        )}
                       </td>
                       <td>{formatDate(transaction.createdAt)}</td>
                     </tr>
