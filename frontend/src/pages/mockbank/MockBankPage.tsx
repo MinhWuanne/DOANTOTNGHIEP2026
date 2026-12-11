@@ -155,6 +155,33 @@ export default function MockBankPage() {
     if (isAuthenticated) void loadData();
   }, [isAuthenticated, loadData]);
 
+  // Listen at window level: pasted images are received even when the dropzone
+  // itself does not own focus. Only active on the QR scanner tab.
+  useEffect(() => {
+    if (!isAuthenticated || activeTab !== "scan") return;
+    const onPaste = (event: ClipboardEvent) => {
+      const clipboardItems = Array.from(event.clipboardData?.items ?? []);
+      const image = clipboardItems
+        .find((item) => item.type.startsWith("image/"))
+        ?.getAsFile() ?? event.clipboardData?.files?.[0] ?? null;
+
+      if (image && image.type.startsWith("image/")) {
+        event.preventDefault();
+        void handleQrImage(image);
+        return;
+      }
+
+      const pastedText = event.clipboardData?.getData("text/plain")?.trim();
+      if (pastedText?.startsWith("DENIM-MOCKBANK:PAYMENT:")) {
+        event.preventDefault();
+        void handleQrText(pastedText);
+      }
+    };
+
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [isAuthenticated, activeTab]);
+
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoginLoading(true);
@@ -366,53 +393,64 @@ export default function MockBankPage() {
     }
   }
 
+  async function resolveQrPayload(raw: string) {
+    const match = raw.trim().match(/^DENIM-MOCKBANK:PAYMENT:([1-9]\\d*)$/i);
+    if (!match) throw new Error("QR không đúng định dạng QR thanh toán nội bộ MockBank.");
+    const instruction = await getMockBankPaymentInstruction(match[1]);
+    const defaultSource = activeAccounts.find(account => account.ownerType === "USER" && account.id !== instruction.destination.id);
+    if (!defaultSource) throw new Error("Cần có một tài khoản USER đang hoạt động để chuyển tiền.");
+    if (!activeAccounts.some(account => account.id === instruction.destination.id)) {
+      throw new Error("Tài khoản nhận trong QR không nằm trong danh sách tài khoản MockBank đang hoạt động.");
+    }
+    setScannedInstruction(instruction);
+    setFromAccountId(defaultSource.id);
+    setToAccountId(instruction.destination.id);
+    setTransferAmount(String(Math.max(0, Number(instruction.expectedAmount) - Number(instruction.receivedAmount))));
+    setTransferDescription(instruction.transferContent);
+  }
+
+  function showQrScanError(error: unknown) {
+    const code = error instanceof Error ? error.message : "UNKNOWN_ERROR";
+    const messages: Record<string, string> = {
+      PAYMENT_INSTRUCTION_NOT_FOUND: "Không tìm thấy lệnh thanh toán tương ứng với QR.",
+      PAYMENT_INSTRUCTION_NOT_ACTIVE: "Lệnh thanh toán đã được xử lý hoặc không còn hiệu lực.",
+      PAYMENT_INSTRUCTION_EXPIRED: "QR đã hết hạn. Thành viên cần tạo lại hướng dẫn thanh toán.",
+      ORDER_NOT_PAYABLE: "Đơn hàng không còn đủ điều kiện thanh toán.",
+      BANK_ACCOUNT_NOT_ACTIVE: "Tài khoản nhận tiền MockBank hiện không hoạt động.",
+    };
+    const isDecodeFailure = /notfoundexception|checksum|format|decode|no multi format readers/i.test(code);
+    setScanError(
+      messages[code] ??
+      (isDecodeFailure
+        ? "Không đọc được mã QR trong ảnh. Hãy dùng ảnh QR rõ nét, không bị cắt hoặc mờ."
+        : code),
+    );
+  }
+
   async function handleQrImage(file: File) {
     setScanError("");
     setScannedInstruction(null);
     setScanLoading(true);
     try {
       const raw = await decodeQrImage(file);
-      const match = raw.match(/^DENIM-MOCKBANK:PAYMENT:([1-9]\d*)$/i);
-      if (!match) throw new Error("QR không đúng định dạng QR thanh toán nội bộ MockBank.");
-      const instruction = await getMockBankPaymentInstruction(match[1]);
-      const defaultSource = activeAccounts.find(account => account.ownerType === "USER" && account.id !== instruction.destination.id);
-      if (!defaultSource) throw new Error("Cần có một tài khoản USER đang hoạt động để chuyển tiền.");
-      if (!activeAccounts.some(account => account.id === instruction.destination.id)) {
-        throw new Error("Tài khoản nhận trong QR không nằm trong danh sách tài khoản MockBank đang hoạt động.");
-      }
-      setScannedInstruction(instruction);
-      setFromAccountId(defaultSource.id);
-      setToAccountId(instruction.destination.id);
-      setTransferAmount(String(Math.max(0, Number(instruction.expectedAmount) - Number(instruction.receivedAmount))));
-      setTransferDescription(instruction.transferContent);
+      await resolveQrPayload(raw);
     } catch (error) {
-      const code = error instanceof Error ? error.message : "UNKNOWN_ERROR";
-      const messages: Record<string, string> = {
-        PAYMENT_INSTRUCTION_NOT_FOUND: "Không tìm thấy lệnh thanh toán tương ứng với QR.",
-        PAYMENT_INSTRUCTION_NOT_ACTIVE: "Lệnh thanh toán đã được xử lý hoặc không còn hiệu lực.",
-        PAYMENT_INSTRUCTION_EXPIRED: "QR đã hết hạn. Thành viên cần tạo lại hướng dẫn thanh toán.",
-        ORDER_NOT_PAYABLE: "Đơn hàng không còn đủ điều kiện thanh toán.",
-        BANK_ACCOUNT_NOT_ACTIVE: "Tài khoản nhận tiền MockBank hiện không hoạt động.",
-      };
-      const isDecodeFailure =
-        /notfoundexception|checksum|format|decode|no multi format readers/i.test(code);
-      setScanError(
-        messages[code] ??
-        (isDecodeFailure
-          ? "Không đọc được mã QR trong ảnh. Hãy dùng ảnh QR rõ nét, không bị cắt hoặc mờ."
-          : code),
-      );
+      showQrScanError(error);
     } finally {
       setScanLoading(false);
     }
   }
 
-  function handleQrPaste(event: React.ClipboardEvent<HTMLDivElement>) {
-    const image = Array.from(event.clipboardData.items)
-      .find(item => item.type.startsWith("image/"))?.getAsFile();
-    if (image) {
-      event.preventDefault();
-      void handleQrImage(image);
+  async function handleQrText(raw: string) {
+    setScanError("");
+    setScannedInstruction(null);
+    setScanLoading(true);
+    try {
+      await resolveQrPayload(raw);
+    } catch (error) {
+      showQrScanError(error);
+    } finally {
+      setScanLoading(false);
     }
   }
 
@@ -823,7 +861,7 @@ export default function MockBankPage() {
             }}
           >
             <strong>Dán ảnh QR tại đây</strong>
-            <span>Nhấn vào khu vực này rồi dùng Ctrl + V, hoặc kéo thả ảnh QR.</span>
+            <span>Bạn có thể nhấn Ctrl + V ở bất kỳ đâu trong trang này, hoặc kéo thả ảnh QR vào đây.</span>
             <label className="mockbank-button mockbank-button-secondary mockbank-qr-upload">
               Chọn ảnh từ thiết bị
               <input type="file" accept="image/*" onChange={event => {
