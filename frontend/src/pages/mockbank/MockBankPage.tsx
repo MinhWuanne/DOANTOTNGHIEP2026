@@ -381,7 +381,7 @@ export default function MockBankPage() {
         <section className="mockbank-login-card">
           <div className="mockbank-brand-mark">MB</div>
           <p className="mockbank-eyebrow">INDEPENDENT SIMULATION ENVIRONMENT</p>
-          <h1>MockBank 2.0</h1>
+          <h1>MockBank 3.0</h1>
           <p className="mockbank-login-description">Cổng vận hành riêng của ngân hàng mô phỏng. Phiên đăng nhập này độc lập với tài khoản Admin thương mại điện tử.</p>
           <form onSubmit={handleLogin}>
             <label>Tên đăng nhập<input value={loginUsername} onChange={(event) => setLoginUsername(event.target.value)} autoComplete="username" required disabled={loginLoading} /></label>
@@ -402,7 +402,7 @@ export default function MockBankPage() {
           <div className="mockbank-brand-mark">MB</div>
           <div>
             <p className="mockbank-eyebrow">ENVIRONMENT / SIMULATION</p>
-            <h1>MockBank 2.0</h1>
+            <h1>MockBank 3.0</h1>
             <p className="mockbank-subtitle">
               Hệ thống ngân hàng mô phỏng độc lập · Chủ động xử lý giao dịch và đối soát
             </p>
