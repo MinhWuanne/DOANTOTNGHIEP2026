@@ -9,6 +9,7 @@ import "./AdminPaymentsPage.css";
 import {
   getPendingAdminBankTransactions,
   processAdminBankTransaction,
+  reconcileAdminBankTransaction,
   updateAdminPaymentStatus,
   type AdminBankTransaction,
 } from "../../../services/api/admin-payment.api";
@@ -101,6 +102,10 @@ function AdminPaymentsPage() {
   const [bankTransactionsError, setBankTransactionsError] = useState("");
   const [processingBankTransactionId, setProcessingBankTransactionId] =
     useState<string | null>(null);
+  const [selectedInstructionByTransaction, setSelectedInstructionByTransaction] =
+    useState<Record<string, string>>({});
+  const [reconciliationNoteByTransaction, setReconciliationNoteByTransaction] =
+    useState<Record<string, string>>({});
 
   const [searchTerm, setSearchTerm] = useState("");
   const [paymentStatusFilter, setPaymentStatusFilter] = useState<
@@ -323,6 +328,82 @@ function AdminPaymentsPage() {
     }
   }
 
+
+  async function handleManualReconciliation(
+    transaction: AdminBankTransaction,
+  ) {
+    const candidateId =
+      selectedInstructionByTransaction[transaction.id] ||
+      transaction.candidateInstructions.find((candidate) => candidate.canManualMatch)?.id ||
+      "";
+    const note = reconciliationNoteByTransaction[transaction.id]?.trim() ?? "";
+
+    if (!candidateId) {
+      setBankTransactionsError("Chưa chọn được hướng dẫn thanh toán đủ điều kiện.");
+      return;
+    }
+    if (note.length < 8) {
+      setBankTransactionsError("Vui lòng nhập lý do đối soát thủ công (ít nhất 8 ký tự).");
+      return;
+    }
+
+    const candidate = transaction.candidateInstructions.find(
+      (item) => item.id === candidateId,
+    );
+    if (!candidate?.canManualMatch) {
+      setBankTransactionsError("Hướng dẫn thanh toán này không đủ điều kiện ghép thủ công.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Ghép giao dịch #${transaction.id} với ${candidate.orderNumber || "yêu cầu nạp ví"}?\\nSố tiền: ${formatMoney(transaction.amount)}\\nLý do: ${note}`,
+    );
+    if (!confirmed) return;
+
+    const accessToken = getAccessToken("ADMIN");
+    if (!accessToken) {
+      setBankTransactionsError("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
+      return;
+    }
+
+    setProcessingBankTransactionId(transaction.id);
+    setBankTransactionsError("");
+    try {
+      await reconcileAdminBankTransaction(accessToken, transaction.id, {
+        paymentInstructionId: candidateId,
+        note,
+      });
+      setSelectedInstructionByTransaction((current) => {
+        const next = { ...current };
+        delete next[transaction.id];
+        return next;
+      });
+      setReconciliationNoteByTransaction((current) => {
+        const next = { ...current };
+        delete next[transaction.id];
+        return next;
+      });
+      await Promise.all([loadBankTransactions(), loadOrders()]);
+    } catch (err) {
+      setBankTransactionsError(
+        err instanceof Error ? err.message : "Không thể ghép giao dịch thủ công.",
+      );
+    } finally {
+      setProcessingBankTransactionId(null);
+    }
+  }
+
+  function getReconciliationStatusLabel(status: AdminBankTransaction["reconciliationStatus"]) {
+    const labels = {
+      READY: "Có thể đối soát",
+      REFERENCE_MISMATCH: "Sai nội dung",
+      AMOUNT_MISMATCH: "Sai số tiền",
+      EXPIRED_INSTRUCTION: "Ngoài thời hạn",
+      UNMATCHED: "Chưa tìm thấy",
+    };
+    return labels[status];
+  }
+
   function renderActions(order: AdminOrderListItem) {
     const isProcessing = processingOrderId === order.id;
 
@@ -543,6 +624,8 @@ function AdminPaymentsPage() {
                   <th>Tài khoản nhận</th>
                   <th>Số tiền</th>
                   <th>Nội dung chuyển khoản</th>
+                  <th>Đánh giá đối soát</th>
+                  <th>Hướng dẫn thanh toán</th>
                   <th>Thời gian</th>
                   <th>Thao tác</th>
                 </tr>
@@ -580,25 +663,107 @@ function AdminPaymentsPage() {
                       </td>
 
                       <td>
+                        <span className={`admin-reconciliation-status status-${transaction.reconciliationStatus.toLowerCase()}`}>
+                          {getReconciliationStatusLabel(transaction.reconciliationStatus)}
+                        </span>
+                        <small className="admin-reconciliation-hint">
+                          {transaction.reconciliationStatus === "REFERENCE_MISMATCH"
+                            ? "Số tiền và người nhận khớp; cần Admin xác nhận nội dung."
+                            : transaction.reconciliationStatus === "AMOUNT_MISMATCH"
+                              ? "Mã tham chiếu khớp nhưng số tiền không khớp."
+                              : transaction.reconciliationStatus === "EXPIRED_INSTRUCTION"
+                                ? "Hướng dẫn đã hết hạn hoặc giao dịch đến trễ."
+                                : transaction.reconciliationStatus === "UNMATCHED"
+                                  ? "Không tìm thấy hướng dẫn phù hợp."
+                                  : "Đã tìm thấy hướng dẫn chính xác."}
+                        </small>
+                      </td>
+
+                      <td className="admin-reconciliation-match-cell">
+                        {transaction.candidateInstructions.length > 0 ? (
+                          <>
+                            <select
+                              value={
+                                selectedInstructionByTransaction[transaction.id] ??
+                                transaction.candidateInstructions.find((candidate) => candidate.canManualMatch)?.id ??
+                                ""
+                              }
+                              onChange={(event) =>
+                                setSelectedInstructionByTransaction((current) => ({
+                                  ...current,
+                                  [transaction.id]: event.target.value,
+                                }))
+                              }
+                              aria-label={`Chọn hướng dẫn thanh toán cho giao dịch ${transaction.id}`}
+                            >
+                              <option value="">Chọn hướng dẫn</option>
+                              {transaction.candidateInstructions.map((candidate) => (
+                                <option
+                                  key={candidate.id}
+                                  value={candidate.id}
+                                  disabled={!candidate.canManualMatch}
+                                >
+                                  {candidate.orderNumber || "Nạp ví"} · {candidate.customerName} · {formatMoney(candidate.expectedAmount)} · {candidate.transferContent}
+                                  {!candidate.canManualMatch ? " (Không đủ điều kiện)" : ""}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="text"
+                              value={reconciliationNoteByTransaction[transaction.id] ?? ""}
+                              onChange={(event) =>
+                                setReconciliationNoteByTransaction((current) => ({
+                                  ...current,
+                                  [transaction.id]: event.target.value,
+                                }))
+                              }
+                              maxLength={500}
+                              placeholder="Lý do ghép thủ công (ít nhất 8 ký tự)"
+                              aria-label="Lý do ghép thủ công"
+                            />
+                          </>
+                        ) : (
+                          <span className="admin-reconciliation-hint">
+                            Chưa có hướng dẫn gợi ý.
+                          </span>
+                        )}
+                      </td>
+
+                      <td>
                         <span className="admin-payment-date">
                           {formatDate(transaction.createdAt)}
                         </span>
                       </td>
 
                       <td>
-                        <button
-                          type="button"
-                          className="admin-payment-button admin-payment-button-success"
-                          disabled={
-                            processingBankTransactionId !== null ||
-                            bankTransactionsLoading
-                          }
-                          onClick={() =>
-                            void handleProcessBankTransaction(transaction)
-                          }
-                        >
-                          {isProcessing ? "Đang xử lý..." : "Đối soát"}
-                        </button>
+                        {transaction.reconciliationStatus === "READY" ? (
+                          <button
+                            type="button"
+                            className="admin-payment-button admin-payment-button-success"
+                            disabled={processingBankTransactionId !== null || bankTransactionsLoading}
+                            onClick={() => void handleProcessBankTransaction(transaction)}
+                          >
+                            {isProcessing ? "Đang xử lý..." : "Đối soát"}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="admin-payment-button admin-payment-button-success"
+                            disabled={
+                              processingBankTransactionId !== null ||
+                              bankTransactionsLoading ||
+                              !transaction.candidateInstructions.some((candidate) =>
+                                candidate.id === (selectedInstructionByTransaction[transaction.id] ??
+                                  transaction.candidateInstructions.find((item) => item.canManualMatch)?.id) &&
+                                candidate.canManualMatch
+                              ) ||
+                              (reconciliationNoteByTransaction[transaction.id]?.trim().length ?? 0) < 8
+                            }
+                            onClick={() => void handleManualReconciliation(transaction)}
+                          >
+                            {isProcessing ? "Đang xử lý..." : "Ghép thủ công"}
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
