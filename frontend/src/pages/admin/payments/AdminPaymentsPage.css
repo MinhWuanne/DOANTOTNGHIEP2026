@@ -1055,3 +1055,9 @@
   outline: 2px solid rgba(35, 95, 170, .16);
   border-color: #7296c4;
 }
+
+.admin-reconciliation-status.status-recipient_mismatch,
+.admin-reconciliation-status.status-duplicate {
+  background: #fff0ed;
+  color: #b33b2d;
+}
