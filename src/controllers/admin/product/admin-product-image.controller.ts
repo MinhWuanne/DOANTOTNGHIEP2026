@@ -151,12 +151,10 @@ export class AdminProductImageController {
       });
 
       const safeProductSlug = product.slug
-        .normalize("NFKD")
-        .replace(/[\\u0300-\\u036f]/g, "")
-        .replace(/[^a-zA-Z0-9-]+/g, "-")
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
         .replace(/-+/g, "-")
-        .replace(/^-|-$/g, "")
-        .toLowerCase();
+        .replace(/^-|-$/g, "");
 
       const filename = `${safeProductSlug}-${Date.now()}-${randomUUID()}${extension}`;
 
