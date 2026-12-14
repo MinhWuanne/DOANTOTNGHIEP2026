@@ -17,6 +17,11 @@ const uploadDirectory = path.resolve(
   "products",
 );
 
+const backupUploadDirectory = path.resolve(
+  uploadDirectory,
+  "sao-luu",
+);
+
 const allowedMimeTypes = new Set([
   "image/jpeg",
   "image/png",
@@ -109,6 +114,9 @@ export class AdminProductImageController {
 
     try {
       const productId = parseAdminId(request.params.id);
+      const product = await adminProductImageService.getProductImageStorageInfo(
+        productId,
+      );
       const file = await request.file();
 
       if (!file) {
@@ -138,14 +146,22 @@ export class AdminProductImageController {
         });
       }
 
-      await mkdir(uploadDirectory, {
+      await mkdir(backupUploadDirectory, {
         recursive: true,
       });
 
-      const filename = `${randomUUID()}${extension}`;
+      const safeProductSlug = product.slug
+        .normalize("NFKD")
+        .replace(/[\\u0300-\\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9-]+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "")
+        .toLowerCase();
+
+      const filename = `${safeProductSlug}-${Date.now()}-${randomUUID()}${extension}`;
 
       savedFilePath = path.join(
-        uploadDirectory,
+        backupUploadDirectory,
         filename,
       );
 
@@ -160,7 +176,7 @@ export class AdminProductImageController {
       const image =
         await adminProductImageService.createImage(
           productId,
-          `/uploads/products/${filename}`,
+          `/uploads/products/sao-luu/${filename}`,
         );
 
       return reply.status(201).send({
@@ -311,10 +327,17 @@ export class AdminProductImageController {
         imageId,
       );
 
-      const filename = path.basename(image.url.split("#")[0]);
+      const imagePath = image.url.split("#")[0];
+      const filename = path.basename(imagePath);
+      const isBackupImage = imagePath.startsWith(
+        "/uploads/products/sao-luu/",
+      );
 
       await unlink(
-        path.join(uploadDirectory, filename),
+        path.join(
+          isBackupImage ? backupUploadDirectory : uploadDirectory,
+          filename,
+        ),
       ).catch(() => {});
 
       return reply.send({
