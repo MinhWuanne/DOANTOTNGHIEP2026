@@ -1,4 +1,3 @@
-
 import { prisma } from "../../../lib/prisma.js";
 
 export class AdminProductImageService {
@@ -19,6 +18,19 @@ export class AdminProductImageService {
         { id: "asc" },
       ],
     });
+  }
+
+  async getProductSlug(productId: bigint) {
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { slug: true },
+    });
+
+    if (!product) {
+      throw new Error("PRODUCT_NOT_FOUND");
+    }
+
+    return product.slug;
   }
 
   async createImage(
