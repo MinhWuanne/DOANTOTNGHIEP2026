@@ -1,20 +1,24 @@
-
 import type {
   FastifyReply,
   FastifyRequest,
 } from "fastify";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, unlink } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { adminProductImageService } from "../../../services/admin/product/admin-product-image.service.js";
 import { parseAdminId } from "../../../utils/admin/parse-admin-id.js";
 
-const uploadDirectory = path.resolve(
+const uploadsDirectory = path.resolve(
   process.cwd(),
   "uploads",
+);
+
+const backupUploadDirectory = path.resolve(
+  uploadsDirectory,
   "products",
+  "sao-luu",
 );
 
 const allowedMimeTypes = new Set([
@@ -57,6 +61,32 @@ function getImageExtension(
   }
 
   return null;
+}
+
+/**
+ * Resolve only image files under uploads/products.
+ * Handles legacy /uploads/products/<file> URLs and new
+ * /uploads/products/sao-luu/<file> URLs, including color fragments.
+ */
+function resolveProductImagePath(imageUrl: string) {
+  const pathname = imageUrl.split("#", 1)[0].split("?", 1)[0];
+
+  if (!pathname.startsWith("/uploads/products/")) {
+    return null;
+  }
+
+  const relativePath = pathname.slice("/uploads/".length);
+  const absolutePath = path.resolve(
+    uploadsDirectory,
+    relativePath,
+  );
+  const uploadsPrefix = uploadsDirectory + path.sep;
+
+  if (!absolutePath.startsWith(uploadsPrefix)) {
+    return null;
+  }
+
+  return absolutePath;
 }
 
 export class AdminProductImageController {
@@ -138,19 +168,23 @@ export class AdminProductImageController {
         });
       }
 
-      await mkdir(uploadDirectory, {
+      // The filename is based on the product's database slug,
+      // not on the untrusted filename supplied by the client.
+      const productSlug =
+        await adminProductImageService.getProductSlug(
+          productId,
+        );
+
+      await mkdir(backupUploadDirectory, {
         recursive: true,
       });
 
-      const filename = `${randomUUID()}${extension}`;
+      // Keep each image unique, even when one product has multiple images.
+      const filename = `${productSlug}-${randomUUID()}${extension}`;
 
       savedFilePath = path.join(
-        uploadDirectory,
+        backupUploadDirectory,
         filename,
-      );
-
-      const { writeFile } = await import(
-        "node:fs/promises"
       );
 
       await writeFile(savedFilePath, buffer, {
@@ -160,7 +194,7 @@ export class AdminProductImageController {
       const image =
         await adminProductImageService.createImage(
           productId,
-          `/uploads/products/${filename}`,
+          `/uploads/products/sao-luu/${filename}`,
         );
 
       return reply.status(201).send({
@@ -311,11 +345,11 @@ export class AdminProductImageController {
         imageId,
       );
 
-      const filename = path.basename(image.url.split("#")[0]);
+      const imagePath = resolveProductImagePath(image.url);
 
-      await unlink(
-        path.join(uploadDirectory, filename),
-      ).catch(() => {});
+      if (imagePath) {
+        await unlink(imagePath).catch(() => {});
+      }
 
       return reply.send({
         success: true,
