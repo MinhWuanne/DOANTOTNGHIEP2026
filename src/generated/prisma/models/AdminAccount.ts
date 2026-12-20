@@ -66,6 +66,7 @@ export type AdminAccountCountAggregateOutputType = {
   email: number
   passwordHash: number
   role: number
+  permissions: number
   status: number
   createdById: number
   createdAt: number
@@ -114,6 +115,7 @@ export type AdminAccountCountAggregateInputType = {
   email?: true
   passwordHash?: true
   role?: true
+  permissions?: true
   status?: true
   createdById?: true
   createdAt?: true
@@ -213,6 +215,7 @@ export type AdminAccountGroupByOutputType = {
   email: string
   passwordHash: string
   role: $Enums.AdminRole
+  permissions: runtime.JsonValue | null
   status: $Enums.AdminStatus
   createdById: bigint | null
   createdAt: Date
@@ -248,6 +251,7 @@ export type AdminAccountWhereInput = {
   email?: Prisma.StringFilter<"AdminAccount"> | string
   passwordHash?: Prisma.StringFilter<"AdminAccount"> | string
   role?: Prisma.EnumAdminRoleFilter<"AdminAccount"> | $Enums.AdminRole
+  permissions?: Prisma.JsonNullableFilter<"AdminAccount">
   status?: Prisma.EnumAdminStatusFilter<"AdminAccount"> | $Enums.AdminStatus
   createdById?: Prisma.BigIntNullableFilter<"AdminAccount"> | bigint | number | null
   createdAt?: Prisma.DateTimeFilter<"AdminAccount"> | Date | string
@@ -270,6 +274,7 @@ export type AdminAccountOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  permissions?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -296,6 +301,7 @@ export type AdminAccountWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.AdminAccountWhereInput | Prisma.AdminAccountWhereInput[]
   passwordHash?: Prisma.StringFilter<"AdminAccount"> | string
   role?: Prisma.EnumAdminRoleFilter<"AdminAccount"> | $Enums.AdminRole
+  permissions?: Prisma.JsonNullableFilter<"AdminAccount">
   status?: Prisma.EnumAdminStatusFilter<"AdminAccount"> | $Enums.AdminStatus
   createdById?: Prisma.BigIntNullableFilter<"AdminAccount"> | bigint | number | null
   createdAt?: Prisma.DateTimeFilter<"AdminAccount"> | Date | string
@@ -318,6 +324,7 @@ export type AdminAccountOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  permissions?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -338,6 +345,7 @@ export type AdminAccountScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"AdminAccount"> | string
   passwordHash?: Prisma.StringWithAggregatesFilter<"AdminAccount"> | string
   role?: Prisma.EnumAdminRoleWithAggregatesFilter<"AdminAccount"> | $Enums.AdminRole
+  permissions?: Prisma.JsonNullableWithAggregatesFilter<"AdminAccount">
   status?: Prisma.EnumAdminStatusWithAggregatesFilter<"AdminAccount"> | $Enums.AdminStatus
   createdById?: Prisma.BigIntNullableWithAggregatesFilter<"AdminAccount"> | bigint | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AdminAccount"> | Date | string
@@ -350,6 +358,7 @@ export type AdminAccountCreateInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -371,6 +380,7 @@ export type AdminAccountUncheckedCreateInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -392,6 +402,7 @@ export type AdminAccountUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -413,6 +424,7 @@ export type AdminAccountUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -434,6 +446,7 @@ export type AdminAccountCreateManyInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -446,6 +459,7 @@ export type AdminAccountUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -457,6 +471,7 @@ export type AdminAccountUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -495,6 +510,7 @@ export type AdminAccountCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  permissions?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -729,6 +745,7 @@ export type AdminAccountCreateWithoutInventoryReceiptsInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -749,6 +766,7 @@ export type AdminAccountUncheckedCreateWithoutInventoryReceiptsInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -785,6 +803,7 @@ export type AdminAccountUpdateWithoutInventoryReceiptsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -805,6 +824,7 @@ export type AdminAccountUncheckedUpdateWithoutInventoryReceiptsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -825,6 +845,7 @@ export type AdminAccountCreateWithoutCreatedAdminsInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -845,6 +866,7 @@ export type AdminAccountUncheckedCreateWithoutCreatedAdminsInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -870,6 +892,7 @@ export type AdminAccountCreateWithoutCreatedByInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -890,6 +913,7 @@ export type AdminAccountUncheckedCreateWithoutCreatedByInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -931,6 +955,7 @@ export type AdminAccountUpdateWithoutCreatedAdminsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -951,6 +976,7 @@ export type AdminAccountUncheckedUpdateWithoutCreatedAdminsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -990,6 +1016,7 @@ export type AdminAccountScalarWhereInput = {
   email?: Prisma.StringFilter<"AdminAccount"> | string
   passwordHash?: Prisma.StringFilter<"AdminAccount"> | string
   role?: Prisma.EnumAdminRoleFilter<"AdminAccount"> | $Enums.AdminRole
+  permissions?: Prisma.JsonNullableFilter<"AdminAccount">
   status?: Prisma.EnumAdminStatusFilter<"AdminAccount"> | $Enums.AdminStatus
   createdById?: Prisma.BigIntNullableFilter<"AdminAccount"> | bigint | number | null
   createdAt?: Prisma.DateTimeFilter<"AdminAccount"> | Date | string
@@ -1002,6 +1029,7 @@ export type AdminAccountCreateWithoutFinancialAdjustmentsCreatedInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1022,6 +1050,7 @@ export type AdminAccountUncheckedCreateWithoutFinancialAdjustmentsCreatedInput =
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -1047,6 +1076,7 @@ export type AdminAccountCreateWithoutFinancialAdjustmentsConfirmedInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1067,6 +1097,7 @@ export type AdminAccountUncheckedCreateWithoutFinancialAdjustmentsConfirmedInput
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -1103,6 +1134,7 @@ export type AdminAccountUpdateWithoutFinancialAdjustmentsCreatedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1123,6 +1155,7 @@ export type AdminAccountUncheckedUpdateWithoutFinancialAdjustmentsCreatedInput =
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1154,6 +1187,7 @@ export type AdminAccountUpdateWithoutFinancialAdjustmentsConfirmedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1174,6 +1208,7 @@ export type AdminAccountUncheckedUpdateWithoutFinancialAdjustmentsConfirmedInput
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1194,6 +1229,7 @@ export type AdminAccountCreateWithoutProcessedPaymentInstructionsInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1214,6 +1250,7 @@ export type AdminAccountUncheckedCreateWithoutProcessedPaymentInstructionsInput 
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -1250,6 +1287,7 @@ export type AdminAccountUpdateWithoutProcessedPaymentInstructionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1270,6 +1308,7 @@ export type AdminAccountUncheckedUpdateWithoutProcessedPaymentInstructionsInput 
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1290,6 +1329,7 @@ export type AdminAccountCreateWithoutComplaintMessagesInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1310,6 +1350,7 @@ export type AdminAccountUncheckedCreateWithoutComplaintMessagesInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -1335,6 +1376,7 @@ export type AdminAccountCreateWithoutComplaintMessagesDeletedInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1355,6 +1397,7 @@ export type AdminAccountUncheckedCreateWithoutComplaintMessagesDeletedInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -1391,6 +1434,7 @@ export type AdminAccountUpdateWithoutComplaintMessagesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1411,6 +1455,7 @@ export type AdminAccountUncheckedUpdateWithoutComplaintMessagesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1442,6 +1487,7 @@ export type AdminAccountUpdateWithoutComplaintMessagesDeletedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1462,6 +1508,7 @@ export type AdminAccountUncheckedUpdateWithoutComplaintMessagesDeletedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1482,6 +1529,7 @@ export type AdminAccountCreateWithoutComplaintAssignmentsInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1502,6 +1550,7 @@ export type AdminAccountUncheckedCreateWithoutComplaintAssignmentsInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -1538,6 +1587,7 @@ export type AdminAccountUpdateWithoutComplaintAssignmentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1558,6 +1608,7 @@ export type AdminAccountUncheckedUpdateWithoutComplaintAssignmentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1578,6 +1629,7 @@ export type AdminAccountCreateWithoutComplaintHistoryInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1598,6 +1650,7 @@ export type AdminAccountUncheckedCreateWithoutComplaintHistoryInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdById?: bigint | number | null
   createdAt?: Date | string
@@ -1634,6 +1687,7 @@ export type AdminAccountUpdateWithoutComplaintHistoryInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1654,6 +1708,7 @@ export type AdminAccountUncheckedUpdateWithoutComplaintHistoryInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1674,6 +1729,7 @@ export type AdminAccountCreateManyCreatedByInput = {
   email: string
   passwordHash: string
   role?: $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: $Enums.AdminStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1685,6 +1741,7 @@ export type AdminAccountUpdateWithoutCreatedByInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1705,6 +1762,7 @@ export type AdminAccountUncheckedUpdateWithoutCreatedByInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1725,6 +1783,7 @@ export type AdminAccountUncheckedUpdateManyWithoutCreatedByInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumAdminRoleFieldUpdateOperationsInput | $Enums.AdminRole
+  permissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.EnumAdminStatusFieldUpdateOperationsInput | $Enums.AdminStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1839,6 +1898,7 @@ export type AdminAccountSelect<ExtArgs extends runtime.Types.Extensions.Internal
   email?: boolean
   passwordHash?: boolean
   role?: boolean
+  permissions?: boolean
   status?: boolean
   createdById?: boolean
   createdAt?: boolean
@@ -1864,13 +1924,14 @@ export type AdminAccountSelectScalar = {
   email?: boolean
   passwordHash?: boolean
   role?: boolean
+  permissions?: boolean
   status?: boolean
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AdminAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "email" | "passwordHash" | "role" | "status" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["adminAccount"]>
+export type AdminAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "email" | "passwordHash" | "role" | "permissions" | "status" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["adminAccount"]>
 export type AdminAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.AdminAccount$createdByArgs<ExtArgs>
   createdAdmins?: boolean | Prisma.AdminAccount$createdAdminsArgs<ExtArgs>
@@ -1905,6 +1966,7 @@ export type $AdminAccountPayload<ExtArgs extends runtime.Types.Extensions.Intern
     email: string
     passwordHash: string
     role: $Enums.AdminRole
+    permissions: runtime.JsonValue | null
     status: $Enums.AdminStatus
     createdById: bigint | null
     createdAt: Date
@@ -2293,6 +2355,7 @@ export interface AdminAccountFieldRefs {
   readonly email: Prisma.FieldRef<"AdminAccount", 'String'>
   readonly passwordHash: Prisma.FieldRef<"AdminAccount", 'String'>
   readonly role: Prisma.FieldRef<"AdminAccount", 'AdminRole'>
+  readonly permissions: Prisma.FieldRef<"AdminAccount", 'Json'>
   readonly status: Prisma.FieldRef<"AdminAccount", 'AdminStatus'>
   readonly createdById: Prisma.FieldRef<"AdminAccount", 'BigInt'>
   readonly createdAt: Prisma.FieldRef<"AdminAccount", 'DateTime'>

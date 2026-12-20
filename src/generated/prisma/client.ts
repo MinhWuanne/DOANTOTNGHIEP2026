@@ -157,6 +157,31 @@ export type CommissionTransaction = Prisma.CommissionTransactionModel
  */
 export type AdminAccount = Prisma.AdminAccountModel
 /**
+ * Model AdminAuditLog
+ * 
+ */
+export type AdminAuditLog = Prisma.AdminAuditLogModel
+/**
+ * Model PointsAccount
+ * 
+ */
+export type PointsAccount = Prisma.PointsAccountModel
+/**
+ * Model PointsTransaction
+ * 
+ */
+export type PointsTransaction = Prisma.PointsTransactionModel
+/**
+ * Model PointsLot
+ * 
+ */
+export type PointsLot = Prisma.PointsLotModel
+/**
+ * Model PointsRedemptionAllocation
+ * 
+ */
+export type PointsRedemptionAllocation = Prisma.PointsRedemptionAllocationModel
+/**
  * Model Wallet
  * 
  */
@@ -221,3 +246,8 @@ export type ComplaintAssignment = Prisma.ComplaintAssignmentModel
  * 
  */
 export type ComplaintHistory = Prisma.ComplaintHistoryModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel

@@ -33,6 +33,8 @@ export type OrderAvgAggregateOutputType = {
   subtotal: runtime.Decimal | null
   shippingFee: runtime.Decimal | null
   discount: runtime.Decimal | null
+  pointsRedeemed: number | null
+  pointsDiscount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
 }
 
@@ -43,6 +45,8 @@ export type OrderSumAggregateOutputType = {
   subtotal: runtime.Decimal | null
   shippingFee: runtime.Decimal | null
   discount: runtime.Decimal | null
+  pointsRedeemed: number | null
+  pointsDiscount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
 }
 
@@ -58,12 +62,15 @@ export type OrderMinAggregateOutputType = {
   subtotal: runtime.Decimal | null
   shippingFee: runtime.Decimal | null
   discount: runtime.Decimal | null
+  pointsRedeemed: number | null
+  pointsDiscount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
   createdAt: Date | null
   updatedAt: Date | null
   processingAt: Date | null
   shippingAt: Date | null
   commissionEligibleAt: Date | null
+  commissionReviewUntil: Date | null
   deliveredAt: Date | null
   customerReceivedAt: Date | null
   estimatedDeliveryAt: Date | null
@@ -82,12 +89,15 @@ export type OrderMaxAggregateOutputType = {
   subtotal: runtime.Decimal | null
   shippingFee: runtime.Decimal | null
   discount: runtime.Decimal | null
+  pointsRedeemed: number | null
+  pointsDiscount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
   createdAt: Date | null
   updatedAt: Date | null
   processingAt: Date | null
   shippingAt: Date | null
   commissionEligibleAt: Date | null
+  commissionReviewUntil: Date | null
   deliveredAt: Date | null
   customerReceivedAt: Date | null
   estimatedDeliveryAt: Date | null
@@ -106,12 +116,15 @@ export type OrderCountAggregateOutputType = {
   subtotal: number
   shippingFee: number
   discount: number
+  pointsRedeemed: number
+  pointsDiscount: number
   totalAmount: number
   createdAt: number
   updatedAt: number
   processingAt: number
   shippingAt: number
   commissionEligibleAt: number
+  commissionReviewUntil: number
   deliveredAt: number
   customerReceivedAt: number
   estimatedDeliveryAt: number
@@ -127,6 +140,8 @@ export type OrderAvgAggregateInputType = {
   subtotal?: true
   shippingFee?: true
   discount?: true
+  pointsRedeemed?: true
+  pointsDiscount?: true
   totalAmount?: true
 }
 
@@ -137,6 +152,8 @@ export type OrderSumAggregateInputType = {
   subtotal?: true
   shippingFee?: true
   discount?: true
+  pointsRedeemed?: true
+  pointsDiscount?: true
   totalAmount?: true
 }
 
@@ -152,12 +169,15 @@ export type OrderMinAggregateInputType = {
   subtotal?: true
   shippingFee?: true
   discount?: true
+  pointsRedeemed?: true
+  pointsDiscount?: true
   totalAmount?: true
   createdAt?: true
   updatedAt?: true
   processingAt?: true
   shippingAt?: true
   commissionEligibleAt?: true
+  commissionReviewUntil?: true
   deliveredAt?: true
   customerReceivedAt?: true
   estimatedDeliveryAt?: true
@@ -176,12 +196,15 @@ export type OrderMaxAggregateInputType = {
   subtotal?: true
   shippingFee?: true
   discount?: true
+  pointsRedeemed?: true
+  pointsDiscount?: true
   totalAmount?: true
   createdAt?: true
   updatedAt?: true
   processingAt?: true
   shippingAt?: true
   commissionEligibleAt?: true
+  commissionReviewUntil?: true
   deliveredAt?: true
   customerReceivedAt?: true
   estimatedDeliveryAt?: true
@@ -200,12 +223,15 @@ export type OrderCountAggregateInputType = {
   subtotal?: true
   shippingFee?: true
   discount?: true
+  pointsRedeemed?: true
+  pointsDiscount?: true
   totalAmount?: true
   createdAt?: true
   updatedAt?: true
   processingAt?: true
   shippingAt?: true
   commissionEligibleAt?: true
+  commissionReviewUntil?: true
   deliveredAt?: true
   customerReceivedAt?: true
   estimatedDeliveryAt?: true
@@ -311,12 +337,15 @@ export type OrderGroupByOutputType = {
   subtotal: runtime.Decimal
   shippingFee: runtime.Decimal
   discount: runtime.Decimal
+  pointsRedeemed: number
+  pointsDiscount: runtime.Decimal
   totalAmount: runtime.Decimal
   createdAt: Date
   updatedAt: Date
   processingAt: Date | null
   shippingAt: Date | null
   commissionEligibleAt: Date | null
+  commissionReviewUntil: Date | null
   deliveredAt: Date | null
   customerReceivedAt: Date | null
   estimatedDeliveryAt: Date | null
@@ -358,12 +387,15 @@ export type OrderWhereInput = {
   subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFilter<"Order"> | number
+  pointsDiscount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   processingAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   shippingAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   commissionEligibleAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  commissionReviewUntil?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   customerReceivedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   estimatedDeliveryAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -389,12 +421,15 @@ export type OrderOrderByWithRelationInput = {
   subtotal?: Prisma.SortOrder
   shippingFee?: Prisma.SortOrder
   discount?: Prisma.SortOrder
+  pointsRedeemed?: Prisma.SortOrder
+  pointsDiscount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   processingAt?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingAt?: Prisma.SortOrderInput | Prisma.SortOrder
   commissionEligibleAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  commissionReviewUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   customerReceivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   estimatedDeliveryAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -424,12 +459,15 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFilter<"Order"> | number
+  pointsDiscount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   processingAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   shippingAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   commissionEligibleAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  commissionReviewUntil?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   customerReceivedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   estimatedDeliveryAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -455,12 +493,15 @@ export type OrderOrderByWithAggregationInput = {
   subtotal?: Prisma.SortOrder
   shippingFee?: Prisma.SortOrder
   discount?: Prisma.SortOrder
+  pointsRedeemed?: Prisma.SortOrder
+  pointsDiscount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   processingAt?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingAt?: Prisma.SortOrderInput | Prisma.SortOrder
   commissionEligibleAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  commissionReviewUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   customerReceivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   estimatedDeliveryAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -487,12 +528,15 @@ export type OrderScalarWhereWithAggregatesInput = {
   subtotal?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  pointsDiscount?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   processingAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   shippingAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   commissionEligibleAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  commissionReviewUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   customerReceivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   estimatedDeliveryAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
@@ -509,12 +553,15 @@ export type OrderCreateInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -540,12 +587,15 @@ export type OrderUncheckedCreateInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -567,12 +617,15 @@ export type OrderUpdateInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -598,12 +651,15 @@ export type OrderUncheckedUpdateInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -627,12 +683,15 @@ export type OrderCreateManyInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -649,12 +708,15 @@ export type OrderUpdateManyMutationInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -673,12 +735,15 @@ export type OrderUncheckedUpdateManyInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -718,12 +783,15 @@ export type OrderCountOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder
   shippingFee?: Prisma.SortOrder
   discount?: Prisma.SortOrder
+  pointsRedeemed?: Prisma.SortOrder
+  pointsDiscount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   processingAt?: Prisma.SortOrder
   shippingAt?: Prisma.SortOrder
   commissionEligibleAt?: Prisma.SortOrder
+  commissionReviewUntil?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
   customerReceivedAt?: Prisma.SortOrder
   estimatedDeliveryAt?: Prisma.SortOrder
@@ -737,6 +805,8 @@ export type OrderAvgOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder
   shippingFee?: Prisma.SortOrder
   discount?: Prisma.SortOrder
+  pointsRedeemed?: Prisma.SortOrder
+  pointsDiscount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
 }
 
@@ -752,12 +822,15 @@ export type OrderMaxOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder
   shippingFee?: Prisma.SortOrder
   discount?: Prisma.SortOrder
+  pointsRedeemed?: Prisma.SortOrder
+  pointsDiscount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   processingAt?: Prisma.SortOrder
   shippingAt?: Prisma.SortOrder
   commissionEligibleAt?: Prisma.SortOrder
+  commissionReviewUntil?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
   customerReceivedAt?: Prisma.SortOrder
   estimatedDeliveryAt?: Prisma.SortOrder
@@ -776,12 +849,15 @@ export type OrderMinOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder
   shippingFee?: Prisma.SortOrder
   discount?: Prisma.SortOrder
+  pointsRedeemed?: Prisma.SortOrder
+  pointsDiscount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   processingAt?: Prisma.SortOrder
   shippingAt?: Prisma.SortOrder
   commissionEligibleAt?: Prisma.SortOrder
+  commissionReviewUntil?: Prisma.SortOrder
   deliveredAt?: Prisma.SortOrder
   customerReceivedAt?: Prisma.SortOrder
   estimatedDeliveryAt?: Prisma.SortOrder
@@ -795,6 +871,8 @@ export type OrderSumOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder
   shippingFee?: Prisma.SortOrder
   discount?: Prisma.SortOrder
+  pointsRedeemed?: Prisma.SortOrder
+  pointsDiscount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
 }
 
@@ -981,12 +1059,15 @@ export type OrderCreateWithoutAccountInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1010,12 +1091,15 @@ export type OrderUncheckedCreateWithoutAccountInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1068,12 +1152,15 @@ export type OrderScalarWhereInput = {
   subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFilter<"Order"> | number
+  pointsDiscount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   processingAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   shippingAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   commissionEligibleAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  commissionReviewUntil?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   deliveredAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   customerReceivedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   estimatedDeliveryAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -1090,12 +1177,15 @@ export type OrderCreateWithoutInventoryIssueInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1120,12 +1210,15 @@ export type OrderUncheckedCreateWithoutInventoryIssueInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1162,12 +1255,15 @@ export type OrderUpdateWithoutInventoryIssueInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1192,12 +1288,15 @@ export type OrderUncheckedUpdateWithoutInventoryIssueInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1218,12 +1317,15 @@ export type OrderCreateWithoutAddressInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1247,12 +1349,15 @@ export type OrderUncheckedCreateWithoutAddressInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1300,12 +1405,15 @@ export type OrderCreateWithoutItemsInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1330,12 +1438,15 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1372,12 +1483,15 @@ export type OrderUpdateWithoutItemsInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1402,12 +1516,15 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1428,12 +1545,15 @@ export type OrderCreateWithoutReturnRequestInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1458,12 +1578,15 @@ export type OrderUncheckedCreateWithoutReturnRequestInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1500,12 +1623,15 @@ export type OrderUpdateWithoutReturnRequestInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1530,12 +1656,15 @@ export type OrderUncheckedUpdateWithoutReturnRequestInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1556,12 +1685,15 @@ export type OrderCreateWithoutCommissionTransactionsInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1586,12 +1718,15 @@ export type OrderUncheckedCreateWithoutCommissionTransactionsInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1628,12 +1763,15 @@ export type OrderUpdateWithoutCommissionTransactionsInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1658,12 +1796,15 @@ export type OrderUncheckedUpdateWithoutCommissionTransactionsInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1684,12 +1825,15 @@ export type OrderCreateWithoutPaymentInstructionsInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1714,12 +1858,15 @@ export type OrderUncheckedCreateWithoutPaymentInstructionsInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1756,12 +1903,15 @@ export type OrderUpdateWithoutPaymentInstructionsInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1786,12 +1936,15 @@ export type OrderUncheckedUpdateWithoutPaymentInstructionsInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1813,12 +1966,15 @@ export type OrderCreateManyAccountInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1835,12 +1991,15 @@ export type OrderUpdateWithoutAccountInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1864,12 +2023,15 @@ export type OrderUncheckedUpdateWithoutAccountInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1892,12 +2054,15 @@ export type OrderUncheckedUpdateManyWithoutAccountInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1915,12 +2080,15 @@ export type OrderCreateManyAddressInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: number
+  pointsDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   processingAt?: Date | string | null
   shippingAt?: Date | string | null
   commissionEligibleAt?: Date | string | null
+  commissionReviewUntil?: Date | string | null
   deliveredAt?: Date | string | null
   customerReceivedAt?: Date | string | null
   estimatedDeliveryAt?: Date | string | null
@@ -1937,12 +2105,15 @@ export type OrderUpdateWithoutAddressInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1966,12 +2137,15 @@ export type OrderUncheckedUpdateWithoutAddressInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1994,12 +2168,15 @@ export type OrderUncheckedUpdateManyWithoutAddressInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  pointsRedeemed?: Prisma.IntFieldUpdateOperationsInput | number
+  pointsDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   processingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippingAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commissionEligibleAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commissionReviewUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   estimatedDeliveryAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2058,12 +2235,15 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   subtotal?: boolean
   shippingFee?: boolean
   discount?: boolean
+  pointsRedeemed?: boolean
+  pointsDiscount?: boolean
   totalAmount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   processingAt?: boolean
   shippingAt?: boolean
   commissionEligibleAt?: boolean
+  commissionReviewUntil?: boolean
   deliveredAt?: boolean
   customerReceivedAt?: boolean
   estimatedDeliveryAt?: boolean
@@ -2092,19 +2272,22 @@ export type OrderSelectScalar = {
   subtotal?: boolean
   shippingFee?: boolean
   discount?: boolean
+  pointsRedeemed?: boolean
+  pointsDiscount?: boolean
   totalAmount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   processingAt?: boolean
   shippingAt?: boolean
   commissionEligibleAt?: boolean
+  commissionReviewUntil?: boolean
   deliveredAt?: boolean
   customerReceivedAt?: boolean
   estimatedDeliveryAt?: boolean
   shippedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "accountId" | "addressId" | "orderNumber" | "platform" | "status" | "paymentStatus" | "paymentMethod" | "subtotal" | "shippingFee" | "discount" | "totalAmount" | "createdAt" | "updatedAt" | "processingAt" | "shippingAt" | "commissionEligibleAt" | "deliveredAt" | "customerReceivedAt" | "estimatedDeliveryAt" | "shippedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "accountId" | "addressId" | "orderNumber" | "platform" | "status" | "paymentStatus" | "paymentMethod" | "subtotal" | "shippingFee" | "discount" | "pointsRedeemed" | "pointsDiscount" | "totalAmount" | "createdAt" | "updatedAt" | "processingAt" | "shippingAt" | "commissionEligibleAt" | "commissionReviewUntil" | "deliveredAt" | "customerReceivedAt" | "estimatedDeliveryAt" | "shippedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   commissionTransactions?: boolean | Prisma.Order$commissionTransactionsArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
@@ -2139,12 +2322,15 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     subtotal: runtime.Decimal
     shippingFee: runtime.Decimal
     discount: runtime.Decimal
+    pointsRedeemed: number
+    pointsDiscount: runtime.Decimal
     totalAmount: runtime.Decimal
     createdAt: Date
     updatedAt: Date
     processingAt: Date | null
     shippingAt: Date | null
     commissionEligibleAt: Date | null
+    commissionReviewUntil: Date | null
     deliveredAt: Date | null
     customerReceivedAt: Date | null
     estimatedDeliveryAt: Date | null
@@ -2536,12 +2722,15 @@ export interface OrderFieldRefs {
   readonly subtotal: Prisma.FieldRef<"Order", 'Decimal'>
   readonly shippingFee: Prisma.FieldRef<"Order", 'Decimal'>
   readonly discount: Prisma.FieldRef<"Order", 'Decimal'>
+  readonly pointsRedeemed: Prisma.FieldRef<"Order", 'Int'>
+  readonly pointsDiscount: Prisma.FieldRef<"Order", 'Decimal'>
   readonly totalAmount: Prisma.FieldRef<"Order", 'Decimal'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly processingAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly shippingAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly commissionEligibleAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly commissionReviewUntil: Prisma.FieldRef<"Order", 'DateTime'>
   readonly deliveredAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly customerReceivedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly estimatedDeliveryAt: Prisma.FieldRef<"Order", 'DateTime'>

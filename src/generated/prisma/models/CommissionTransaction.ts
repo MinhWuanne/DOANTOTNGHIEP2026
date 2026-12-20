@@ -57,6 +57,7 @@ export type CommissionTransactionMinAggregateOutputType = {
   percentage: runtime.Decimal | null
   amount: runtime.Decimal | null
   status: $Enums.CommissionStatus | null
+  reviewCompletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +73,7 @@ export type CommissionTransactionMaxAggregateOutputType = {
   percentage: runtime.Decimal | null
   amount: runtime.Decimal | null
   status: $Enums.CommissionStatus | null
+  reviewCompletedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -87,6 +89,7 @@ export type CommissionTransactionCountAggregateOutputType = {
   percentage: number
   amount: number
   status: number
+  reviewCompletedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -124,6 +127,7 @@ export type CommissionTransactionMinAggregateInputType = {
   percentage?: true
   amount?: true
   status?: true
+  reviewCompletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -139,6 +143,7 @@ export type CommissionTransactionMaxAggregateInputType = {
   percentage?: true
   amount?: true
   status?: true
+  reviewCompletedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -154,6 +159,7 @@ export type CommissionTransactionCountAggregateInputType = {
   percentage?: true
   amount?: true
   status?: true
+  reviewCompletedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -256,6 +262,7 @@ export type CommissionTransactionGroupByOutputType = {
   percentage: runtime.Decimal
   amount: runtime.Decimal
   status: $Enums.CommissionStatus
+  reviewCompletedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: CommissionTransactionCountAggregateOutputType | null
@@ -294,6 +301,7 @@ export type CommissionTransactionWhereInput = {
   percentage?: Prisma.DecimalFilter<"CommissionTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFilter<"CommissionTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFilter<"CommissionTransaction"> | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.DateTimeNullableFilter<"CommissionTransaction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CommissionTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommissionTransaction"> | Date | string
   account?: Prisma.XOR<Prisma.UserAccountScalarRelationFilter, Prisma.UserAccountWhereInput>
@@ -312,6 +320,7 @@ export type CommissionTransactionOrderByWithRelationInput = {
   percentage?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewCompletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   account?: Prisma.UserAccountOrderByWithRelationInput
@@ -333,6 +342,7 @@ export type CommissionTransactionWhereUniqueInput = Prisma.AtLeast<{
   percentage?: Prisma.DecimalFilter<"CommissionTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFilter<"CommissionTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFilter<"CommissionTransaction"> | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.DateTimeNullableFilter<"CommissionTransaction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CommissionTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommissionTransaction"> | Date | string
   account?: Prisma.XOR<Prisma.UserAccountScalarRelationFilter, Prisma.UserAccountWhereInput>
@@ -351,6 +361,7 @@ export type CommissionTransactionOrderByWithAggregationInput = {
   percentage?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewCompletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CommissionTransactionCountOrderByAggregateInput
@@ -374,6 +385,7 @@ export type CommissionTransactionScalarWhereWithAggregatesInput = {
   percentage?: Prisma.DecimalWithAggregatesFilter<"CommissionTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalWithAggregatesFilter<"CommissionTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusWithAggregatesFilter<"CommissionTransaction"> | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CommissionTransaction"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CommissionTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CommissionTransaction"> | Date | string
 }
@@ -386,6 +398,7 @@ export type CommissionTransactionCreateInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   account: Prisma.UserAccountCreateNestedOneWithoutCommissionTransactionsInput
@@ -404,6 +417,7 @@ export type CommissionTransactionUncheckedCreateInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -416,6 +430,7 @@ export type CommissionTransactionUpdateInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.UserAccountUpdateOneRequiredWithoutCommissionTransactionsNestedInput
@@ -434,6 +449,7 @@ export type CommissionTransactionUncheckedUpdateInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -449,6 +465,7 @@ export type CommissionTransactionCreateManyInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -461,6 +478,7 @@ export type CommissionTransactionUpdateManyMutationInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -476,6 +494,7 @@ export type CommissionTransactionUncheckedUpdateManyInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -506,6 +525,7 @@ export type CommissionTransactionCountOrderByAggregateInput = {
   percentage?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewCompletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -531,6 +551,7 @@ export type CommissionTransactionMaxOrderByAggregateInput = {
   percentage?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewCompletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -546,6 +567,7 @@ export type CommissionTransactionMinOrderByAggregateInput = {
   percentage?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewCompletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -692,6 +714,7 @@ export type CommissionTransactionCreateWithoutAccountInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutCommissionTransactionsInput
@@ -708,6 +731,7 @@ export type CommissionTransactionUncheckedCreateWithoutAccountInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -752,6 +776,7 @@ export type CommissionTransactionScalarWhereInput = {
   percentage?: Prisma.DecimalFilter<"CommissionTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFilter<"CommissionTransaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFilter<"CommissionTransaction"> | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.DateTimeNullableFilter<"CommissionTransaction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CommissionTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommissionTransaction"> | Date | string
 }
@@ -764,6 +789,7 @@ export type CommissionTransactionCreateWithoutOrderInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   account: Prisma.UserAccountCreateNestedOneWithoutCommissionTransactionsInput
@@ -780,6 +806,7 @@ export type CommissionTransactionUncheckedCreateWithoutOrderInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -808,6 +835,7 @@ export type CommissionTransactionUpdateWithoutOrderInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.UserAccountUpdateOneRequiredWithoutCommissionTransactionsNestedInput
@@ -824,6 +852,7 @@ export type CommissionTransactionUncheckedUpdateWithoutOrderInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -836,6 +865,7 @@ export type CommissionTransactionCreateWithoutRuleInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   account: Prisma.UserAccountCreateNestedOneWithoutCommissionTransactionsInput
@@ -852,6 +882,7 @@ export type CommissionTransactionUncheckedCreateWithoutRuleInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -892,6 +923,7 @@ export type CommissionTransactionCreateManyAccountInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -904,6 +936,7 @@ export type CommissionTransactionUpdateWithoutAccountInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutCommissionTransactionsNestedInput
@@ -920,6 +953,7 @@ export type CommissionTransactionUncheckedUpdateWithoutAccountInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -934,6 +968,7 @@ export type CommissionTransactionUncheckedUpdateManyWithoutAccountInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -948,6 +983,7 @@ export type CommissionTransactionCreateManyRuleInput = {
   percentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.CommissionStatus
+  reviewCompletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -960,6 +996,7 @@ export type CommissionTransactionUpdateWithoutRuleInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.UserAccountUpdateOneRequiredWithoutCommissionTransactionsNestedInput
@@ -976,6 +1013,7 @@ export type CommissionTransactionUncheckedUpdateWithoutRuleInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -990,6 +1028,7 @@ export type CommissionTransactionUncheckedUpdateManyWithoutRuleInput = {
   percentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumCommissionStatusFieldUpdateOperationsInput | $Enums.CommissionStatus
+  reviewCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1007,6 +1046,7 @@ export type CommissionTransactionSelect<ExtArgs extends runtime.Types.Extensions
   percentage?: boolean
   amount?: boolean
   status?: boolean
+  reviewCompletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   account?: boolean | Prisma.UserAccountDefaultArgs<ExtArgs>
@@ -1027,11 +1067,12 @@ export type CommissionTransactionSelectScalar = {
   percentage?: boolean
   amount?: boolean
   status?: boolean
+  reviewCompletedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CommissionTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "accountId" | "ruleId" | "platform" | "sourceType" | "commissionBase" | "percentage" | "amount" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["commissionTransaction"]>
+export type CommissionTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "accountId" | "ruleId" | "platform" | "sourceType" | "commissionBase" | "percentage" | "amount" | "status" | "reviewCompletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["commissionTransaction"]>
 export type CommissionTransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.UserAccountDefaultArgs<ExtArgs>
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -1056,6 +1097,7 @@ export type $CommissionTransactionPayload<ExtArgs extends runtime.Types.Extensio
     percentage: runtime.Decimal
     amount: runtime.Decimal
     status: $Enums.CommissionStatus
+    reviewCompletedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["commissionTransaction"]>
@@ -1440,6 +1482,7 @@ export interface CommissionTransactionFieldRefs {
   readonly percentage: Prisma.FieldRef<"CommissionTransaction", 'Decimal'>
   readonly amount: Prisma.FieldRef<"CommissionTransaction", 'Decimal'>
   readonly status: Prisma.FieldRef<"CommissionTransaction", 'CommissionStatus'>
+  readonly reviewCompletedAt: Prisma.FieldRef<"CommissionTransaction", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"CommissionTransaction", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CommissionTransaction", 'DateTime'>
 }

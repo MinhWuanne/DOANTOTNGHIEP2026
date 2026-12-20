@@ -420,6 +420,11 @@ export const ModelName = {
   CommissionRule: 'CommissionRule',
   CommissionTransaction: 'CommissionTransaction',
   AdminAccount: 'AdminAccount',
+  AdminAuditLog: 'AdminAuditLog',
+  PointsAccount: 'PointsAccount',
+  PointsTransaction: 'PointsTransaction',
+  PointsLot: 'PointsLot',
+  PointsRedemptionAllocation: 'PointsRedemptionAllocation',
   Wallet: 'Wallet',
   WalletTransaction: 'WalletTransaction',
   FinancialAdjustment: 'FinancialAdjustment',
@@ -432,7 +437,8 @@ export const ModelName = {
   ComplaintMessage: 'ComplaintMessage',
   ComplaintAttachment: 'ComplaintAttachment',
   ComplaintAssignment: 'ComplaintAssignment',
-  ComplaintHistory: 'ComplaintHistory'
+  ComplaintHistory: 'ComplaintHistory',
+  Notification: 'Notification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -448,7 +454,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "person" | "userAccount" | "memberProfile" | "franchiseProfile" | "referralRelationship" | "category" | "product" | "productImage" | "productVariant" | "inventory" | "inventoryReceipt" | "inventoryReceiptItem" | "inventoryIssue" | "inventoryIssueItem" | "address" | "cart" | "cartItem" | "order" | "orderItem" | "returnRequest" | "commissionRule" | "commissionTransaction" | "adminAccount" | "wallet" | "walletTransaction" | "financialAdjustment" | "withdrawalRequest" | "bankAccount" | "bankTransaction" | "paymentInstruction" | "demoClockState" | "complaint" | "complaintMessage" | "complaintAttachment" | "complaintAssignment" | "complaintHistory"
+    modelProps: "person" | "userAccount" | "memberProfile" | "franchiseProfile" | "referralRelationship" | "category" | "product" | "productImage" | "productVariant" | "inventory" | "inventoryReceipt" | "inventoryReceiptItem" | "inventoryIssue" | "inventoryIssueItem" | "address" | "cart" | "cartItem" | "order" | "orderItem" | "returnRequest" | "commissionRule" | "commissionTransaction" | "adminAccount" | "adminAuditLog" | "pointsAccount" | "pointsTransaction" | "pointsLot" | "pointsRedemptionAllocation" | "wallet" | "walletTransaction" | "financialAdjustment" | "withdrawalRequest" | "bankAccount" | "bankTransaction" | "paymentInstruction" | "demoClockState" | "complaint" | "complaintMessage" | "complaintAttachment" | "complaintAssignment" | "complaintHistory" | "notification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1970,6 +1976,336 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AdminAuditLog: {
+      payload: Prisma.$AdminAuditLogPayload<ExtArgs>
+      fields: Prisma.AdminAuditLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminAuditLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminAuditLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminAuditLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminAuditLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        findMany: {
+          args: Prisma.AdminAuditLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>[]
+        }
+        create: {
+          args: Prisma.AdminAuditLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        createMany: {
+          args: Prisma.AdminAuditLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AdminAuditLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        update: {
+          args: Prisma.AdminAuditLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminAuditLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminAuditLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AdminAuditLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminAuditLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminAuditLog>
+        }
+        groupBy: {
+          args: Prisma.AdminAuditLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAuditLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminAuditLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAuditLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    PointsAccount: {
+      payload: Prisma.$PointsAccountPayload<ExtArgs>
+      fields: Prisma.PointsAccountFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PointsAccountFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsAccountPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PointsAccountFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsAccountPayload>
+        }
+        findFirst: {
+          args: Prisma.PointsAccountFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsAccountPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PointsAccountFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsAccountPayload>
+        }
+        findMany: {
+          args: Prisma.PointsAccountFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsAccountPayload>[]
+        }
+        create: {
+          args: Prisma.PointsAccountCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsAccountPayload>
+        }
+        createMany: {
+          args: Prisma.PointsAccountCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PointsAccountDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsAccountPayload>
+        }
+        update: {
+          args: Prisma.PointsAccountUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsAccountPayload>
+        }
+        deleteMany: {
+          args: Prisma.PointsAccountDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PointsAccountUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PointsAccountUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsAccountPayload>
+        }
+        aggregate: {
+          args: Prisma.PointsAccountAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePointsAccount>
+        }
+        groupBy: {
+          args: Prisma.PointsAccountGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PointsAccountGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PointsAccountCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PointsAccountCountAggregateOutputType> | number
+        }
+      }
+    }
+    PointsTransaction: {
+      payload: Prisma.$PointsTransactionPayload<ExtArgs>
+      fields: Prisma.PointsTransactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PointsTransactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsTransactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PointsTransactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsTransactionPayload>
+        }
+        findFirst: {
+          args: Prisma.PointsTransactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsTransactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PointsTransactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsTransactionPayload>
+        }
+        findMany: {
+          args: Prisma.PointsTransactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsTransactionPayload>[]
+        }
+        create: {
+          args: Prisma.PointsTransactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsTransactionPayload>
+        }
+        createMany: {
+          args: Prisma.PointsTransactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PointsTransactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsTransactionPayload>
+        }
+        update: {
+          args: Prisma.PointsTransactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsTransactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PointsTransactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PointsTransactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PointsTransactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsTransactionPayload>
+        }
+        aggregate: {
+          args: Prisma.PointsTransactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePointsTransaction>
+        }
+        groupBy: {
+          args: Prisma.PointsTransactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PointsTransactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PointsTransactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PointsTransactionCountAggregateOutputType> | number
+        }
+      }
+    }
+    PointsLot: {
+      payload: Prisma.$PointsLotPayload<ExtArgs>
+      fields: Prisma.PointsLotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PointsLotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsLotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PointsLotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsLotPayload>
+        }
+        findFirst: {
+          args: Prisma.PointsLotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsLotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PointsLotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsLotPayload>
+        }
+        findMany: {
+          args: Prisma.PointsLotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsLotPayload>[]
+        }
+        create: {
+          args: Prisma.PointsLotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsLotPayload>
+        }
+        createMany: {
+          args: Prisma.PointsLotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PointsLotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsLotPayload>
+        }
+        update: {
+          args: Prisma.PointsLotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsLotPayload>
+        }
+        deleteMany: {
+          args: Prisma.PointsLotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PointsLotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PointsLotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsLotPayload>
+        }
+        aggregate: {
+          args: Prisma.PointsLotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePointsLot>
+        }
+        groupBy: {
+          args: Prisma.PointsLotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PointsLotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PointsLotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PointsLotCountAggregateOutputType> | number
+        }
+      }
+    }
+    PointsRedemptionAllocation: {
+      payload: Prisma.$PointsRedemptionAllocationPayload<ExtArgs>
+      fields: Prisma.PointsRedemptionAllocationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PointsRedemptionAllocationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsRedemptionAllocationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PointsRedemptionAllocationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsRedemptionAllocationPayload>
+        }
+        findFirst: {
+          args: Prisma.PointsRedemptionAllocationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsRedemptionAllocationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PointsRedemptionAllocationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsRedemptionAllocationPayload>
+        }
+        findMany: {
+          args: Prisma.PointsRedemptionAllocationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsRedemptionAllocationPayload>[]
+        }
+        create: {
+          args: Prisma.PointsRedemptionAllocationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsRedemptionAllocationPayload>
+        }
+        createMany: {
+          args: Prisma.PointsRedemptionAllocationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PointsRedemptionAllocationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsRedemptionAllocationPayload>
+        }
+        update: {
+          args: Prisma.PointsRedemptionAllocationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsRedemptionAllocationPayload>
+        }
+        deleteMany: {
+          args: Prisma.PointsRedemptionAllocationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PointsRedemptionAllocationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PointsRedemptionAllocationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PointsRedemptionAllocationPayload>
+        }
+        aggregate: {
+          args: Prisma.PointsRedemptionAllocationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePointsRedemptionAllocation>
+        }
+        groupBy: {
+          args: Prisma.PointsRedemptionAllocationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PointsRedemptionAllocationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PointsRedemptionAllocationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PointsRedemptionAllocationCountAggregateOutputType> | number
+        }
+      }
+    }
     Wallet: {
       payload: Prisma.$WalletPayload<ExtArgs>
       fields: Prisma.WalletFieldRefs
@@ -2828,6 +3164,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Notification: {
+      payload: Prisma.$NotificationPayload<ExtArgs>
+      fields: Prisma.NotificationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.NotificationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        update: {
+          args: Prisma.NotificationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.NotificationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotification>
+        }
+        groupBy: {
+          args: Prisma.NotificationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3092,12 +3494,15 @@ export const OrderScalarFieldEnum = {
   subtotal: 'subtotal',
   shippingFee: 'shippingFee',
   discount: 'discount',
+  pointsRedeemed: 'pointsRedeemed',
+  pointsDiscount: 'pointsDiscount',
   totalAmount: 'totalAmount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   processingAt: 'processingAt',
   shippingAt: 'shippingAt',
   commissionEligibleAt: 'commissionEligibleAt',
+  commissionReviewUntil: 'commissionReviewUntil',
   deliveredAt: 'deliveredAt',
   customerReceivedAt: 'customerReceivedAt',
   estimatedDeliveryAt: 'estimatedDeliveryAt',
@@ -3161,6 +3566,7 @@ export const CommissionTransactionScalarFieldEnum = {
   percentage: 'percentage',
   amount: 'amount',
   status: 'status',
+  reviewCompletedAt: 'reviewCompletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3174,6 +3580,7 @@ export const AdminAccountScalarFieldEnum = {
   email: 'email',
   passwordHash: 'passwordHash',
   role: 'role',
+  permissions: 'permissions',
   status: 'status',
   createdById: 'createdById',
   createdAt: 'createdAt',
@@ -3181,6 +3588,79 @@ export const AdminAccountScalarFieldEnum = {
 } as const
 
 export type AdminAccountScalarFieldEnum = (typeof AdminAccountScalarFieldEnum)[keyof typeof AdminAccountScalarFieldEnum]
+
+
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  adminId: 'adminId',
+  adminUsername: 'adminUsername',
+  adminRole: 'adminRole',
+  action: 'action',
+  module: 'module',
+  method: 'method',
+  path: 'path',
+  statusCode: 'statusCode',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
+export const PointsAccountScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  balance: 'balance',
+  lifetimeEarned: 'lifetimeEarned',
+  lifetimeSpent: 'lifetimeSpent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PointsAccountScalarFieldEnum = (typeof PointsAccountScalarFieldEnum)[keyof typeof PointsAccountScalarFieldEnum]
+
+
+export const PointsTransactionScalarFieldEnum = {
+  id: 'id',
+  pointsAccountId: 'pointsAccountId',
+  type: 'type',
+  pointsDelta: 'pointsDelta',
+  balanceBefore: 'balanceBefore',
+  balanceAfter: 'balanceAfter',
+  referenceOrderId: 'referenceOrderId',
+  sourceTransactionId: 'sourceTransactionId',
+  createdByAdminId: 'createdByAdminId',
+  expiresAt: 'expiresAt',
+  description: 'description',
+  createdAt: 'createdAt'
+} as const
+
+export type PointsTransactionScalarFieldEnum = (typeof PointsTransactionScalarFieldEnum)[keyof typeof PointsTransactionScalarFieldEnum]
+
+
+export const PointsLotScalarFieldEnum = {
+  id: 'id',
+  pointsAccountId: 'pointsAccountId',
+  sourceTransactionId: 'sourceTransactionId',
+  originalPoints: 'originalPoints',
+  remainingPoints: 'remainingPoints',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PointsLotScalarFieldEnum = (typeof PointsLotScalarFieldEnum)[keyof typeof PointsLotScalarFieldEnum]
+
+
+export const PointsRedemptionAllocationScalarFieldEnum = {
+  id: 'id',
+  redemptionTransactionId: 'redemptionTransactionId',
+  pointsLotId: 'pointsLotId',
+  pointsConsumed: 'pointsConsumed',
+  createdAt: 'createdAt'
+} as const
+
+export type PointsRedemptionAllocationScalarFieldEnum = (typeof PointsRedemptionAllocationScalarFieldEnum)[keyof typeof PointsRedemptionAllocationScalarFieldEnum]
 
 
 export const WalletScalarFieldEnum = {
@@ -3308,6 +3788,7 @@ export const ComplaintScalarFieldEnum = {
   accountId: 'accountId',
   category: 'category',
   subject: 'subject',
+  details: 'details',
   status: 'status',
   resolutionReason: 'resolutionReason',
   firstResponseAt: 'firstResponseAt',
@@ -3377,12 +3858,37 @@ export const ComplaintHistoryScalarFieldEnum = {
 export type ComplaintHistoryScalarFieldEnum = (typeof ComplaintHistoryScalarFieldEnum)[keyof typeof ComplaintHistoryScalarFieldEnum]
 
 
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  recipientType: 'recipientType',
+  recipientId: 'recipientId',
+  type: 'type',
+  title: 'title',
+  message: 'message',
+  targetUrl: 'targetUrl',
+  metadata: 'metadata',
+  readAt: 'readAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const NullsOrder = {
@@ -3522,6 +4028,23 @@ export const CommissionRuleOrderByRelevanceFieldEnum = {
 export type CommissionRuleOrderByRelevanceFieldEnum = (typeof CommissionRuleOrderByRelevanceFieldEnum)[keyof typeof CommissionRuleOrderByRelevanceFieldEnum]
 
 
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
 export const AdminAccountOrderByRelevanceFieldEnum = {
   username: 'username',
   email: 'email',
@@ -3529,6 +4052,27 @@ export const AdminAccountOrderByRelevanceFieldEnum = {
 } as const
 
 export type AdminAccountOrderByRelevanceFieldEnum = (typeof AdminAccountOrderByRelevanceFieldEnum)[keyof typeof AdminAccountOrderByRelevanceFieldEnum]
+
+
+export const AdminAuditLogOrderByRelevanceFieldEnum = {
+  adminUsername: 'adminUsername',
+  adminRole: 'adminRole',
+  action: 'action',
+  module: 'module',
+  method: 'method',
+  path: 'path',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent'
+} as const
+
+export type AdminAuditLogOrderByRelevanceFieldEnum = (typeof AdminAuditLogOrderByRelevanceFieldEnum)[keyof typeof AdminAuditLogOrderByRelevanceFieldEnum]
+
+
+export const PointsTransactionOrderByRelevanceFieldEnum = {
+  description: 'description'
+} as const
+
+export type PointsTransactionOrderByRelevanceFieldEnum = (typeof PointsTransactionOrderByRelevanceFieldEnum)[keyof typeof PointsTransactionOrderByRelevanceFieldEnum]
 
 
 export const WalletTransactionOrderByRelevanceFieldEnum = {
@@ -3607,6 +4151,17 @@ export const ComplaintHistoryOrderByRelevanceFieldEnum = {
 } as const
 
 export type ComplaintHistoryOrderByRelevanceFieldEnum = (typeof ComplaintHistoryOrderByRelevanceFieldEnum)[keyof typeof ComplaintHistoryOrderByRelevanceFieldEnum]
+
+
+export const NotificationOrderByRelevanceFieldEnum = {
+  recipientType: 'recipientType',
+  type: 'type',
+  title: 'title',
+  message: 'message',
+  targetUrl: 'targetUrl'
+} as const
+
+export type NotificationOrderByRelevanceFieldEnum = (typeof NotificationOrderByRelevanceFieldEnum)[keyof typeof NotificationOrderByRelevanceFieldEnum]
 
 
 
@@ -3763,9 +4318,30 @@ export type EnumAdminRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
 
 
 /**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
  * Reference to a field of type 'AdminStatus'
  */
 export type EnumAdminStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PointsTransactionType'
+ */
+export type EnumPointsTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PointsTransactionType'>
     
 
 
@@ -4047,6 +4623,11 @@ export type GlobalOmitConfig = {
   commissionRule?: Prisma.CommissionRuleOmit
   commissionTransaction?: Prisma.CommissionTransactionOmit
   adminAccount?: Prisma.AdminAccountOmit
+  adminAuditLog?: Prisma.AdminAuditLogOmit
+  pointsAccount?: Prisma.PointsAccountOmit
+  pointsTransaction?: Prisma.PointsTransactionOmit
+  pointsLot?: Prisma.PointsLotOmit
+  pointsRedemptionAllocation?: Prisma.PointsRedemptionAllocationOmit
   wallet?: Prisma.WalletOmit
   walletTransaction?: Prisma.WalletTransactionOmit
   financialAdjustment?: Prisma.FinancialAdjustmentOmit
@@ -4060,6 +4641,7 @@ export type GlobalOmitConfig = {
   complaintAttachment?: Prisma.ComplaintAttachmentOmit
   complaintAssignment?: Prisma.ComplaintAssignmentOmit
   complaintHistory?: Prisma.ComplaintHistoryOmit
+  notification?: Prisma.NotificationOmit
 }
 
 /* Types for Logging */

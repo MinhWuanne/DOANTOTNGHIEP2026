@@ -262,6 +262,7 @@ export type UserAccountWhereInput = {
   referralReceived?: Prisma.XOR<Prisma.ReferralRelationshipNullableScalarRelationFilter, Prisma.ReferralRelationshipWhereInput> | null
   person?: Prisma.XOR<Prisma.PersonScalarRelationFilter, Prisma.PersonWhereInput>
   wallet?: Prisma.XOR<Prisma.WalletNullableScalarRelationFilter, Prisma.WalletWhereInput> | null
+  pointsAccount?: Prisma.XOR<Prisma.PointsAccountNullableScalarRelationFilter, Prisma.PointsAccountWhereInput> | null
   financialAdjustments?: Prisma.FinancialAdjustmentListRelationFilter
   complaints?: Prisma.ComplaintListRelationFilter
   complaintMessages?: Prisma.ComplaintMessageListRelationFilter
@@ -288,6 +289,7 @@ export type UserAccountOrderByWithRelationInput = {
   referralReceived?: Prisma.ReferralRelationshipOrderByWithRelationInput
   person?: Prisma.PersonOrderByWithRelationInput
   wallet?: Prisma.WalletOrderByWithRelationInput
+  pointsAccount?: Prisma.PointsAccountOrderByWithRelationInput
   financialAdjustments?: Prisma.FinancialAdjustmentOrderByRelationAggregateInput
   complaints?: Prisma.ComplaintOrderByRelationAggregateInput
   complaintMessages?: Prisma.ComplaintMessageOrderByRelationAggregateInput
@@ -321,6 +323,7 @@ export type UserAccountWhereUniqueInput = Prisma.AtLeast<{
   referralReceived?: Prisma.XOR<Prisma.ReferralRelationshipNullableScalarRelationFilter, Prisma.ReferralRelationshipWhereInput> | null
   person?: Prisma.XOR<Prisma.PersonScalarRelationFilter, Prisma.PersonWhereInput>
   wallet?: Prisma.XOR<Prisma.WalletNullableScalarRelationFilter, Prisma.WalletWhereInput> | null
+  pointsAccount?: Prisma.XOR<Prisma.PointsAccountNullableScalarRelationFilter, Prisma.PointsAccountWhereInput> | null
   financialAdjustments?: Prisma.FinancialAdjustmentListRelationFilter
   complaints?: Prisma.ComplaintListRelationFilter
   complaintMessages?: Prisma.ComplaintMessageListRelationFilter
@@ -378,6 +381,7 @@ export type UserAccountCreateInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -403,6 +407,7 @@ export type UserAccountUncheckedCreateInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -428,6 +433,7 @@ export type UserAccountUpdateInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -453,6 +459,7 @@ export type UserAccountUncheckedUpdateInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -731,6 +738,20 @@ export type UserAccountUpdateOneRequiredWithoutCommissionTransactionsNestedInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserAccountUpdateToOneWithWhereWithoutCommissionTransactionsInput, Prisma.UserAccountUpdateWithoutCommissionTransactionsInput>, Prisma.UserAccountUncheckedUpdateWithoutCommissionTransactionsInput>
 }
 
+export type UserAccountCreateNestedOneWithoutPointsAccountInput = {
+  create?: Prisma.XOR<Prisma.UserAccountCreateWithoutPointsAccountInput, Prisma.UserAccountUncheckedCreateWithoutPointsAccountInput>
+  connectOrCreate?: Prisma.UserAccountCreateOrConnectWithoutPointsAccountInput
+  connect?: Prisma.UserAccountWhereUniqueInput
+}
+
+export type UserAccountUpdateOneRequiredWithoutPointsAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.UserAccountCreateWithoutPointsAccountInput, Prisma.UserAccountUncheckedCreateWithoutPointsAccountInput>
+  connectOrCreate?: Prisma.UserAccountCreateOrConnectWithoutPointsAccountInput
+  upsert?: Prisma.UserAccountUpsertWithoutPointsAccountInput
+  connect?: Prisma.UserAccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserAccountUpdateToOneWithWhereWithoutPointsAccountInput, Prisma.UserAccountUpdateWithoutPointsAccountInput>, Prisma.UserAccountUncheckedUpdateWithoutPointsAccountInput>
+}
+
 export type UserAccountCreateNestedOneWithoutWalletInput = {
   create?: Prisma.XOR<Prisma.UserAccountCreateWithoutWalletInput, Prisma.UserAccountUncheckedCreateWithoutWalletInput>
   connectOrCreate?: Prisma.UserAccountCreateOrConnectWithoutWalletInput
@@ -837,6 +858,7 @@ export type UserAccountCreateWithoutPersonInput = {
   referralsGiven?: Prisma.ReferralRelationshipCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -861,6 +883,7 @@ export type UserAccountUncheckedCreateWithoutPersonInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -926,6 +949,7 @@ export type UserAccountCreateWithoutMemberProfileInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -950,6 +974,7 @@ export type UserAccountUncheckedCreateWithoutMemberProfileInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -990,6 +1015,7 @@ export type UserAccountUpdateWithoutMemberProfileInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -1014,6 +1040,7 @@ export type UserAccountUncheckedUpdateWithoutMemberProfileInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -1038,6 +1065,7 @@ export type UserAccountCreateWithoutFranchiseProfileInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -1062,6 +1090,7 @@ export type UserAccountUncheckedCreateWithoutFranchiseProfileInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -1102,6 +1131,7 @@ export type UserAccountUpdateWithoutFranchiseProfileInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -1126,6 +1156,7 @@ export type UserAccountUncheckedUpdateWithoutFranchiseProfileInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -1150,6 +1181,7 @@ export type UserAccountCreateWithoutReferralsGivenInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -1174,6 +1206,7 @@ export type UserAccountUncheckedCreateWithoutReferralsGivenInput = {
   paymentInstructions?: Prisma.PaymentInstructionUncheckedCreateNestedManyWithoutAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -1203,6 +1236,7 @@ export type UserAccountCreateWithoutReferralReceivedInput = {
   referralsGiven?: Prisma.ReferralRelationshipCreateNestedManyWithoutSourceAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -1227,6 +1261,7 @@ export type UserAccountUncheckedCreateWithoutReferralReceivedInput = {
   paymentInstructions?: Prisma.PaymentInstructionUncheckedCreateNestedManyWithoutAccountInput
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -1267,6 +1302,7 @@ export type UserAccountUpdateWithoutReferralsGivenInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -1291,6 +1327,7 @@ export type UserAccountUncheckedUpdateWithoutReferralsGivenInput = {
   paymentInstructions?: Prisma.PaymentInstructionUncheckedUpdateManyWithoutAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -1326,6 +1363,7 @@ export type UserAccountUpdateWithoutReferralReceivedInput = {
   referralsGiven?: Prisma.ReferralRelationshipUpdateManyWithoutSourceAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -1350,6 +1388,7 @@ export type UserAccountUncheckedUpdateWithoutReferralReceivedInput = {
   paymentInstructions?: Prisma.PaymentInstructionUncheckedUpdateManyWithoutAccountNestedInput
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -1374,6 +1413,7 @@ export type UserAccountCreateWithoutCartInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -1398,6 +1438,7 @@ export type UserAccountUncheckedCreateWithoutCartInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -1438,6 +1479,7 @@ export type UserAccountUpdateWithoutCartInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -1462,6 +1504,7 @@ export type UserAccountUncheckedUpdateWithoutCartInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -1486,6 +1529,7 @@ export type UserAccountCreateWithoutOrdersInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -1510,6 +1554,7 @@ export type UserAccountUncheckedCreateWithoutOrdersInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -1550,6 +1595,7 @@ export type UserAccountUpdateWithoutOrdersInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -1574,6 +1620,7 @@ export type UserAccountUncheckedUpdateWithoutOrdersInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -1598,6 +1645,7 @@ export type UserAccountCreateWithoutCommissionTransactionsInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -1622,6 +1670,7 @@ export type UserAccountUncheckedCreateWithoutCommissionTransactionsInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -1662,6 +1711,7 @@ export type UserAccountUpdateWithoutCommissionTransactionsInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -1679,6 +1729,123 @@ export type UserAccountUncheckedUpdateWithoutCommissionTransactionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cart?: Prisma.CartUncheckedUpdateOneWithoutAccountNestedInput
+  franchiseProfile?: Prisma.FranchiseProfileUncheckedUpdateOneWithoutAccountNestedInput
+  memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutAccountNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutAccountNestedInput
+  paymentInstructions?: Prisma.PaymentInstructionUncheckedUpdateManyWithoutAccountNestedInput
+  referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
+  referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
+  wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
+  financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
+  complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
+  complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
+  complaintHistory?: Prisma.ComplaintHistoryUncheckedUpdateManyWithoutActorAccountNestedInput
+}
+
+export type UserAccountCreateWithoutPointsAccountInput = {
+  id?: bigint | number
+  platform: $Enums.AccountPlatform
+  email?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  cart?: Prisma.CartCreateNestedOneWithoutAccountInput
+  commissionTransactions?: Prisma.CommissionTransactionCreateNestedManyWithoutAccountInput
+  franchiseProfile?: Prisma.FranchiseProfileCreateNestedOneWithoutAccountInput
+  memberProfile?: Prisma.MemberProfileCreateNestedOneWithoutAccountInput
+  orders?: Prisma.OrderCreateNestedManyWithoutAccountInput
+  paymentInstructions?: Prisma.PaymentInstructionCreateNestedManyWithoutAccountInput
+  referralsGiven?: Prisma.ReferralRelationshipCreateNestedManyWithoutSourceAccountInput
+  referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
+  person: Prisma.PersonCreateNestedOneWithoutAccountsInput
+  wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
+  complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
+  complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
+  complaintHistory?: Prisma.ComplaintHistoryCreateNestedManyWithoutActorAccountInput
+}
+
+export type UserAccountUncheckedCreateWithoutPointsAccountInput = {
+  id?: bigint | number
+  personId: bigint | number
+  platform: $Enums.AccountPlatform
+  email?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  cart?: Prisma.CartUncheckedCreateNestedOneWithoutAccountInput
+  commissionTransactions?: Prisma.CommissionTransactionUncheckedCreateNestedManyWithoutAccountInput
+  franchiseProfile?: Prisma.FranchiseProfileUncheckedCreateNestedOneWithoutAccountInput
+  memberProfile?: Prisma.MemberProfileUncheckedCreateNestedOneWithoutAccountInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAccountInput
+  paymentInstructions?: Prisma.PaymentInstructionUncheckedCreateNestedManyWithoutAccountInput
+  referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
+  referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
+  wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
+  complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
+  complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
+  complaintHistory?: Prisma.ComplaintHistoryUncheckedCreateNestedManyWithoutActorAccountInput
+}
+
+export type UserAccountCreateOrConnectWithoutPointsAccountInput = {
+  where: Prisma.UserAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserAccountCreateWithoutPointsAccountInput, Prisma.UserAccountUncheckedCreateWithoutPointsAccountInput>
+}
+
+export type UserAccountUpsertWithoutPointsAccountInput = {
+  update: Prisma.XOR<Prisma.UserAccountUpdateWithoutPointsAccountInput, Prisma.UserAccountUncheckedUpdateWithoutPointsAccountInput>
+  create: Prisma.XOR<Prisma.UserAccountCreateWithoutPointsAccountInput, Prisma.UserAccountUncheckedCreateWithoutPointsAccountInput>
+  where?: Prisma.UserAccountWhereInput
+}
+
+export type UserAccountUpdateToOneWithWhereWithoutPointsAccountInput = {
+  where?: Prisma.UserAccountWhereInput
+  data: Prisma.XOR<Prisma.UserAccountUpdateWithoutPointsAccountInput, Prisma.UserAccountUncheckedUpdateWithoutPointsAccountInput>
+}
+
+export type UserAccountUpdateWithoutPointsAccountInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  platform?: Prisma.EnumAccountPlatformFieldUpdateOperationsInput | $Enums.AccountPlatform
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cart?: Prisma.CartUpdateOneWithoutAccountNestedInput
+  commissionTransactions?: Prisma.CommissionTransactionUpdateManyWithoutAccountNestedInput
+  franchiseProfile?: Prisma.FranchiseProfileUpdateOneWithoutAccountNestedInput
+  memberProfile?: Prisma.MemberProfileUpdateOneWithoutAccountNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutAccountNestedInput
+  paymentInstructions?: Prisma.PaymentInstructionUpdateManyWithoutAccountNestedInput
+  referralsGiven?: Prisma.ReferralRelationshipUpdateManyWithoutSourceAccountNestedInput
+  referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
+  person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
+  wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
+  complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
+  complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
+  complaintHistory?: Prisma.ComplaintHistoryUpdateManyWithoutActorAccountNestedInput
+}
+
+export type UserAccountUncheckedUpdateWithoutPointsAccountInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  personId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  platform?: Prisma.EnumAccountPlatformFieldUpdateOperationsInput | $Enums.AccountPlatform
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cart?: Prisma.CartUncheckedUpdateOneWithoutAccountNestedInput
+  commissionTransactions?: Prisma.CommissionTransactionUncheckedUpdateManyWithoutAccountNestedInput
   franchiseProfile?: Prisma.FranchiseProfileUncheckedUpdateOneWithoutAccountNestedInput
   memberProfile?: Prisma.MemberProfileUncheckedUpdateOneWithoutAccountNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAccountNestedInput
@@ -1710,6 +1877,7 @@ export type UserAccountCreateWithoutWalletInput = {
   referralsGiven?: Prisma.ReferralRelationshipCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -1734,6 +1902,7 @@ export type UserAccountUncheckedCreateWithoutWalletInput = {
   paymentInstructions?: Prisma.PaymentInstructionUncheckedCreateNestedManyWithoutAccountInput
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -1774,6 +1943,7 @@ export type UserAccountUpdateWithoutWalletInput = {
   referralsGiven?: Prisma.ReferralRelationshipUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -1798,6 +1968,7 @@ export type UserAccountUncheckedUpdateWithoutWalletInput = {
   paymentInstructions?: Prisma.PaymentInstructionUncheckedUpdateManyWithoutAccountNestedInput
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -1823,6 +1994,7 @@ export type UserAccountCreateWithoutFinancialAdjustmentsInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
   complaintHistory?: Prisma.ComplaintHistoryCreateNestedManyWithoutActorAccountInput
@@ -1847,6 +2019,7 @@ export type UserAccountUncheckedCreateWithoutFinancialAdjustmentsInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
   complaintHistory?: Prisma.ComplaintHistoryUncheckedCreateNestedManyWithoutActorAccountInput
@@ -1887,6 +2060,7 @@ export type UserAccountUpdateWithoutFinancialAdjustmentsInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
   complaintHistory?: Prisma.ComplaintHistoryUpdateManyWithoutActorAccountNestedInput
@@ -1911,6 +2085,7 @@ export type UserAccountUncheckedUpdateWithoutFinancialAdjustmentsInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
   complaintHistory?: Prisma.ComplaintHistoryUncheckedUpdateManyWithoutActorAccountNestedInput
@@ -1934,6 +2109,7 @@ export type UserAccountCreateWithoutPaymentInstructionsInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -1958,6 +2134,7 @@ export type UserAccountUncheckedCreateWithoutPaymentInstructionsInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -1998,6 +2175,7 @@ export type UserAccountUpdateWithoutPaymentInstructionsInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -2022,6 +2200,7 @@ export type UserAccountUncheckedUpdateWithoutPaymentInstructionsInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -2047,6 +2226,7 @@ export type UserAccountCreateWithoutComplaintsInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
   complaintHistory?: Prisma.ComplaintHistoryCreateNestedManyWithoutActorAccountInput
@@ -2071,6 +2251,7 @@ export type UserAccountUncheckedCreateWithoutComplaintsInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
   complaintHistory?: Prisma.ComplaintHistoryUncheckedCreateNestedManyWithoutActorAccountInput
@@ -2111,6 +2292,7 @@ export type UserAccountUpdateWithoutComplaintsInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
   complaintHistory?: Prisma.ComplaintHistoryUpdateManyWithoutActorAccountNestedInput
@@ -2135,6 +2317,7 @@ export type UserAccountUncheckedUpdateWithoutComplaintsInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
   complaintHistory?: Prisma.ComplaintHistoryUncheckedUpdateManyWithoutActorAccountNestedInput
@@ -2159,6 +2342,7 @@ export type UserAccountCreateWithoutComplaintMessagesInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintHistory?: Prisma.ComplaintHistoryCreateNestedManyWithoutActorAccountInput
@@ -2183,6 +2367,7 @@ export type UserAccountUncheckedCreateWithoutComplaintMessagesInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintHistory?: Prisma.ComplaintHistoryUncheckedCreateNestedManyWithoutActorAccountInput
@@ -2223,6 +2408,7 @@ export type UserAccountUpdateWithoutComplaintMessagesInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintHistory?: Prisma.ComplaintHistoryUpdateManyWithoutActorAccountNestedInput
@@ -2247,6 +2433,7 @@ export type UserAccountUncheckedUpdateWithoutComplaintMessagesInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintHistory?: Prisma.ComplaintHistoryUncheckedUpdateManyWithoutActorAccountNestedInput
@@ -2271,6 +2458,7 @@ export type UserAccountCreateWithoutComplaintHistoryInput = {
   referralReceived?: Prisma.ReferralRelationshipCreateNestedOneWithoutTargetAccountInput
   person: Prisma.PersonCreateNestedOneWithoutAccountsInput
   wallet?: Prisma.WalletCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageCreateNestedManyWithoutSenderAccountInput
@@ -2295,6 +2483,7 @@ export type UserAccountUncheckedCreateWithoutComplaintHistoryInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedCreateNestedManyWithoutSourceAccountInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedCreateNestedOneWithoutTargetAccountInput
   wallet?: Prisma.WalletUncheckedCreateNestedOneWithoutAccountInput
+  pointsAccount?: Prisma.PointsAccountUncheckedCreateNestedOneWithoutAccountInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedCreateNestedManyWithoutRecipientInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutAccountInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedCreateNestedManyWithoutSenderAccountInput
@@ -2335,6 +2524,7 @@ export type UserAccountUpdateWithoutComplaintHistoryInput = {
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountsNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -2359,6 +2549,7 @@ export type UserAccountUncheckedUpdateWithoutComplaintHistoryInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -2393,6 +2584,7 @@ export type UserAccountUpdateWithoutPersonInput = {
   referralsGiven?: Prisma.ReferralRelationshipUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUpdateManyWithoutSenderAccountNestedInput
@@ -2417,6 +2609,7 @@ export type UserAccountUncheckedUpdateWithoutPersonInput = {
   referralsGiven?: Prisma.ReferralRelationshipUncheckedUpdateManyWithoutSourceAccountNestedInput
   referralReceived?: Prisma.ReferralRelationshipUncheckedUpdateOneWithoutTargetAccountNestedInput
   wallet?: Prisma.WalletUncheckedUpdateOneWithoutAccountNestedInput
+  pointsAccount?: Prisma.PointsAccountUncheckedUpdateOneWithoutAccountNestedInput
   financialAdjustments?: Prisma.FinancialAdjustmentUncheckedUpdateManyWithoutRecipientNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutAccountNestedInput
   complaintMessages?: Prisma.ComplaintMessageUncheckedUpdateManyWithoutSenderAccountNestedInput
@@ -2548,6 +2741,7 @@ export type UserAccountSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   referralReceived?: boolean | Prisma.UserAccount$referralReceivedArgs<ExtArgs>
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   wallet?: boolean | Prisma.UserAccount$walletArgs<ExtArgs>
+  pointsAccount?: boolean | Prisma.UserAccount$pointsAccountArgs<ExtArgs>
   financialAdjustments?: boolean | Prisma.UserAccount$financialAdjustmentsArgs<ExtArgs>
   complaints?: boolean | Prisma.UserAccount$complaintsArgs<ExtArgs>
   complaintMessages?: boolean | Prisma.UserAccount$complaintMessagesArgs<ExtArgs>
@@ -2581,6 +2775,7 @@ export type UserAccountInclude<ExtArgs extends runtime.Types.Extensions.Internal
   referralReceived?: boolean | Prisma.UserAccount$referralReceivedArgs<ExtArgs>
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   wallet?: boolean | Prisma.UserAccount$walletArgs<ExtArgs>
+  pointsAccount?: boolean | Prisma.UserAccount$pointsAccountArgs<ExtArgs>
   financialAdjustments?: boolean | Prisma.UserAccount$financialAdjustmentsArgs<ExtArgs>
   complaints?: boolean | Prisma.UserAccount$complaintsArgs<ExtArgs>
   complaintMessages?: boolean | Prisma.UserAccount$complaintMessagesArgs<ExtArgs>
@@ -2601,6 +2796,7 @@ export type $UserAccountPayload<ExtArgs extends runtime.Types.Extensions.Interna
     referralReceived: Prisma.$ReferralRelationshipPayload<ExtArgs> | null
     person: Prisma.$PersonPayload<ExtArgs>
     wallet: Prisma.$WalletPayload<ExtArgs> | null
+    pointsAccount: Prisma.$PointsAccountPayload<ExtArgs> | null
     financialAdjustments: Prisma.$FinancialAdjustmentPayload<ExtArgs>[]
     complaints: Prisma.$ComplaintPayload<ExtArgs>[]
     complaintMessages: Prisma.$ComplaintMessagePayload<ExtArgs>[]
@@ -2966,6 +3162,7 @@ export interface Prisma__UserAccountClient<T, Null = never, ExtArgs extends runt
   referralReceived<T extends Prisma.UserAccount$referralReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserAccount$referralReceivedArgs<ExtArgs>>): Prisma.Prisma__ReferralRelationshipClient<runtime.Types.Result.GetResult<Prisma.$ReferralRelationshipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   person<T extends Prisma.PersonDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PersonDefaultArgs<ExtArgs>>): Prisma.Prisma__PersonClient<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   wallet<T extends Prisma.UserAccount$walletArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserAccount$walletArgs<ExtArgs>>): Prisma.Prisma__WalletClient<runtime.Types.Result.GetResult<Prisma.$WalletPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  pointsAccount<T extends Prisma.UserAccount$pointsAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserAccount$pointsAccountArgs<ExtArgs>>): Prisma.Prisma__PointsAccountClient<runtime.Types.Result.GetResult<Prisma.$PointsAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   financialAdjustments<T extends Prisma.UserAccount$financialAdjustmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserAccount$financialAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinancialAdjustmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   complaints<T extends Prisma.UserAccount$complaintsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserAccount$complaintsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComplaintPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   complaintMessages<T extends Prisma.UserAccount$complaintMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserAccount$complaintMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComplaintMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3544,6 +3741,25 @@ export type UserAccount$walletArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   include?: Prisma.WalletInclude<ExtArgs> | null
   where?: Prisma.WalletWhereInput
+}
+
+/**
+ * UserAccount.pointsAccount
+ */
+export type UserAccount$pointsAccountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PointsAccount
+   */
+  select?: Prisma.PointsAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PointsAccount
+   */
+  omit?: Prisma.PointsAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PointsAccountInclude<ExtArgs> | null
+  where?: Prisma.PointsAccountWhereInput
 }
 
 /**

@@ -74,6 +74,11 @@ export const ModelName = {
   CommissionRule: 'CommissionRule',
   CommissionTransaction: 'CommissionTransaction',
   AdminAccount: 'AdminAccount',
+  AdminAuditLog: 'AdminAuditLog',
+  PointsAccount: 'PointsAccount',
+  PointsTransaction: 'PointsTransaction',
+  PointsLot: 'PointsLot',
+  PointsRedemptionAllocation: 'PointsRedemptionAllocation',
   Wallet: 'Wallet',
   WalletTransaction: 'WalletTransaction',
   FinancialAdjustment: 'FinancialAdjustment',
@@ -86,7 +91,8 @@ export const ModelName = {
   ComplaintMessage: 'ComplaintMessage',
   ComplaintAttachment: 'ComplaintAttachment',
   ComplaintAssignment: 'ComplaintAssignment',
-  ComplaintHistory: 'ComplaintHistory'
+  ComplaintHistory: 'ComplaintHistory',
+  Notification: 'Notification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -330,12 +336,15 @@ export const OrderScalarFieldEnum = {
   subtotal: 'subtotal',
   shippingFee: 'shippingFee',
   discount: 'discount',
+  pointsRedeemed: 'pointsRedeemed',
+  pointsDiscount: 'pointsDiscount',
   totalAmount: 'totalAmount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   processingAt: 'processingAt',
   shippingAt: 'shippingAt',
   commissionEligibleAt: 'commissionEligibleAt',
+  commissionReviewUntil: 'commissionReviewUntil',
   deliveredAt: 'deliveredAt',
   customerReceivedAt: 'customerReceivedAt',
   estimatedDeliveryAt: 'estimatedDeliveryAt',
@@ -399,6 +408,7 @@ export const CommissionTransactionScalarFieldEnum = {
   percentage: 'percentage',
   amount: 'amount',
   status: 'status',
+  reviewCompletedAt: 'reviewCompletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -412,6 +422,7 @@ export const AdminAccountScalarFieldEnum = {
   email: 'email',
   passwordHash: 'passwordHash',
   role: 'role',
+  permissions: 'permissions',
   status: 'status',
   createdById: 'createdById',
   createdAt: 'createdAt',
@@ -419,6 +430,79 @@ export const AdminAccountScalarFieldEnum = {
 } as const
 
 export type AdminAccountScalarFieldEnum = (typeof AdminAccountScalarFieldEnum)[keyof typeof AdminAccountScalarFieldEnum]
+
+
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  adminId: 'adminId',
+  adminUsername: 'adminUsername',
+  adminRole: 'adminRole',
+  action: 'action',
+  module: 'module',
+  method: 'method',
+  path: 'path',
+  statusCode: 'statusCode',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
+export const PointsAccountScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  balance: 'balance',
+  lifetimeEarned: 'lifetimeEarned',
+  lifetimeSpent: 'lifetimeSpent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PointsAccountScalarFieldEnum = (typeof PointsAccountScalarFieldEnum)[keyof typeof PointsAccountScalarFieldEnum]
+
+
+export const PointsTransactionScalarFieldEnum = {
+  id: 'id',
+  pointsAccountId: 'pointsAccountId',
+  type: 'type',
+  pointsDelta: 'pointsDelta',
+  balanceBefore: 'balanceBefore',
+  balanceAfter: 'balanceAfter',
+  referenceOrderId: 'referenceOrderId',
+  sourceTransactionId: 'sourceTransactionId',
+  createdByAdminId: 'createdByAdminId',
+  expiresAt: 'expiresAt',
+  description: 'description',
+  createdAt: 'createdAt'
+} as const
+
+export type PointsTransactionScalarFieldEnum = (typeof PointsTransactionScalarFieldEnum)[keyof typeof PointsTransactionScalarFieldEnum]
+
+
+export const PointsLotScalarFieldEnum = {
+  id: 'id',
+  pointsAccountId: 'pointsAccountId',
+  sourceTransactionId: 'sourceTransactionId',
+  originalPoints: 'originalPoints',
+  remainingPoints: 'remainingPoints',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PointsLotScalarFieldEnum = (typeof PointsLotScalarFieldEnum)[keyof typeof PointsLotScalarFieldEnum]
+
+
+export const PointsRedemptionAllocationScalarFieldEnum = {
+  id: 'id',
+  redemptionTransactionId: 'redemptionTransactionId',
+  pointsLotId: 'pointsLotId',
+  pointsConsumed: 'pointsConsumed',
+  createdAt: 'createdAt'
+} as const
+
+export type PointsRedemptionAllocationScalarFieldEnum = (typeof PointsRedemptionAllocationScalarFieldEnum)[keyof typeof PointsRedemptionAllocationScalarFieldEnum]
 
 
 export const WalletScalarFieldEnum = {
@@ -546,6 +630,7 @@ export const ComplaintScalarFieldEnum = {
   accountId: 'accountId',
   category: 'category',
   subject: 'subject',
+  details: 'details',
   status: 'status',
   resolutionReason: 'resolutionReason',
   firstResponseAt: 'firstResponseAt',
@@ -615,12 +700,37 @@ export const ComplaintHistoryScalarFieldEnum = {
 export type ComplaintHistoryScalarFieldEnum = (typeof ComplaintHistoryScalarFieldEnum)[keyof typeof ComplaintHistoryScalarFieldEnum]
 
 
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  recipientType: 'recipientType',
+  recipientId: 'recipientId',
+  type: 'type',
+  title: 'title',
+  message: 'message',
+  targetUrl: 'targetUrl',
+  metadata: 'metadata',
+  readAt: 'readAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const NullsOrder = {
@@ -760,6 +870,23 @@ export const CommissionRuleOrderByRelevanceFieldEnum = {
 export type CommissionRuleOrderByRelevanceFieldEnum = (typeof CommissionRuleOrderByRelevanceFieldEnum)[keyof typeof CommissionRuleOrderByRelevanceFieldEnum]
 
 
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
 export const AdminAccountOrderByRelevanceFieldEnum = {
   username: 'username',
   email: 'email',
@@ -767,6 +894,27 @@ export const AdminAccountOrderByRelevanceFieldEnum = {
 } as const
 
 export type AdminAccountOrderByRelevanceFieldEnum = (typeof AdminAccountOrderByRelevanceFieldEnum)[keyof typeof AdminAccountOrderByRelevanceFieldEnum]
+
+
+export const AdminAuditLogOrderByRelevanceFieldEnum = {
+  adminUsername: 'adminUsername',
+  adminRole: 'adminRole',
+  action: 'action',
+  module: 'module',
+  method: 'method',
+  path: 'path',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent'
+} as const
+
+export type AdminAuditLogOrderByRelevanceFieldEnum = (typeof AdminAuditLogOrderByRelevanceFieldEnum)[keyof typeof AdminAuditLogOrderByRelevanceFieldEnum]
+
+
+export const PointsTransactionOrderByRelevanceFieldEnum = {
+  description: 'description'
+} as const
+
+export type PointsTransactionOrderByRelevanceFieldEnum = (typeof PointsTransactionOrderByRelevanceFieldEnum)[keyof typeof PointsTransactionOrderByRelevanceFieldEnum]
 
 
 export const WalletTransactionOrderByRelevanceFieldEnum = {
@@ -845,4 +993,15 @@ export const ComplaintHistoryOrderByRelevanceFieldEnum = {
 } as const
 
 export type ComplaintHistoryOrderByRelevanceFieldEnum = (typeof ComplaintHistoryOrderByRelevanceFieldEnum)[keyof typeof ComplaintHistoryOrderByRelevanceFieldEnum]
+
+
+export const NotificationOrderByRelevanceFieldEnum = {
+  recipientType: 'recipientType',
+  type: 'type',
+  title: 'title',
+  message: 'message',
+  targetUrl: 'targetUrl'
+} as const
+
+export type NotificationOrderByRelevanceFieldEnum = (typeof NotificationOrderByRelevanceFieldEnum)[keyof typeof NotificationOrderByRelevanceFieldEnum]
 

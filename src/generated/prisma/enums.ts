@@ -295,3 +295,14 @@ export const ComplaintActorType = {
 } as const
 
 export type ComplaintActorType = (typeof ComplaintActorType)[keyof typeof ComplaintActorType]
+
+
+export const PointsTransactionType = {
+  EARN: 'EARN',
+  REDEEM: 'REDEEM',
+  EXPIRE: 'EXPIRE',
+  REFUND_REVERSAL: 'REFUND_REVERSAL',
+  ADJUSTMENT: 'ADJUSTMENT'
+} as const
+
+export type PointsTransactionType = (typeof PointsTransactionType)[keyof typeof PointsTransactionType]
