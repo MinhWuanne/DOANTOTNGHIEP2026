@@ -166,7 +166,10 @@ export class AccountService {
         },
       });
 
-      if (input.platform === AccountPlatform.MEMBER) {
+      if (
+        input.platform === AccountPlatform.MEMBER ||
+        input.platform === AccountPlatform.FRANCHISE
+      ) {
         await tx.bankAccount.create({
           data: {
             accountNumber: `DUCKBANK-${Date.now()}-${Math.floor(
