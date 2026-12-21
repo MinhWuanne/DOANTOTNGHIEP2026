@@ -1869,6 +1869,28 @@ export class PaymentInstructionService {
   }
 
   // ============================================================
+  // LIST WALLET TOP-UP INSTRUCTIONS
+  // Keep terminal and active instructions available to the owner.
+  // ============================================================
+
+  async getWalletTopUpInstructions(accountId: bigint | number) {
+    const id = BigInt(accountId);
+    return prisma.paymentInstruction.findMany({
+      where: {
+        accountId: id,
+        type: PaymentInstructionType.WALLET_TOP_UP,
+      },
+      include: {
+        bankAccount: {
+          select: { accountNumber: true },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+  }
+
+  // ============================================================
   // GET INSTRUCTION
   // ============================================================
 
