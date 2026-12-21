@@ -173,6 +173,14 @@ export async function createMemberWithdrawalRequest(
   );
 }
 
+export async function getMemberWalletTopUpInstructions(
+  accountId: string,
+): Promise<MemberWalletTopUpInstruction[]> {
+  return requestMemberWallet<MemberWalletTopUpInstruction[]>(
+    `/wallets/${encodeURIComponent(accountId)}/top-up-instructions`,
+  );
+}
+
 export async function createMemberWalletTopUpInstruction(
   accountId: string,
   data: CreateMemberWalletTopUpRequest,
