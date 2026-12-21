@@ -11,6 +11,7 @@ import {
   type MemberWalletTransaction,
   type MemberWithdrawalBankAccount,
   createMemberWalletTopUpInstruction,
+  getMemberWalletTopUpInstructions,
   type MemberWalletTopUpInstruction,
 } from "../../services/api/member-wallet.api";
 
@@ -105,6 +106,7 @@ export default function MemberWalletPage() {
   const [topUpError, setTopUpError] = useState("");
   const [topUpInstruction, setTopUpInstruction] =
     useState<MemberWalletTopUpInstruction | null>(null);
+  const [topUpInstructions, setTopUpInstructions] = useState<MemberWalletTopUpInstruction[]>([]);
   const [topUpCopySuccess, setTopUpCopySuccess] = useState(false);
 
   useEffect(() => {
@@ -291,6 +293,7 @@ export default function MemberWalletPage() {
       );
 
       setTopUpInstruction(instruction);
+      setTopUpInstructions((current) => [instruction, ...current.filter((item) => item.id !== instruction.id)]);
       setTopUpAmount("");
     } catch (submitError) {
       const errorCode =
@@ -335,60 +338,45 @@ export default function MemberWalletPage() {
     }
   }
 
-  // Refresh wallet data while a top-up instruction is waiting.
-  // Once reconciliation creates its TOP_UP ledger entry, remove the
-  // stale instruction card and show the updated wallet balance/history.
+  // Reload persisted top-up instructions so WAITING and terminal states
+  // remain visible after page refresh and update after bank reconciliation.
   useEffect(() => {
-    if (
-      !topUpInstruction ||
-      topUpInstruction.status !== "WAITING" ||
-      !memberAccountId
-    ) {
-      return;
-    }
+    if (!memberAccountId) return;
 
     let cancelled = false;
 
     const refreshTopUpStatus = async () => {
       try {
-        const [walletBalance, walletTransactions] = await Promise.all([
+        const [walletBalance, walletTransactions, instructions] = await Promise.all([
           getMemberWalletBalance(memberAccountId),
           getMemberWalletTransactions(memberAccountId),
+          getMemberWalletTopUpInstructions(memberAccountId),
         ]);
 
         if (cancelled) return;
 
         setBalance(walletBalance);
         setTransactions(walletTransactions);
+        setTopUpInstructions(instructions);
 
-        const isReconciled = walletTransactions.some(
-          (transaction) =>
-            transaction.type === "TOP_UP" &&
-            transaction.description?.includes(
-              topUpInstruction.transferContent,
-            ),
+        setTopUpInstruction((current) =>
+          current
+            ? instructions.find((item) => item.id === current.id) ?? current
+            : null,
         );
-
-        if (isReconciled) {
-          setTopUpInstruction(null);
-          setTopUpCopySuccess(false);
-        }
       } catch {
-        // Keep the current instruction visible; the next poll can retry.
+        // Keep cached data visible; the next refresh can retry.
       }
     };
 
     void refreshTopUpStatus();
-    const intervalId = window.setInterval(
-      () => void refreshTopUpStatus(),
-      5000,
-    );
+    const intervalId = window.setInterval(() => void refreshTopUpStatus(), 5000);
 
     return () => {
       cancelled = true;
       window.clearInterval(intervalId);
     };
-  }, [topUpInstruction, memberAccountId]);
+  }, [memberAccountId]);
 
   return (
     <main className="member-wallet-page">
@@ -764,6 +752,49 @@ export default function MemberWalletPage() {
                 chưa làm tăng số dư ví; số dư sẽ được cập nhật sau khi
                 hệ thống xác nhận giao dịch hợp lệ.
               </p>
+            </div>
+          )}
+        </section>
+
+        <section className="member-wallet-history" aria-labelledby="member-wallet-topup-history-title">
+          <div className="member-wallet-history-header">
+            <div>
+              <span className="member-wallet-eyebrow">TOP-UP REQUESTS</span>
+              <h2 id="member-wallet-topup-history-title">Lịch sử lệnh nạp tiền</h2>
+              <p>Hiển thị cả lệnh đang chờ, đã hoàn tất, hết hạn và bị hủy/từ chối.</p>
+            </div>
+            <span className="member-wallet-transaction-count">{topUpInstructions.length} lệnh</span>
+          </div>
+          {topUpInstructions.length === 0 ? (
+            <div className="member-wallet-state"><p>Bạn chưa tạo lệnh nạp tiền nào.</p></div>
+          ) : (
+            <div className="member-wallet-table-wrapper">
+              <table className="member-wallet-table">
+                <thead><tr><th>Mã lệnh</th><th>Ngày tạo</th><th>Số tiền</th><th>Đã nhận</th><th>Trạng thái</th><th>Hạn thanh toán</th></tr></thead>
+                <tbody>
+                  {topUpInstructions.map((instruction) => {
+                    const statusLabels: Record<string, string> = {
+                      WAITING: "Đang chờ",
+                      PARTIALLY_PAID: "Đã nhận một phần",
+                      COMPLETED: "Thành công",
+                      MANUAL_APPROVED: "Đã duyệt thủ công",
+                      OVERPAID: "Thừa tiền",
+                      EXPIRED: "Đã hết hạn",
+                      CANCELLED: "Đã hủy / từ chối",
+                    };
+                    return (
+                      <tr key={instruction.id}>
+                        <td><strong>#{instruction.id}</strong><br /><span className="member-wallet-transaction-description">{instruction.transferContent}</span></td>
+                        <td className="member-wallet-date">{formatDate(instruction.createdAt)}</td>
+                        <td className="member-wallet-money">{formatCurrency(instruction.expectedAmount)}</td>
+                        <td className="member-wallet-money">{formatCurrency(instruction.receivedAmount)}</td>
+                        <td><span className="member-wallet-topup-status">{statusLabels[instruction.status] ?? instruction.status}</span></td>
+                        <td className="member-wallet-date">{formatDate(instruction.expiresAt)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </section>
