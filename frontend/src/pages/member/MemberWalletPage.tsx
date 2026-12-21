@@ -335,6 +335,61 @@ export default function MemberWalletPage() {
     }
   }
 
+  // Refresh wallet data while a top-up instruction is waiting.
+  // Once reconciliation creates its TOP_UP ledger entry, remove the
+  // stale instruction card and show the updated wallet balance/history.
+  useEffect(() => {
+    if (
+      !topUpInstruction ||
+      topUpInstruction.status !== "WAITING" ||
+      !memberAccountId
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const refreshTopUpStatus = async () => {
+      try {
+        const [walletBalance, walletTransactions] = await Promise.all([
+          getMemberWalletBalance(memberAccountId),
+          getMemberWalletTransactions(memberAccountId),
+        ]);
+
+        if (cancelled) return;
+
+        setBalance(walletBalance);
+        setTransactions(walletTransactions);
+
+        const isReconciled = walletTransactions.some(
+          (transaction) =>
+            transaction.type === "TOP_UP" &&
+            transaction.description?.includes(
+              topUpInstruction.transferContent,
+            ),
+        );
+
+        if (isReconciled) {
+          setTopUpInstruction(null);
+          setTopUpCopySuccess(false);
+        }
+      } catch {
+        // Keep the current instruction visible; the next poll can retry.
+      }
+    };
+
+    void refreshTopUpStatus();
+    const intervalId = window.setInterval(
+      () => void refreshTopUpStatus(),
+      5000,
+    );
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [topUpInstruction, memberAccountId]);
+
   return (
     <main className="member-wallet-page">
       <div className="member-wallet-container">
