@@ -88,6 +88,10 @@ export class PaymentController {
     };
   }
 
+  async getWalletTopUpInstructions(accountId: string | number) {
+    return paymentInstructionService.getWalletTopUpInstructions(BigInt(accountId));
+  }
+
   async createWalletTopUpInstruction(
     accountId: string | number,
     amount: string | number,
