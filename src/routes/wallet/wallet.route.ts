@@ -97,6 +97,23 @@ export async function walletRoutes(app: FastifyInstance) {
     },
   );
 
+  // GET /wallets/:accountId/top-up-instructions
+  app.get(
+    "/wallets/:accountId/top-up-instructions",
+    {
+      preHandler: [authMiddleware, accountOwnershipMiddleware],
+    },
+    async (request, reply) => {
+      try {
+        const params = request.params as { accountId: string };
+        const instructions = await paymentController.getWalletTopUpInstructions(params.accountId);
+        return reply.send({ success: true, data: instructions });
+      } catch (error) {
+        return handleWalletError(reply, error);
+      }
+    },
+  );
+
   // GET /wallets/:accountId/bank-accounts
   app.get(
     "/wallets/:accountId/bank-accounts",
