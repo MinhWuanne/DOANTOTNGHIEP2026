@@ -14,6 +14,36 @@ type PrismaTransactionClient = Parameters<
 
 export class WalletService {
   // ============================================================
+  // ENSURE WALLET
+  // Older MEMBER accounts may predate the wallet creation flow or
+  // have a missing wallet row. Recreate only the platform ledger
+  // with a zero balance; MockBank funds remain separate and are
+  // credited only after payment-instruction reconciliation.
+  // ============================================================
+  private async ensureWallet(accountId: bigint | number) {
+    const id = BigInt(accountId);
+
+    const account = await prisma.userAccount.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!account) {
+      throw new Error("ACCOUNT_NOT_FOUND");
+    }
+
+    return prisma.wallet.upsert({
+      where: { accountId: id },
+      update: {},
+      create: {
+        accountId: id,
+        balance: new Prisma.Decimal(0),
+        reservedBalance: new Prisma.Decimal(0),
+      },
+    });
+  }
+
+  // ============================================================
   // GET MEMBER WITHDRAWAL BANK ACCOUNTS
   // Chỉ trả về tài khoản ngân hàng ACTIVE thuộc đúng UserAccount.
   // ============================================================
@@ -123,6 +153,8 @@ export class WalletService {
   async getWallet(accountId: bigint | number) {
     const id = BigInt(accountId);
 
+    await this.ensureWallet(id);
+
     const wallet = await prisma.wallet.findUnique({
       where: { accountId: id },
       include: {
@@ -155,20 +187,7 @@ export class WalletService {
   // GET BALANCE
   // ============================================================
   async getBalance(accountId: bigint | number) {
-    const wallet = await prisma.wallet.findUnique({
-      where: {
-        accountId: BigInt(accountId),
-      },
-      select: {
-        id: true,
-        balance: true,
-        reservedBalance: true,
-      },
-    });
-
-    if (!wallet) {
-      throw new Error("WALLET_NOT_FOUND");
-    }
+    const wallet = await this.ensureWallet(accountId);
 
     const availableBalance =
       new Prisma.Decimal(wallet.balance)
@@ -478,18 +497,7 @@ export class WalletService {
   // GET TRANSACTIONS
   // ============================================================
   async getTransactions(accountId: bigint | number) {
-    const wallet = await prisma.wallet.findUnique({
-      where: {
-        accountId: BigInt(accountId),
-      },
-      select: {
-        id: true,
-      },
-    });
-
-    if (!wallet) {
-      throw new Error("WALLET_NOT_FOUND");
-    }
+    const wallet = await this.ensureWallet(accountId);
 
     return prisma.walletTransaction.findMany({
       where: {
