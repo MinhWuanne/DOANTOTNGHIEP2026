@@ -983,10 +983,8 @@ function AdminMemberSupportPage() {
       selectedComplaint?.category === "PAYMENT" &&
       selectedComplaint.subject === "Kiểm tra nạp tiền";
     if (!selectedComplaint || (selectedComplaint.category !== "WALLET" && !isPaymentTopUpComplaint)) return;
-    if (isPaymentTopUpComplaint && walletAdjustmentDirection !== "CREDIT") {
-      setWalletAdjustmentError("Khi xử lý nạp tiền, chỉ được cộng tiền vào ví.");
-      return;
-    }
+    const adjustmentDirection = isPaymentTopUpComplaint ? "CREDIT" : walletAdjustmentDirection;
+    const adjustmentReason = isPaymentTopUpComplaint ? "MEMBER_COMPLAINT" : walletAdjustmentReason;
     if (isPaymentTopUpComplaint && !walletAdjustmentNote.trim()) {
       setWalletAdjustmentError("Vui lòng ghi rõ căn cứ đối soát và lý do cộng tiền thủ công.");
       return;
@@ -995,7 +993,7 @@ function AdminMemberSupportPage() {
       setWalletAdjustmentError("Vui lòng nhập số tiền hợp lệ, tối đa 2 chữ số thập phân.");
       return;
     }
-    if ((walletAdjustmentReason === "OTHER" || isPaymentTopUpComplaint) && !walletAdjustmentNote.trim()) {
+    if ((adjustmentReason === "OTHER" || isPaymentTopUpComplaint) && !walletAdjustmentNote.trim()) {
       setWalletAdjustmentError("Vui lòng ghi rõ lý do điều chỉnh.");
       return;
     }
@@ -1014,9 +1012,9 @@ function AdminMemberSupportPage() {
       const adjustment = await createAdminFinancialAdjustment(accessToken, {
         recipientAccountId: selectedComplaint.accountId,
         complaintId: selectedComplaint.id,
-        direction: walletAdjustmentDirection,
+        direction: adjustmentDirection,
         amount: walletAdjustmentAmount.trim(),
-        reason: walletAdjustmentReason,
+        reason: adjustmentReason,
         note: walletAdjustmentNote.trim() || undefined,
       });
       setWalletAdjustmentTicketCode(adjustment.ticketCode);
@@ -2706,19 +2704,25 @@ function AdminMemberSupportPage() {
                       {walletAdjustmentStatus !== "COMPLETED" && (
                         <>
                           <label htmlFor="wallet-adjustment-direction">Loại điều chỉnh</label>
-                          <select id="wallet-adjustment-direction" value={walletAdjustmentDirection} onChange={(event) => setWalletAdjustmentDirection(event.target.value as "CREDIT" | "DEBIT")} disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"}>
+                          <select id="wallet-adjustment-direction" value={selectedComplaint.category === "PAYMENT" ? "CREDIT" : walletAdjustmentDirection} onChange={(event) => setWalletAdjustmentDirection(event.target.value as "CREDIT" | "DEBIT")} disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING" || selectedComplaint.category === "PAYMENT"}>
                             <option value="CREDIT">Cộng tiền vào ví</option>
                             {selectedComplaint.category !== "PAYMENT" && <option value="DEBIT">Trừ tiền khỏi ví</option>}
                           </select>
                           <label htmlFor="wallet-adjustment-amount">Số tiền (VNĐ)</label>
                           <input id="wallet-adjustment-amount" type="number" min="0.01" step="0.01" value={walletAdjustmentAmount} onChange={(event) => setWalletAdjustmentAmount(event.target.value)} placeholder="Nhập số tiền cần điều chỉnh" disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"} />
                           <label htmlFor="wallet-adjustment-reason">Lý do điều chỉnh</label>
-                          <select id="wallet-adjustment-reason" value={walletAdjustmentReason} onChange={(event) => setWalletAdjustmentReason(event.target.value as typeof walletAdjustmentReason)} disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"}>
-                            {selectedComplaint.account.platform === "MEMBER" && <option value="MEMBER_COMPLAINT">Xử lý khiếu nại thành viên</option>}
-                            {selectedComplaint.account.platform === "FRANCHISE" && <option value="FRANCHISE_COMPLAINT">Xử lý khiếu nại Franchise</option>}
-                            <option value="TRANSACTION_CORRECTION">Điều chỉnh sai lệch giao dịch</option>
-                            <option value="COMPENSATION">Bồi hoàn / đền bù</option>
-                            <option value="OTHER">Lý do khác</option>
+                          <select id="wallet-adjustment-reason" value={selectedComplaint.category === "PAYMENT" ? "MEMBER_COMPLAINT" : walletAdjustmentReason} onChange={(event) => setWalletAdjustmentReason(event.target.value as typeof walletAdjustmentReason)} disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING" || selectedComplaint.category === "PAYMENT"}>
+                            {selectedComplaint.category === "PAYMENT" ? (
+                              <option value="MEMBER_COMPLAINT">Xử lý khiếu nại thành viên</option>
+                            ) : (
+                              <>
+                                {selectedComplaint.account.platform === "MEMBER" && <option value="MEMBER_COMPLAINT">Xử lý khiếu nại thành viên</option>}
+                                {selectedComplaint.account.platform === "FRANCHISE" && <option value="FRANCHISE_COMPLAINT">Xử lý khiếu nại Franchise</option>}
+                                <option value="TRANSACTION_CORRECTION">Điều chỉnh sai lệch giao dịch</option>
+                                <option value="COMPENSATION">Bồi hoàn / đền bù</option>
+                                <option value="OTHER">Lý do khác</option>
+                              </>
+                            )}
                           </select>
                           <label htmlFor="wallet-adjustment-note">Căn cứ / ghi chú điều chỉnh</label>
                           <textarea id="wallet-adjustment-note" rows={2} value={walletAdjustmentNote} onChange={(event) => setWalletAdjustmentNote(event.target.value)} placeholder="Ghi rõ căn cứ đối soát, giao dịch liên quan và lý do cộng/trừ..." disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"} />
