@@ -40,7 +40,7 @@ const ORDER_CONFIRMATION_MESSAGE = "__ORDER_CONFIRMATION_CARD__";
 
 const BUSINESS_RESOLUTION_OPTIONS: Record<string, Record<string, { value: string; label: string }[]>> = {
   PAYMENT: {
-    "Kiểm tra nạp tiền": [{ value: "TOPUP_CONFIRMED", label: "Đã xác nhận nạp tiền" }, { value: "TOPUP_PENDING", label: "Đang đối soát giao dịch" }, { value: "TOPUP_REJECTED", label: "Không tìm thấy giao dịch hợp lệ" }, { value: "TOPUP_REFUNDED", label: "Đã hoàn/điều chỉnh giao dịch" }, { value: "OTHER", label: "Phương án khác" }],
+    "Kiểm tra nạp tiền": [{ value: "TOPUP_CONFIRMED", label: "Đã xác nhận nạp tiền" }, { value: "TOPUP_MANUAL_CREDIT", label: "Đã cộng tiền thủ công vào ví" }, { value: "TOPUP_PENDING", label: "Đang đối soát giao dịch" }, { value: "TOPUP_REJECTED", label: "Không tìm thấy giao dịch hợp lệ" }, { value: "TOPUP_REFUNDED", label: "Đã hoàn/điều chỉnh giao dịch" }, { value: "OTHER", label: "Phương án khác" }],
     "Đã thanh toán nhưng đơn hàng chưa cập nhật": [{ value: "PAYMENT_CONFIRMED", label: "Đã xác nhận thanh toán và cập nhật đơn" }, { value: "SYNC_PENDING", label: "Đang đồng bộ trạng thái thanh toán" }, { value: "PAYMENT_NOT_FOUND", label: "Chưa tìm thấy giao dịch" }, { value: "OTHER", label: "Phương án khác" }],
     "Bị trừ tiền nhưng giao dịch chưa được ghi nhận": [{ value: "RECONCILED", label: "Đã đối soát và ghi nhận giao dịch" }, { value: "BANK_INVESTIGATION", label: "Đang xác minh với ngân hàng/đối tác" }, { value: "REFUND_INITIATED", label: "Đã khởi tạo hoàn tiền" }, { value: "NO_DEBIT_FOUND", label: "Không ghi nhận khoản trừ tiền" }, { value: "OTHER", label: "Phương án khác" }],
   },
@@ -962,12 +962,23 @@ function AdminMemberSupportPage() {
   }
 
   async function handleCreateWalletAdjustment() {
-    if (!selectedComplaint || selectedComplaint.category !== "WALLET") return;
+    const isPaymentTopUpComplaint =
+      selectedComplaint?.category === "PAYMENT" &&
+      selectedComplaint.subject === "Kiểm tra nạp tiền";
+    if (!selectedComplaint || (selectedComplaint.category !== "WALLET" && !isPaymentTopUpComplaint)) return;
+    if (isPaymentTopUpComplaint && walletAdjustmentDirection !== "CREDIT") {
+      setWalletAdjustmentError("Khi xử lý nạp tiền, chỉ được cộng tiền vào ví.");
+      return;
+    }
+    if (isPaymentTopUpComplaint && !walletAdjustmentNote.trim()) {
+      setWalletAdjustmentError("Vui lòng ghi rõ căn cứ đối soát và lý do cộng tiền thủ công.");
+      return;
+    }
     if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(walletAdjustmentAmount.trim()) || Number(walletAdjustmentAmount) <= 0) {
       setWalletAdjustmentError("Vui lòng nhập số tiền hợp lệ, tối đa 2 chữ số thập phân.");
       return;
     }
-    if (walletAdjustmentReason === "OTHER" && !walletAdjustmentNote.trim()) {
+    if ((walletAdjustmentReason === "OTHER" || isPaymentTopUpComplaint) && !walletAdjustmentNote.trim()) {
       setWalletAdjustmentError("Vui lòng ghi rõ lý do điều chỉnh.");
       return;
     }
@@ -1046,7 +1057,8 @@ function AdminMemberSupportPage() {
     const outcome = options.find((option) => option.value === orderResolutionOutcome);
     if (!outcome) { setOrderResolutionError("Vui lòng chọn kết quả xử lý."); return; }
     if (
-      selectedComplaint.category === "WALLET" &&
+      (selectedComplaint.category === "WALLET" ||
+        (selectedComplaint.category === "PAYMENT" && selectedComplaint.subject === "Kiểm tra nạp tiền")) &&
       orderResolutionExecution === "COMPLETED" &&
       walletAdjustmentStatus === "PENDING"
     ) {
@@ -1059,6 +1071,15 @@ function AdminMemberSupportPage() {
       walletAdjustmentStatus !== "COMPLETED"
     ) {
       setOrderResolutionError("Bạn cần thực hiện và xác nhận điều chỉnh ví thành công trước khi ghi nhận nghiệp vụ này là đã xử lý.");
+      return;
+    }
+    if (
+      selectedComplaint.category === "PAYMENT" &&
+      selectedComplaint.subject === "Kiểm tra nạp tiền" &&
+      outcome.value === "TOPUP_MANUAL_CREDIT" &&
+      walletAdjustmentStatus !== "COMPLETED"
+    ) {
+      setOrderResolutionError("Bạn cần tạo và xác nhận cộng tiền thủ công thành công trước khi hoàn tất khiếu nại.");
       return;
     }
     if (
@@ -1147,7 +1168,11 @@ function AdminMemberSupportPage() {
 
   async function handleCloseConversation() {
     if (!selectedComplaint || isComplaintClosed || statusLoading) return;
-    if (selectedComplaint.category === "WALLET" && walletAdjustmentStatus === "PENDING") {
+    if (
+      (selectedComplaint.category === "WALLET" ||
+        (selectedComplaint.category === "PAYMENT" && selectedComplaint.subject === "Kiểm tra nạp tiền")) &&
+      walletAdjustmentStatus === "PENDING"
+    ) {
       setStatusError("Phiếu điều chỉnh ví vẫn đang chờ xác nhận. Hãy xác nhận hoặc đợi phiếu hết hạn trước khi kết thúc khiếu nại.");
       return;
     }
@@ -2658,16 +2683,16 @@ function AdminMemberSupportPage() {
                       {withdrawalActionError && <p className="admin-support-error" role="alert">{withdrawalActionError}</p>}
                     </div>
                   )}
-                  {selectedComplaint.category === "WALLET" && (
+                  {(selectedComplaint.category === "WALLET" || (selectedComplaint.category === "PAYMENT" && selectedComplaint.subject === "Kiểm tra nạp tiền")) && (
                     <div className="admin-support-wallet-adjustment">
-                      <h3>Điều chỉnh số dư ví thực tế</h3>
-                      <p>Thao tác này tạo phiếu điều chỉnh có thời hạn 15 phút. Số dư chỉ thay đổi sau khi Admin xác nhận lại bằng mật khẩu.</p>
+                      <h3>{selectedComplaint.category === "PAYMENT" ? "Cộng tiền thủ công vào ví" : "Điều chỉnh số dư ví thực tế"}</h3>
+                      <p>{selectedComplaint.category === "PAYMENT" ? "Dùng khi đã xác minh tiền thực nhận nhưng số tiền không khớp yêu cầu nạp. Thao tác chỉ cộng số tiền thực tế vào ví, không thay đổi trạng thái lệnh nạp." : "Thao tác này tạo phiếu điều chỉnh có thời hạn 15 phút. Số dư chỉ thay đổi sau khi Admin xác nhận lại bằng mật khẩu."}</p>
                       {walletAdjustmentStatus !== "COMPLETED" && (
                         <>
                           <label htmlFor="wallet-adjustment-direction">Loại điều chỉnh</label>
                           <select id="wallet-adjustment-direction" value={walletAdjustmentDirection} onChange={(event) => setWalletAdjustmentDirection(event.target.value as "CREDIT" | "DEBIT")} disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"}>
                             <option value="CREDIT">Cộng tiền vào ví</option>
-                            <option value="DEBIT">Trừ tiền khỏi ví</option>
+                            {selectedComplaint.category !== "PAYMENT" && <option value="DEBIT">Trừ tiền khỏi ví</option>}
                           </select>
                           <label htmlFor="wallet-adjustment-amount">Số tiền (VNĐ)</label>
                           <input id="wallet-adjustment-amount" type="number" min="0.01" step="0.01" value={walletAdjustmentAmount} onChange={(event) => setWalletAdjustmentAmount(event.target.value)} placeholder="Nhập số tiền cần điều chỉnh" disabled={walletAdjustmentLoading || walletAdjustmentStatus === "PENDING"} />
