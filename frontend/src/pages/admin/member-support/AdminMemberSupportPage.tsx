@@ -1751,7 +1751,7 @@ function AdminMemberSupportPage() {
                       >
                         {getComplaintStatusLabel(complaint.status)}
                       </span>
-                      {isComplaintResponseOverdue(complaint) && (
+                      {isComplaintResponseOverdue(complaint, currentTime) && (
                         <span className="admin-support-status open">Quá hạn 24h</span>
                       )}
                     </div>
