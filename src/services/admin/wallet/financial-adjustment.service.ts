@@ -168,6 +168,7 @@ export class FinancialAdjustmentService {
           id: true,
           accountId: true,
           category: true,
+          subject: true,
           status: true,
           assignments: {
             where: { adminId: createdByAdminId },
@@ -183,8 +184,24 @@ export class FinancialAdjustmentService {
       if (complaint.accountId !== recipientAccountId) {
         throw new Error("COMPLAINT_RECIPIENT_MISMATCH");
       }
-      if (complaint.category !== "WALLET") {
-        throw new Error("COMPLAINT_CATEGORY_NOT_WALLET");
+      const isPaymentTopUpComplaint =
+        complaint.category === "PAYMENT" &&
+        complaint.subject === "Kiểm tra nạp tiền";
+
+      if (complaint.category !== "WALLET" && !isPaymentTopUpComplaint) {
+        throw new Error("COMPLAINT_CATEGORY_NOT_SUPPORTED_FOR_ADJUSTMENT");
+      }
+
+      if (
+        isPaymentTopUpComplaint &&
+        (input.direction !== FinancialAdjustmentDirection.CREDIT ||
+          input.reason !== FinancialAdjustmentReason.MEMBER_COMPLAINT)
+      ) {
+        throw new Error("PAYMENT_COMPLAINT_ADJUSTMENT_MUST_BE_MEMBER_CREDIT");
+      }
+
+      if (isPaymentTopUpComplaint && !note) {
+        throw new Error("ADJUSTMENT_NOTE_REQUIRED");
       }
 
       if (complaint.assignments.length === 0) {
@@ -561,6 +578,7 @@ export class FinancialAdjustmentService {
               where: { id: complaintLink.complaintId },
               select: {
                 category: true,
+                subject: true,
                 status: true,
                 assignments: {
                   where: { adminId: confirmerAdminId },
@@ -568,7 +586,14 @@ export class FinancialAdjustmentService {
                 },
               },
             });
-            if (!linkedComplaint || linkedComplaint.category !== "WALLET") {
+            const isPaymentTopUpComplaint =
+              linkedComplaint?.category === "PAYMENT" &&
+              linkedComplaint.subject === "Kiểm tra nạp tiền";
+
+            if (
+              !linkedComplaint ||
+              (linkedComplaint.category !== "WALLET" && !isPaymentTopUpComplaint)
+            ) {
               throw new Error("COMPLAINT_NOT_FOUND");
             }
             if (
