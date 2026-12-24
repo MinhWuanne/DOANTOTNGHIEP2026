@@ -700,7 +700,7 @@ function AdminMemberSupportPage() {
     URL.revokeObjectURL(url);
   }
 
-  async function loadActiveAdmins() {
+  const loadActiveAdmins = useCallback(async () => {
     const accessToken = getAccessToken("ADMIN");
 
     if (!accessToken) {
@@ -721,7 +721,7 @@ function AdminMemberSupportPage() {
           : "Không thể tải danh sách Admin.",
       );
     }
-  }
+  }, []);
 
   async function handleAssignAdmin() {
     const accessToken = getAccessToken("ADMIN");
@@ -1414,7 +1414,7 @@ function AdminMemberSupportPage() {
       void loadActiveAdmins();
     }, 0);
     return () => window.clearTimeout(timeoutId);
-  }, []);
+  }, [loadActiveAdmins]);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
