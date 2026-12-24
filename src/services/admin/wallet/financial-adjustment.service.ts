@@ -137,6 +137,7 @@ export class FinancialAdjustmentService {
     const note = input.note?.trim() || null;
     let linkedComplaintId: bigint | null = null;
     const bankTransactionId = input.bankTransactionId ? this.parseAccountId(input.bankTransactionId) : null;
+    if (bankTransactionId && !input.complaintId) throw new Error("PAYMENT_COMPLAINT_ADJUSTMENT_REQUIRES_BANK_TRANSACTION");
 
     this.validateDirection(input.direction);
     this.validateReason(input.reason);
@@ -190,7 +191,7 @@ export class FinancialAdjustmentService {
       if (complaint.category === "PAYMENT") {
         if (!bankTransactionId || input.direction !== FinancialAdjustmentDirection.CREDIT || input.reason !== FinancialAdjustmentReason.MEMBER_COMPLAINT) throw new Error("PAYMENT_COMPLAINT_ADJUSTMENT_REQUIRES_BANK_TRANSACTION");
         const details = complaint.details && typeof complaint.details === "object" && !Array.isArray(complaint.details) ? complaint.details as Record<string, unknown> : {};
-        const reference = typeof details.reference === "string" && /^[1-9]\\d*$/.test(details.reference) ? BigInt(details.reference) : null;
+        const reference = typeof details.reference === "string" && /^[1-9]\d*$/.test(details.reference) ? BigInt(details.reference) : null;
         if (!reference) throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
         const instruction = await prisma.paymentInstruction.findFirst({ where: { id: reference, accountId: recipientAccountId }, select: { id: true, type: true, status: true, expectedAmount: true, transferContent: true, bankAccountId: true, createdAt: true, expiresAt: true } });
         if (!instruction || instruction.type !== "WALLET_TOP_UP") throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
@@ -198,7 +199,7 @@ export class FinancialAdjustmentService {
         const bankTransaction = await prisma.bankTransaction.findUnique({ where: { id: bankTransactionId }, select: { amount: true, description: true, createdAt: true, toBankAccountId: true, paymentInstructionId: true } });
         if (!bankTransaction) throw new Error("BANK_TRANSACTION_NOT_FOUND");
         if (bankTransaction.paymentInstructionId !== null) throw new Error("BANK_TRANSACTION_ALREADY_PROCESSED");
-        const normalize = (value: string | null | undefined) => (value ?? "").normalize("NFKC").trim().toLocaleUpperCase("en-US").replace(/\\s+/g, " ");
+        const normalize = (value: string | null | undefined) => (value ?? "").normalize("NFKC").trim().toLocaleUpperCase("en-US").replace(/\s+/g, " ");
         if (normalize(bankTransaction.description) !== normalize(instruction.transferContent)) throw new Error("BANK_TRANSACTION_CONTENT_MISMATCH");
         if (bankTransaction.toBankAccountId !== instruction.bankAccountId) throw new Error("BANK_TRANSACTION_RECIPIENT_MISMATCH");
         if (bankTransaction.createdAt < instruction.createdAt || bankTransaction.createdAt > instruction.expiresAt) throw new Error("BANK_TRANSACTION_AFTER_EXPIRY");
@@ -278,7 +279,7 @@ export class FinancialAdjustmentService {
             ticketCode: expiredAdjustment.ticketCode,
             status: FinancialAdjustmentStatus.PENDING,
           },
-          data: { status: FinancialAdjustmentStatus.EXPIRED },
+          data: { status: FinancialAdjustmentStatus.EXPIRED, bankTransactionId: null },
         });
         if (changed.count === 1) {
           const complaintLink = await tx.complaintHistory.findFirst({
@@ -536,6 +537,7 @@ export class FinancialAdjustmentService {
               },
               data: {
                 status: FinancialAdjustmentStatus.EXPIRED,
+                bankTransactionId: null,
               },
             });
 
@@ -716,7 +718,7 @@ export class FinancialAdjustmentService {
           if (adjustment.bankTransactionId && complaintLink) {
             const linkedComplaint = await tx.complaint.findUnique({ where: { id: complaintLink.complaintId }, select: { details: true, accountId: true } });
             const details = linkedComplaint?.details && typeof linkedComplaint.details === "object" && !Array.isArray(linkedComplaint.details) ? linkedComplaint.details as Record<string, unknown> : {};
-            const reference = typeof details.reference === "string" && /^[1-9]\\d*$/.test(details.reference) ? BigInt(details.reference) : null;
+            const reference = typeof details.reference === "string" && /^[1-9]\d*$/.test(details.reference) ? BigInt(details.reference) : null;
             if (!reference || linkedComplaint?.accountId !== adjustment.recipientAccountId) throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
             const instruction = await tx.paymentInstruction.findUnique({ where: { id: reference }, select: { id: true, accountId: true, type: true, status: true, expectedAmount: true } });
             const bankTransaction = await tx.bankTransaction.findUnique({ where: { id: adjustment.bankTransactionId }, select: { id: true, amount: true, paymentInstructionId: true } });
