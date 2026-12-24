@@ -288,6 +288,7 @@ export async function adminWalletRoutes(
         const body = request.body as {
           recipientAccountId?: unknown;
           complaintId?: unknown;
+          bankTransactionId?: unknown;
           direction?: unknown;
           amount?: unknown;
           reason?: unknown;
@@ -306,7 +307,9 @@ export async function adminWalletRoutes(
             typeof body?.amount !== "number") ||
           (body?.note !== undefined &&
             body?.note !== null &&
-            typeof body.note !== "string")
+            typeof body.note !== "string") ||
+          (body?.bankTransactionId !== undefined &&
+            (typeof body.bankTransactionId !== "string" || !/^[1-9]\\d*$/.test(body.bankTransactionId)))
         ) {
           return reply.code(400).send({
             success: false,
@@ -320,6 +323,9 @@ export async function adminWalletRoutes(
               recipientAccountId: body.recipientAccountId,
               ...(typeof body.complaintId === "string"
                 ? { complaintId: body.complaintId }
+                : {}),
+              ...(typeof body.bankTransactionId === "string"
+                ? { bankTransactionId: body.bankTransactionId }
                 : {}),
               direction: body.direction,
               amount: body.amount,
