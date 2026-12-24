@@ -2419,7 +2419,7 @@ function AdminMemberSupportPage() {
               <div className="admin-support-sidebar-order-status">
                 {selectedComplaint.details.referenceStatus ?? selectedComplaint.details.orderStatusCode ?? "Đang cập nhật"}
               </div>
-              {selectedComplaint.details.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > Date.now() && <div className="admin-support-order-review-lock" role="status"><strong>🔒 Đang khóa duyệt hoa hồng</strong><span>Dự kiến mở khóa: {formatComplaintTime(selectedComplaint.details.commissionReviewUntil)}</span><small>Không thể thay đổi trạng thái đơn hoặc xử lý trả hàng trong thời gian này.</small></div>}
+              {selectedComplaint.details.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > currentTime && <div className="admin-support-order-review-lock" role="status"><strong>🔒 Đang khóa duyệt hoa hồng</strong><span>Dự kiến mở khóa: {formatComplaintTime(selectedComplaint.details.commissionReviewUntil)}</span><small>Không thể thay đổi trạng thái đơn hoặc xử lý trả hàng trong thời gian này.</small></div>}
               {selectedComplaint.details.orderItemsSummary && <p>{selectedComplaint.details.orderItemsSummary}</p>}
               <div className="admin-support-sidebar-order-row">
                 <span>Giá trị</span>
@@ -2536,7 +2536,7 @@ function AdminMemberSupportPage() {
                         entry.action === "WALLET_ADJUSTMENT_COMPLETED" &&
                         !!entry.newValue?.includes(adjustment.ticketCode ?? ""),
                       );
-                      const expired = !completed && !!adjustment.expiresAt && new Date(adjustment.expiresAt).getTime() <= Date.now();
+                      const expired = !completed && !!adjustment.expiresAt && new Date(adjustment.expiresAt).getTime() <= currentTime;
                       return (
                         <article className="admin-support-order-resolution-record" key={history.createdAt + "-" + index}>
                           <div className="admin-support-order-resolution-record-top">
@@ -2775,24 +2775,24 @@ function AdminMemberSupportPage() {
               {selectedComplaint.category === "ORDER" && selectedComplaint.details?.orderNumber && !isComplaintClosed && (
                 <section className="admin-support-processing-data admin-support-order-data">
                   <h3>Thao tác trạng thái đơn hàng</h3>
-                  {selectedComplaint.details.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > Date.now() && <div className="admin-support-order-review-lock" role="alert"><strong>🔒 Đang khóa duyệt hoa hồng</strong><span>Dự kiến mở khóa: {formatComplaintTime(selectedComplaint.details.commissionReviewUntil)}</span><small>Các nút cập nhật trạng thái tạm thời bị vô hiệu hóa.</small></div>}
+                  {selectedComplaint.details.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > currentTime && <div className="admin-support-order-review-lock" role="alert"><strong>🔒 Đang khóa duyệt hoa hồng</strong><span>Dự kiến mở khóa: {formatComplaintTime(selectedComplaint.details.commissionReviewUntil)}</span><small>Các nút cập nhật trạng thái tạm thời bị vô hiệu hóa.</small></div>}
                   <p>Trạng thái hiện tại: <strong>{orderActionStatus || selectedComplaint.details.orderStatusCode || "Đang cập nhật"}</strong></p>
                   <small>Chỉ cập nhật sau khi đã xác minh với dữ liệu đơn hàng. Hệ thống hiện chưa kết nối trực tiếp hãng vận chuyển; thao tác này chỉ cập nhật vòng đời đơn hàng nội bộ.</small>
                   <div className="admin-support-wallet-adjustment-actions">
                     {orderActionStatus === "PENDING" && <>
-                      <button type="button" onClick={() => void handleOrderStatusAction("CONFIRMED")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > Date.now())}>Xác nhận đơn</button>
-                      {selectedComplaint.details?.orderPaymentStatus !== "PAID" && <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > Date.now())}>Hủy đơn</button>}
+                      <button type="button" onClick={() => void handleOrderStatusAction("CONFIRMED")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > currentTime)}>Xác nhận đơn</button>
+                      {selectedComplaint.details?.orderPaymentStatus !== "PAID" && <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > currentTime)}>Hủy đơn</button>}
                     </>}
                     {orderActionStatus === "CONFIRMED" && <>
-                      <button type="button" onClick={() => void handleOrderStatusAction("PROCESSING")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > Date.now())}>Chuyển chuẩn bị hàng</button>
-                      {selectedComplaint.details?.orderPaymentStatus !== "PAID" && <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > Date.now())}>Hủy đơn</button>}
+                      <button type="button" onClick={() => void handleOrderStatusAction("PROCESSING")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > currentTime)}>Chuyển chuẩn bị hàng</button>
+                      {selectedComplaint.details?.orderPaymentStatus !== "PAID" && <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > currentTime)}>Hủy đơn</button>}
                     </>}
                     {orderActionStatus === "PROCESSING" && <>
-                      <button type="button" onClick={() => void handleOrderStatusAction("SHIPPING")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > Date.now())}>Xác nhận bàn giao vận chuyển</button>
-                      {selectedComplaint.details?.orderPaymentStatus !== "PAID" && <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > Date.now())}>Hủy đơn</button>}
+                      <button type="button" onClick={() => void handleOrderStatusAction("SHIPPING")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > currentTime)}>Xác nhận bàn giao vận chuyển</button>
+                      {selectedComplaint.details?.orderPaymentStatus !== "PAID" && <button type="button" onClick={() => void handleOrderStatusAction("CANCELLED")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > currentTime)}>Hủy đơn</button>}
                     </>}
                     {orderActionStatus === "SHIPPING" && (
-                      <button type="button" onClick={() => void handleOrderStatusAction("DELIVERED")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > Date.now())}>Xác nhận đã giao hàng</button>
+                      <button type="button" onClick={() => void handleOrderStatusAction("DELIVERED")} disabled={orderActionLoading || Boolean(selectedComplaint.details?.commissionReviewUntil && new Date(selectedComplaint.details.commissionReviewUntil).getTime() > currentTime)}>Xác nhận đã giao hàng</button>
                     )}
                     {["DELIVERED", "CANCELLED", "RETURNED"].includes(orderActionStatus) && <p>Đơn hàng đã ở trạng thái kết thúc; không có thao tác chuyển trạng thái thông thường.</p>}
                   </div>
