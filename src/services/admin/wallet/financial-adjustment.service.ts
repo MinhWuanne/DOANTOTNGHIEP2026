@@ -196,8 +196,9 @@ export class FinancialAdjustmentService {
         const instruction = await prisma.paymentInstruction.findFirst({ where: { id: reference, accountId: recipientAccountId }, select: { id: true, type: true, status: true, expectedAmount: true, transferContent: true, bankAccountId: true, createdAt: true, expiresAt: true } });
         if (!instruction || instruction.type !== "WALLET_TOP_UP") throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
         if (instruction.status !== PaymentInstructionStatus.WAITING) throw new Error("PAYMENT_INSTRUCTION_NOT_ACTIVE");
-        const bankTransaction = await prisma.bankTransaction.findUnique({ where: { id: bankTransactionId }, select: { amount: true, description: true, createdAt: true, toBankAccountId: true, paymentInstructionId: true } });
+        const bankTransaction = await prisma.bankTransaction.findUnique({ where: { id: bankTransactionId }, select: { type: true, amount: true, description: true, createdAt: true, toBankAccountId: true, paymentInstructionId: true } });
         if (!bankTransaction) throw new Error("BANK_TRANSACTION_NOT_FOUND");
+        if (bankTransaction.type !== "TRANSFER") throw new Error("BANK_TRANSACTION_TYPE_INVALID");
         if (bankTransaction.paymentInstructionId !== null) throw new Error("BANK_TRANSACTION_ALREADY_PROCESSED");
         const normalize = (value: string | null | undefined) => (value ?? "").normalize("NFKC").trim().toLocaleUpperCase("en-US").replace(/\s+/g, " ");
         if (normalize(bankTransaction.description) !== normalize(instruction.transferContent)) throw new Error("BANK_TRANSACTION_CONTENT_MISMATCH");
@@ -320,6 +321,14 @@ export class FinancialAdjustmentService {
       });
       if (activePending) {
         throw new Error("ADJUSTMENT_PENDING_EXISTS");
+      }
+
+      if (bankTransactionId) {
+        const existingAdjustment = await tx.financialAdjustment.findUnique({
+          where: { bankTransactionId },
+          select: { id: true },
+        });
+        if (existingAdjustment) throw new Error("BANK_TRANSACTION_ALREADY_CLAIMED");
       }
 
       const adjustment = await tx.financialAdjustment.create({
@@ -721,9 +730,9 @@ export class FinancialAdjustmentService {
             const reference = typeof details.reference === "string" && /^[1-9]\d*$/.test(details.reference) ? BigInt(details.reference) : null;
             if (!reference || linkedComplaint?.accountId !== adjustment.recipientAccountId) throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
             const instruction = await tx.paymentInstruction.findUnique({ where: { id: reference }, select: { id: true, accountId: true, type: true, status: true, expectedAmount: true } });
-            const bankTransaction = await tx.bankTransaction.findUnique({ where: { id: adjustment.bankTransactionId }, select: { id: true, amount: true, paymentInstructionId: true } });
+            const bankTransaction = await tx.bankTransaction.findUnique({ where: { id: adjustment.bankTransactionId }, select: { id: true, type: true, amount: true, paymentInstructionId: true } });
             if (!instruction || instruction.type !== "WALLET_TOP_UP" || instruction.accountId !== adjustment.recipientAccountId || instruction.status !== PaymentInstructionStatus.WAITING) throw new Error("PAYMENT_INSTRUCTION_NOT_ACTIVE");
-            if (!bankTransaction || bankTransaction.paymentInstructionId !== null || !new Prisma.Decimal(bankTransaction.amount).equals(amount)) throw new Error("BANK_TRANSACTION_ALREADY_PROCESSED");
+            if (!bankTransaction || bankTransaction.type !== "TRANSFER" || bankTransaction.paymentInstructionId !== null || !new Prisma.Decimal(bankTransaction.amount).equals(amount)) throw new Error("BANK_TRANSACTION_ALREADY_PROCESSED");
             if (new Prisma.Decimal(bankTransaction.amount).gte(new Prisma.Decimal(instruction.expectedAmount))) throw new Error("PARTIAL_TOPUP_AMOUNT_REQUIRED");
             const claimedBankTransaction = await tx.bankTransaction.updateMany({ where: { id: bankTransaction.id, paymentInstructionId: null }, data: { paymentInstructionId: instruction.id } });
             if (claimedBankTransaction.count !== 1) throw new Error("BANK_TRANSACTION_ALREADY_PROCESSED");
