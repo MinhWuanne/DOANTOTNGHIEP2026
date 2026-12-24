@@ -2442,16 +2442,20 @@ function AdminMemberSupportPage() {
 
           <div className="admin-support-close-conversation">
             {selectedComplaint && !isComplaintClosed ? (
-              selectedComplaint.assignments.some((item) => item.adminId === currentAdminId) ? (
-                <button
-                  type="button"
-                  onClick={() => void handleCloseConversation()}
-                  disabled={statusLoading || detailLoading}
-                >
-                  {statusLoading ? "Đang kết thúc..." : "Kết thúc cuộc trò chuyện"}
-                </button>
+              selectedComplaint.category === "RETURN" ? (
+                selectedComplaint.assignments.some((item) => item.adminId === currentAdminId) ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleCloseConversation()}
+                    disabled={statusLoading || detailLoading}
+                  >
+                    {statusLoading ? "Đang kết thúc..." : "Kết thúc phiếu đổi trả"}
+                  </button>
+                ) : (
+                  <p>Chỉ Admin đang phụ trách mới có thể kết thúc phiếu. Hãy tiếp nhận hoặc yêu cầu bàn giao trước.</p>
+                )
               ) : (
-                <p>Chỉ Admin đang phụ trách mới có thể kết thúc phiếu. Hãy tiếp nhận hoặc yêu cầu bàn giao trước.</p>
+                <p>Hoàn tất phiếu tại mục “Kết quả xử lý nghiệp vụ” để tránh đóng phiếu qua hai nơi khác nhau.</p>
               )
             ) : selectedComplaint && isComplaintClosed ? (
               <div className="admin-support-conversation-closed">Phiếu đã kết thúc · {getComplaintStatusLabel(selectedComplaint.status)}</div>
@@ -2695,7 +2699,7 @@ function AdminMemberSupportPage() {
                       {withdrawalActionError && <p className="admin-support-error" role="alert">{withdrawalActionError}</p>}
                     </div>
                   )}
-                  {(selectedComplaint.category === "WALLET" || (selectedComplaint.category === "PAYMENT" && selectedComplaint.subject === "Kiểm tra nạp tiền")) && (
+                  {(selectedComplaint.category === "WALLET" || (selectedComplaint.category === "PAYMENT" && selectedComplaint.subject === "Kiểm tra nạp tiền" && selectedComplaint.details?.referenceStatus === "EXPIRED")) && (
                     <div className="admin-support-wallet-adjustment">
                       <h3>{selectedComplaint.category === "PAYMENT" ? "Cộng tiền thủ công vào ví" : "Điều chỉnh số dư ví thực tế"}</h3>
                       <p>{selectedComplaint.category === "PAYMENT" ? "Dùng khi đã xác minh tiền thực nhận nhưng số tiền không khớp yêu cầu nạp. Thao tác chỉ cộng số tiền thực tế vào ví, không thay đổi trạng thái lệnh nạp." : "Thao tác này tạo phiếu điều chỉnh có thời hạn 15 phút. Số dư chỉ thay đổi sau khi Admin xác nhận lại bằng mật khẩu."}</p>
@@ -2749,7 +2753,7 @@ function AdminMemberSupportPage() {
                     </div>
                   )}
                   {selectedComplaint.category === "ORDER" && <small>Các nghiệp vụ giao lại, thu hồi, gửi bù, đổi hàng, hoàn tiền hoặc yêu cầu hãng vận chuyển vẫn phải để ở trạng thái đang xử lý cho đến khi có xác nhận thực hiện thực tế. Hệ thống hiện chưa tích hợp hãng vận chuyển hoặc cổng hoàn tiền.</small>}
-                  {selectedComplaint.category === "PAYMENT" && <small>Đối soát và xác nhận thanh toán có thể thực hiện tại đây. Hoàn tiền hoặc tra soát ngân hàng bên ngoài chưa có tích hợp tự động; không đánh dấu hoàn tất khi chưa có chứng từ thực tế.</small>}
+                  {selectedComplaint.category === "PAYMENT" && selectedComplaint.subject !== "Kiểm tra nạp tiền" && <small>Đối soát và xác nhận thanh toán có thể thực hiện tại đây. Hoàn tiền hoặc tra soát ngân hàng bên ngoài chưa có tích hợp tự động; không đánh dấu hoàn tất khi chưa có chứng từ thực tế.</small>}
                   <label htmlFor="order-resolution-outcome">Kết quả / phương án xử lý</label>
                   <select id="order-resolution-outcome" value={orderResolutionOutcome} onChange={(event) => setOrderResolutionOutcome(event.target.value)} disabled={orderResolutionSaving}>
                     <option value="">Chọn kết quả xử lý</option>
@@ -2842,7 +2846,7 @@ function AdminMemberSupportPage() {
               ) : (
                 <div className="admin-support-processing-empty">Phiếu chưa có dữ liệu tham chiếu được đính kèm.</div>
               )}
-{selectedComplaint?.category === "PAYMENT" && selectedComplaint.details?.reference && !isComplaintClosed && (
+{selectedComplaint?.category === "PAYMENT" && selectedComplaint.details?.reference && !isComplaintClosed && (selectedComplaint.subject !== "Kiểm tra nạp tiền" || selectedComplaint.details.referenceStatus !== "EXPIRED") && (
             <section className="admin-support-topup-review">
               <div className="admin-support-business-actions-heading">
                 <span>ĐỐI SOÁT THANH TOÁN</span>
