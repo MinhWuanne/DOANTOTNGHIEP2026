@@ -2861,7 +2861,7 @@ function AdminMemberSupportPage() {
                   <label htmlFor="topup-adjustment-password">Mật khẩu Admin xác nhận</label>
                   <input id="topup-adjustment-password" type="password" autoComplete="current-password" value={walletAdjustmentPassword} onChange={(event) => setWalletAdjustmentPassword(event.target.value)} disabled={walletAdjustmentLoading} />
                   <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleConfirmWalletAdjustment()} disabled={walletAdjustmentLoading || !walletAdjustmentPassword}>
-                    {topUpActionLoading ? "Đang xác nhận..." : "Xác nhận cộng đúng tiền thực nhận"}
+                    {walletAdjustmentLoading ? "Đang xác nhận..." : "Xác nhận cộng đúng tiền thực nhận"}
                   </button>
                   <small>Admin tạo phiếu không được tự xác nhận phiếu này.</small>
                   {walletAdjustmentError && <p className="admin-support-error" role="alert">{walletAdjustmentError}</p>}
