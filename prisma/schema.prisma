@@ -581,6 +581,7 @@ model FinancialAdjustment {
   createdByAdminId    BigInt
   confirmedByAdminId  BigInt?
   walletTransactionId BigInt?                      @unique
+  bankTransactionId   BigInt?                      @unique
   direction           FinancialAdjustmentDirection
   amount              Decimal                      @db.Decimal(15, 2)
   reason              FinancialAdjustmentReason
@@ -595,6 +596,7 @@ model FinancialAdjustment {
   createdBy         AdminAccount       @relation("FinancialAdjustmentCreatedBy", fields: [createdByAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   confirmedBy       AdminAccount?      @relation("FinancialAdjustmentConfirmedBy", fields: [confirmedByAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   walletTransaction WalletTransaction? @relation(fields: [walletTransactionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  bankTransaction   BankTransaction?   @relation(fields: [bankTransactionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([recipientAccountId, createdAt])
   @@index([createdByAdminId, createdAt])
@@ -653,6 +655,7 @@ model BankTransaction {
   paymentInstructionId BigInt?
   fromBankAccount      BankAccount?        @relation("BankTransactionFrom", fields: [fromBankAccountId], references: [id])
   paymentInstruction   PaymentInstruction? @relation(fields: [paymentInstructionId], references: [id])
+  financialAdjustment  FinancialAdjustment?
   toBankAccount        BankAccount?        @relation("BankTransactionTo", fields: [toBankAccountId], references: [id])
 
   @@index([fromBankAccountId])

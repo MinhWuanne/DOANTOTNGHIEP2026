@@ -288,6 +288,7 @@ export async function adminWalletRoutes(
         const body = request.body as {
           recipientAccountId?: unknown;
           complaintId?: unknown;
+          bankTransactionId?: unknown;
           direction?: unknown;
           amount?: unknown;
           reason?: unknown;
@@ -306,7 +307,9 @@ export async function adminWalletRoutes(
             typeof body?.amount !== "number") ||
           (body?.note !== undefined &&
             body?.note !== null &&
-            typeof body.note !== "string")
+            typeof body.note !== "string") ||
+          (body?.bankTransactionId !== undefined &&
+            (typeof body.bankTransactionId !== "string" || !/^[1-9]\d*$/.test(body.bankTransactionId)))
         ) {
           return reply.code(400).send({
             success: false,
@@ -320,6 +323,9 @@ export async function adminWalletRoutes(
               recipientAccountId: body.recipientAccountId,
               ...(typeof body.complaintId === "string"
                 ? { complaintId: body.complaintId }
+                : {}),
+              ...(typeof body.bankTransactionId === "string"
+                ? { bankTransactionId: body.bankTransactionId }
                 : {}),
               direction: body.direction,
               amount: body.amount,
@@ -452,6 +458,19 @@ function handleFinancialAdjustmentError(
     COMPLAINT_RECIPIENT_MISMATCH: 400,
     COMPLAINT_CATEGORY_NOT_WALLET: 400,
     COMPLAINT_ADMIN_NOT_ASSIGNED: 403,
+    PAYMENT_COMPLAINT_ADJUSTMENT_REQUIRES_BANK_TRANSACTION: 400,
+    ADJUSTMENT_AMOUNT_MUST_MATCH_BANK_TRANSACTION: 400,
+    PARTIAL_TOPUP_AMOUNT_REQUIRED: 400,
+    BANK_TRANSACTION_CONTENT_MISMATCH: 400,
+    BANK_TRANSACTION_RECIPIENT_MISMATCH: 400,
+    BANK_TRANSACTION_AFTER_EXPIRY: 409,
+    BANK_TRANSACTION_NOT_FOUND: 404,
+    COMPLAINT_PAYMENT_NOT_FOUND: 404,
+    BANK_TRANSACTION_ALREADY_PROCESSED: 409,
+    BANK_TRANSACTION_ALREADY_CLAIMED: 409,
+    BANK_TRANSACTION_TYPE_INVALID: 400,
+    PAYMENT_INSTRUCTION_NOT_ACTIVE: 409,
+    ADJUSTMENT_CREATOR_CANNOT_CONFIRM: 403,
     COMPLAINT_ALREADY_RESOLVED: 409,
   };
 

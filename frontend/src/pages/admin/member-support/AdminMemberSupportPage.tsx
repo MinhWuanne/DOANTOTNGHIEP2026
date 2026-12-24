@@ -586,6 +586,40 @@ function AdminMemberSupportPage() {
     try {
       setTopUpActionLoading(true);
       setTopUpTransactionsError("");
+      const selectedBankTransaction = pendingTopUpTransactions.find((item) => item.id === selectedTopUpBankTransactionId);
+      if (!selectedBankTransaction) {
+        throw new Error("BANK_TRANSACTION_NOT_FOUND");
+      }
+      const expectedAmount = Number(selectedComplaint.details.amount ?? 0);
+      const receivedAmount = Number(selectedBankTransaction.amount);
+      if (selectedComplaint.subject === "Kiểm tra nạp tiền" && receivedAmount < expectedAmount) {
+        const adjustment = await createAdminFinancialAdjustment(accessToken, {
+          recipientAccountId: selectedComplaint.accountId,
+          complaintId: selectedComplaint.id,
+          bankTransactionId: selectedBankTransaction.id,
+          direction: "CREDIT",
+          amount: String(selectedBankTransaction.amount),
+          reason: "MEMBER_COMPLAINT",
+          note: [
+            "Ngoại lệ nạp thiếu tiền qua khiếu nại.",
+            `Số tiền yêu cầu: ${expectedAmount} VNĐ.`,
+            `Số tiền ngân hàng thực nhận: ${receivedAmount} VNĐ.`,
+            topUpAdminNote.trim(),
+          ].filter(Boolean).join(" "),
+        });
+        setWalletAdjustmentDirection("CREDIT");
+        setWalletAdjustmentAmount(String(selectedBankTransaction.amount));
+        setWalletAdjustmentReason("MEMBER_COMPLAINT");
+        setWalletAdjustmentNote(topUpAdminNote.trim());
+        setWalletAdjustmentTicketCode(adjustment.ticketCode);
+        setWalletAdjustmentStatus(adjustment.status);
+        setWalletAdjustmentPassword("");
+        setTopUpActionMessage("Đã tạo phiếu ngoại lệ. Số dư ví chưa thay đổi; cần một Admin khác xác nhận bằng mật khẩu.");
+        return;
+      }
+      if (selectedComplaint.subject === "Kiểm tra nạp tiền" && receivedAmount > expectedAmount) {
+        throw new Error("BANK_TRANSACTION_AMOUNT_MISMATCH");
+      }
       await approveAdminComplaintPayment(
         accessToken,
         selectedComplaint.id,
@@ -1025,6 +1059,14 @@ function AdminMemberSupportPage() {
       setWalletAdjustmentPassword("");
       await loadComplaintDetail(selectedComplaint.id);
       await loadComplaints();
+      if (selectedComplaint.category === "PAYMENT") {
+        const successMessage = `Đã ghi nhận số tiền thực nhận ${Number(adjustment.amount).toLocaleString("vi-VN")} VNĐ và cộng đúng số tiền này vào ví thành viên. Lệnh nạp tiền đã đóng với trạng thái COMPLETED.`;
+        setTopUpActionCompleted(adjustment.status === "COMPLETED");
+        setTopUpActionMessage(successMessage);
+        if (adjustment.status === "COMPLETED") {
+          await publishTopUpResult(accessToken, successMessage);
+        }
+      }
       setStatusSuccess(
         adjustment.status === "COMPLETED"
           ? `Đã ${adjustment.direction === "CREDIT" ? "cộng" : "trừ"} ${Number(adjustment.amount).toLocaleString("vi-VN")} VNĐ vào ví thành viên.`
@@ -2812,7 +2854,19 @@ function AdminMemberSupportPage() {
                 <strong>{selectedComplaint.subject === "Kiểm tra nạp tiền" ? "Xác minh giao dịch trước khi cộng tiền" : "Xác minh giao dịch trước khi cập nhật thanh toán đơn hàng"}</strong>
                 <small>Chỉ chọn giao dịch ngân hàng có nội dung chuyển khoản trùng khớp. Hệ thống sẽ kiểm tra lại số tiền, tài khoản nhận, thời hạn và trạng thái để ngăn ghi nhận trùng.</small>
               </div>
-              {topUpActionCompleted ? (
+              {walletAdjustmentStatus === "PENDING" && walletAdjustmentTicketCode ? (
+                <div className="admin-support-wallet-adjustment-confirm">
+                  <strong>Phiếu {walletAdjustmentTicketCode} · Đang chờ Admin khác xác nhận</strong>
+                  <p>Hệ thống sẽ cộng đúng {Number(walletAdjustmentAmount).toLocaleString("vi-VN")} VNĐ thực nhận. Lệnh nạp tiền gốc sẽ chuyển COMPLETED và lưu receivedAmount theo số tiền thực tế.</p>
+                  <label htmlFor="topup-adjustment-password">Mật khẩu Admin xác nhận</label>
+                  <input id="topup-adjustment-password" type="password" autoComplete="current-password" value={walletAdjustmentPassword} onChange={(event) => setWalletAdjustmentPassword(event.target.value)} disabled={walletAdjustmentLoading} />
+                  <button type="button" className="admin-support-order-resolution-save" onClick={() => void handleConfirmWalletAdjustment()} disabled={walletAdjustmentLoading || !walletAdjustmentPassword}>
+                    {walletAdjustmentLoading ? "Đang xác nhận..." : "Xác nhận cộng đúng tiền thực nhận"}
+                  </button>
+                  <small>Admin tạo phiếu không được tự xác nhận phiếu này.</small>
+                  {walletAdjustmentError && <p className="admin-support-error" role="alert">{walletAdjustmentError}</p>}
+                </div>
+              ) : topUpActionCompleted ? (
                 <p className="admin-support-topup-success">{topUpActionMessage}</p>
               ) : (
                 <>
