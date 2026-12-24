@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   getAdminComplaintById,
@@ -238,16 +238,19 @@ function getComplaintStatusClass(
   return classes[status];
 }
 
-function isComplaintResponseOverdue(complaint: {
-  responsePending: boolean;
-  responseDueAt: string | null;
-  status: AdminComplaintListItem["status"];
-}) {
+function isComplaintResponseOverdue(
+  complaint: {
+    responsePending: boolean;
+    responseDueAt: string | null;
+    status: AdminComplaintListItem["status"];
+  },
+  currentTime: number,
+) {
   return complaint.responsePending &&
     complaint.status !== "RESOLVED" &&
     complaint.status !== "REJECTED" &&
     !!complaint.responseDueAt &&
-    new Date(complaint.responseDueAt).getTime() <= Date.now();
+    new Date(complaint.responseDueAt).getTime() <= currentTime;
 }
 
 function formatComplaintTime(value: string) {
@@ -269,6 +272,7 @@ function AdminMemberSupportPage() {
   const location = useLocation();
   const currentPath = location.pathname;
 
+  const [currentTime, setCurrentTime] = useState(0);
   const [complaints, setComplaints] = useState<AdminComplaintListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -366,7 +370,7 @@ function AdminMemberSupportPage() {
   const [topUpActionMessage, setTopUpActionMessage] = useState("");
 
 
-  async function loadComplaints(search = searchTerm) {
+  const loadComplaints = useCallback(async (search = searchTerm) => {
     const accessToken = getAccessToken("ADMIN");
 
     if (!accessToken) {
@@ -395,7 +399,7 @@ function AdminMemberSupportPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [searchTerm]);
 
   async function loadComplaintDetail(complaintId: string) {
     const accessToken = getAccessToken("ADMIN");
@@ -407,6 +411,19 @@ function AdminMemberSupportPage() {
 
     try {
       setSelectedComplaintId(complaintId);
+      setWalletAdjustmentDirection("CREDIT");
+      setWalletAdjustmentAmount("");
+      setWalletAdjustmentReason("MEMBER_COMPLAINT");
+      setWalletAdjustmentNote("");
+      setWalletAdjustmentTicketCode("");
+      setWalletAdjustmentStatus("");
+      setWalletAdjustmentPassword("");
+      setWalletAdjustmentError("");
+      setCommissionActionStatus("");
+      setCommissionActionError("");
+      setWithdrawalActionStatus("");
+      setWithdrawalActionError("");
+      setWithdrawalRejectNote("");
       setSelectedComplaint(null);
       setShowEarlierMessages(false);
       setShowClosedHistory(false);
@@ -473,7 +490,7 @@ function AdminMemberSupportPage() {
           setWalletAdjustmentStatus(
             walletAdjustmentWasCompleted
               ? "COMPLETED"
-              : walletAdjustmentWasExpired || (adjustment.expiresAt && new Date(adjustment.expiresAt).getTime() <= Date.now())
+              : walletAdjustmentWasExpired || (adjustment.expiresAt && new Date(adjustment.expiresAt).getTime() <= currentTime)
                 ? "EXPIRED"
                 : "PENDING",
           );
@@ -1393,7 +1410,10 @@ function AdminMemberSupportPage() {
   }
 
   useEffect(() => {
-    void loadActiveAdmins();
+    const timeoutId = window.setTimeout(() => {
+      void loadActiveAdmins();
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
@@ -1404,7 +1424,7 @@ function AdminMemberSupportPage() {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [searchTerm]);
+  }, [searchTerm, loadComplaints]);
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -1413,24 +1433,14 @@ function AdminMemberSupportPage() {
       }
     }, 30_000);
     return () => window.clearInterval(intervalId);
-  }, [searchTerm]);
-
+  }, [searchTerm, loadComplaints]);
 
   useEffect(() => {
-    setWalletAdjustmentDirection("CREDIT");
-    setWalletAdjustmentAmount("");
-    setWalletAdjustmentReason("MEMBER_COMPLAINT");
-    setWalletAdjustmentNote("");
-    setWalletAdjustmentTicketCode("");
-    setWalletAdjustmentStatus("");
-    setWalletAdjustmentPassword("");
-    setWalletAdjustmentError("");
-    setCommissionActionStatus("");
-    setCommissionActionError("");
-    setWithdrawalActionStatus("");
-    setWithdrawalActionError("");
-    setWithdrawalRejectNote("");
-  }, [selectedComplaintId]);
+    const intervalId = window.setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 1_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
     if (!selectedComplaintId) {
@@ -1540,7 +1550,9 @@ function AdminMemberSupportPage() {
   });
 
   const totalLoaded = categoryScopedComplaints.length;
-  const overdueCount = categoryScopedComplaints.filter(isComplaintResponseOverdue).length;
+  const overdueCount = categoryScopedComplaints.filter((complaint) =>
+    isComplaintResponseOverdue(complaint, currentTime),
+  ).length;
 
   const pendingCount = categoryScopedComplaints.filter(
     (complaint) => complaint.status === "PENDING",
@@ -1558,7 +1570,7 @@ function AdminMemberSupportPage() {
     selectedComplaint?.status === "RESOLVED" ||
     selectedComplaint?.status === "REJECTED";
   const conversationMessages = selectedComplaint?.messages ?? [];
-  const recentMessageCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const recentMessageCutoff = currentTime - 30 * 24 * 60 * 60 * 1000;
   const recentWindowMessages = conversationMessages.filter(
     (message) => new Date(message.createdAt).getTime() >= recentMessageCutoff,
   );
@@ -2009,7 +2021,7 @@ function AdminMemberSupportPage() {
                     getAccessToken("ADMIN"),
                   );
 
-                  const messageAge = Date.now() - new Date(message.createdAt).getTime();
+                  const messageAge = currentTime - new Date(message.createdAt).getTime();
 
                   const canRecallMessage =
                     !isInternalNote &&
