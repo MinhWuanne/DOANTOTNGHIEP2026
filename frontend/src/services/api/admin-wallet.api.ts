@@ -42,6 +42,7 @@ export interface AdminFinancialAdjustment {
   createdByAdminId: string;
   confirmedByAdminId: string | null;
   walletTransactionId: string | null;
+  bankTransactionId: string | null;
   direction: FinancialAdjustmentDirection;
   amount: string;
   reason: FinancialAdjustmentReason;
