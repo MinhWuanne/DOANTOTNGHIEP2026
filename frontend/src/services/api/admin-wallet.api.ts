@@ -97,6 +97,7 @@ export interface CreateFinancialAdjustmentInput {
   reason: FinancialAdjustmentReason;
   note?: string;
   complaintId?: string;
+  bankTransactionId?: string;
 }
 
 export interface AdminFinancialAdjustmentListResult {
