@@ -10,6 +10,7 @@ import {
   FinancialAdjustmentDirection,
   FinancialAdjustmentReason,
   FinancialAdjustmentStatus,
+  PaymentInstructionStatus,
   WalletTransactionType,
 } from "../../../generated/prisma/enums.js";
 import { Prisma } from "../../../generated/prisma/client.js";
@@ -52,6 +53,7 @@ const adjustmentInclude = {
 export interface CreateFinancialAdjustmentInput {
   recipientAccountId: string;
   complaintId?: string;
+  bankTransactionId?: string;
   direction: FinancialAdjustmentDirection;
   amount: string | number;
   reason: FinancialAdjustmentReason;
@@ -134,6 +136,7 @@ export class FinancialAdjustmentService {
     const amount = this.parseAmount(input.amount);
     const note = input.note?.trim() || null;
     let linkedComplaintId: bigint | null = null;
+    const bankTransactionId = input.bankTransactionId ? this.parseAccountId(input.bankTransactionId) : null;
 
     this.validateDirection(input.direction);
     this.validateReason(input.reason);
@@ -169,6 +172,7 @@ export class FinancialAdjustmentService {
           accountId: true,
           category: true,
           status: true,
+          details: true,
           assignments: {
             where: { adminId: createdByAdminId },
             select: { adminId: true },
@@ -183,7 +187,25 @@ export class FinancialAdjustmentService {
       if (complaint.accountId !== recipientAccountId) {
         throw new Error("COMPLAINT_RECIPIENT_MISMATCH");
       }
-      if (complaint.category !== "WALLET") {
+      if (complaint.category === "PAYMENT") {
+        if (!bankTransactionId || input.direction !== FinancialAdjustmentDirection.CREDIT || input.reason !== FinancialAdjustmentReason.MEMBER_COMPLAINT) throw new Error("PAYMENT_COMPLAINT_ADJUSTMENT_REQUIRES_BANK_TRANSACTION");
+        const details = complaint.details && typeof complaint.details === "object" && !Array.isArray(complaint.details) ? complaint.details as Record<string, unknown> : {};
+        const reference = typeof details.reference === "string" && /^[1-9]\\d*$/.test(details.reference) ? BigInt(details.reference) : null;
+        if (!reference) throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
+        const instruction = await prisma.paymentInstruction.findFirst({ where: { id: reference, accountId: recipientAccountId }, select: { id: true, type: true, status: true, expectedAmount: true, transferContent: true, bankAccountId: true, createdAt: true, expiresAt: true } });
+        if (!instruction || instruction.type !== "WALLET_TOP_UP") throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
+        if (instruction.status !== PaymentInstructionStatus.WAITING) throw new Error("PAYMENT_INSTRUCTION_NOT_ACTIVE");
+        const bankTransaction = await prisma.bankTransaction.findUnique({ where: { id: bankTransactionId }, select: { amount: true, description: true, createdAt: true, toBankAccountId: true, paymentInstructionId: true } });
+        if (!bankTransaction) throw new Error("BANK_TRANSACTION_NOT_FOUND");
+        if (bankTransaction.paymentInstructionId !== null) throw new Error("BANK_TRANSACTION_ALREADY_PROCESSED");
+        const normalize = (value: string | null | undefined) => (value ?? "").normalize("NFKC").trim().toLocaleUpperCase("en-US").replace(/\\s+/g, " ");
+        if (normalize(bankTransaction.description) !== normalize(instruction.transferContent)) throw new Error("BANK_TRANSACTION_CONTENT_MISMATCH");
+        if (bankTransaction.toBankAccountId !== instruction.bankAccountId) throw new Error("BANK_TRANSACTION_RECIPIENT_MISMATCH");
+        if (bankTransaction.createdAt < instruction.createdAt || bankTransaction.createdAt > instruction.expiresAt) throw new Error("BANK_TRANSACTION_AFTER_EXPIRY");
+        const actualAmount = new Prisma.Decimal(bankTransaction.amount);
+        if (!actualAmount.equals(amount)) throw new Error("ADJUSTMENT_AMOUNT_MUST_MATCH_BANK_TRANSACTION");
+        if (actualAmount.gte(new Prisma.Decimal(instruction.expectedAmount))) throw new Error("PARTIAL_TOPUP_AMOUNT_REQUIRED");
+      } else if (complaint.category !== "WALLET" || bankTransactionId) {
         throw new Error("COMPLAINT_CATEGORY_NOT_WALLET");
       }
 
@@ -304,6 +326,7 @@ export class FinancialAdjustmentService {
           ticketCode,
           recipientAccountId,
           createdByAdminId,
+          ...(bankTransactionId ? { bankTransactionId } : {}),
           direction: input.direction,
           amount,
           reason: input.reason,
@@ -568,9 +591,9 @@ export class FinancialAdjustmentService {
                 },
               },
             });
-            if (!linkedComplaint || linkedComplaint.category !== "WALLET") {
-              throw new Error("COMPLAINT_NOT_FOUND");
-            }
+            const isPaymentAdjustment = adjustment.bankTransactionId !== null;
+            if (!linkedComplaint || (isPaymentAdjustment ? linkedComplaint.category !== "PAYMENT" : linkedComplaint.category !== "WALLET")) throw new Error("COMPLAINT_NOT_FOUND");
+            if (isPaymentAdjustment && adjustment.createdByAdminId === confirmerAdminId) throw new Error("ADJUSTMENT_CREATOR_CANNOT_CONFIRM");
             if (
               linkedComplaint.status === ComplaintStatus.RESOLVED ||
               linkedComplaint.status === ComplaintStatus.REJECTED
@@ -689,6 +712,21 @@ export class FinancialAdjustmentService {
               walletTransactionId: walletTransaction.id,
             },
           });
+
+          if (adjustment.bankTransactionId && complaintLink) {
+            const linkedComplaint = await tx.complaint.findUnique({ where: { id: complaintLink.complaintId }, select: { details: true, accountId: true } });
+            const details = linkedComplaint?.details && typeof linkedComplaint.details === "object" && !Array.isArray(linkedComplaint.details) ? linkedComplaint.details as Record<string, unknown> : {};
+            const reference = typeof details.reference === "string" && /^[1-9]\\d*$/.test(details.reference) ? BigInt(details.reference) : null;
+            if (!reference || linkedComplaint?.accountId !== adjustment.recipientAccountId) throw new Error("COMPLAINT_PAYMENT_NOT_FOUND");
+            const instruction = await tx.paymentInstruction.findUnique({ where: { id: reference }, select: { id: true, accountId: true, type: true, status: true, expectedAmount: true } });
+            const bankTransaction = await tx.bankTransaction.findUnique({ where: { id: adjustment.bankTransactionId }, select: { id: true, amount: true, paymentInstructionId: true } });
+            if (!instruction || instruction.type !== "WALLET_TOP_UP" || instruction.accountId !== adjustment.recipientAccountId || instruction.status !== PaymentInstructionStatus.WAITING) throw new Error("PAYMENT_INSTRUCTION_NOT_ACTIVE");
+            if (!bankTransaction || bankTransaction.paymentInstructionId !== null || !new Prisma.Decimal(bankTransaction.amount).equals(amount)) throw new Error("BANK_TRANSACTION_ALREADY_PROCESSED");
+            if (new Prisma.Decimal(bankTransaction.amount).gte(new Prisma.Decimal(instruction.expectedAmount))) throw new Error("PARTIAL_TOPUP_AMOUNT_REQUIRED");
+            const claimedBankTransaction = await tx.bankTransaction.updateMany({ where: { id: bankTransaction.id, paymentInstructionId: null }, data: { paymentInstructionId: instruction.id } });
+            if (claimedBankTransaction.count !== 1) throw new Error("BANK_TRANSACTION_ALREADY_PROCESSED");
+            await tx.paymentInstruction.update({ where: { id: instruction.id }, data: { status: PaymentInstructionStatus.COMPLETED, receivedAmount: amount, completedAt: now, processedByAdminId: confirmerAdminId, adminNote: (adjustment.note ?? "Xử lý ngoại lệ nạp thiếu qua khiếu nại").slice(0, 500) } });
+          }
 
           if (complaintLink) {
             await tx.complaintHistory.create({
